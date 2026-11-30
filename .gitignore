@@ -1,0 +1,27 @@
+# Reference papers (copyrighted)
+referensi/**/*.pdf
+
+# LaTeX by-products
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+*.lof
+*.lot
+*.xdv
+
+# Local agent config & instructions (not published)
+.claude/
+AGENTS.md
+CLAUDE.md
+
+# Python
+.venv/
+sim/.venv/
+__pycache__/
+.pytest_cache/
