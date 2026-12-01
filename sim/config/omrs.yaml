@@ -1,0 +1,132 @@
+# Parameter simulasi open-formation-blf (mengacu derivasi/laporan-derivasi-v1.tex)
+# Setiap besaran wajib memiliki nominal, source, dan status (verified | design | assumption).
+
+geometry:
+  d_min:
+    nominal: 0.45
+    unit: m
+    source: "Sekercioglu2026 (sim/baselines/sekercioglu/src/constrained_omrs/scenario.py, 3D)"
+    status: verified
+  d_max:
+    nominal: 1.65
+    unit: m
+    source: "Sekercioglu2026 (sim/baselines/sekercioglu/src/constrained_omrs/scenario.py, 3D)"
+    status: verified
+  dimension:
+    nominal: 3
+    unit: dim
+    source: "Sekercioglu2026 skenario utama 3D"
+    status: verified
+
+controller:
+  # Hukum kontrol 2.1 (v1 Pers. 2.3-2.5):
+  #   dtheta/dt = -alpha * (theta + beta * x),  omega = theta + beta * x
+  #   u_i = -q_i - k_d * omega_i
+  alpha:
+    nominal: 8.0
+    unit: "1/s"
+    source: "Tuning nol-overshoot v1 (phase lag filter kecil; 0.00 cm overshoot di 01 & 02)"
+    status: design
+  beta:
+    nominal: 8.0
+    unit: "1/s"
+    source: "Tuning nol-overshoot v1 (gain kecepatan DC beta/alpha = 1.0)"
+    status: design
+  k_d:
+    nominal: 2.8
+    unit: "1/s"
+    source: "Tuning nol-overshoot v1 dengan rumus asli k_p=1 (0.00 cm di 01/02, 0.29 cm di 04)"
+    status: design
+
+reconfiguration:
+  # Hukum kontrol 3.1 (v1 Pers. 3.1-3.2):
+  #   v_bar_c = 2 * sqrt(c_level)
+  #   drho/dt = max([-c_rho]^+_{rho}, v_bar_c - lambda_rho * s_k)
+  c_level:
+    nominal: 1.50
+    unit: "J"
+    source: "Level desain aman c < c_bar (titik pelana ~3.3 J untuk b~1.29 m)"
+    status: design
+  c_rho:
+    nominal: 0.25
+    unit: "m/s"
+    source: "Laju penyusutan nominal pagar elastis v1"
+    status: design
+  lambda_rho:
+    nominal: 50.0
+    unit: "1/s"
+    source: "Memenuhi syarat v1 Hukum 3.1 untuk seluruh mode 7-robot termasuk konflik segitiga jembatan (0,3) d_eq~1.59 m: v_bar_c/lambda_rho = 0.049 m < 0.06 m (RK4 stabil: lambda_rho*dt=0.50)"
+    status: design
+  eps_rho:
+    nominal: 0.18
+    unit: m
+    source: "Margin awal prospective edge (selaras rho_initial_margin KTH 3D)"
+    status: verified
+  min_switch_dwell_time:
+    nominal: 1.0
+    unit: s
+    source: "Sekercioglu2026 scenario.py 3D"
+    status: verified
+  # Saklar teori murni v1 vs tambahan praktis KTH
+  non_edge_collision:
+    nominal: false
+    unit: bool
+    source: "Teori murni v1 (Bab 2-6) tidak memakai CollisionBarrier non-edge"
+    status: assumption
+  asymmetric_join_staging:
+    nominal: false
+    unit: bool
+    source: "Teori murni v1 (Bab 3.2) tanpa staging asimetris"
+    status: assumption
+
+lyapunov:
+  delta_v_target:
+    nominal: 0.25
+    unit: "-"
+    source: "Dipilih < 1/3 agar faktor lonjakan Omega = (1+delta_V)/(1-delta_V) < 2 (v1 Pers. 6.2)"
+    status: design
+
+kth_baseline:
+  # Parameter asli KTH (sim/baselines/sekercioglu) untuk acuan pembanding Fase 3
+  k1:
+    nominal: 0.30
+    unit: "1/s"
+    source: "Sekercioglu2026 SmoothBacksteppingController"
+    status: verified
+  k2:
+    nominal: 0.30
+    unit: "1/s"
+    source: "Sekercioglu2026 SmoothBacksteppingController"
+    status: verified
+  k3:
+    nominal: 1.25
+    unit: "1/s"
+    source: "Sekercioglu2026 SmoothBacksteppingController"
+    status: verified
+  c_rho:
+    nominal: 0.14
+    unit: "m/s"
+    source: "Sekercioglu2026 scenario.py 3D (rho_contraction_rate)"
+    status: verified
+  lambda_rho:
+    nominal: 2.0
+    unit: "1/s"
+    source: "Sekercioglu2026 scenario.py 3D"
+    status: verified
+  eps_rho:
+    nominal: 0.18
+    unit: m
+    source: "Sekercioglu2026 scenario.py 3D (rho_initial_margin)"
+    status: verified
+
+sim:
+  dt:
+    nominal: 0.01
+    unit: s
+    source: "Sekercioglu2026 scenario.py 3D (100 Hz)"
+    status: verified
+  integrator:
+    nominal: rk4
+    unit: "-"
+    source: "Runge-Kutta orde-4 untuk menjaga kekekalan energi mekanik V0"
+    status: design
