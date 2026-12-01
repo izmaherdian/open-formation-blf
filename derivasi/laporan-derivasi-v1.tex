@@ -1,0 +1,864 @@
+\documentclass[11pt,a4paper,openany]{report}
+\usepackage[a4paper,margin=1.9cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{newtxmath}
+\usepackage[no-math]{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{array,booktabs,tabularx,enumitem}
+\usepackage{needspace}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{cancel}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing,patterns,shapes.geometric,fit}
+\usepackage[most]{tcolorbox}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[indonesian]{babel}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\numberwithin{equation}{chapter}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\renewcommand{\arraystretch}{1.18}
+\allowdisplaybreaks
+
+% ---------------- warna aksen terukur ----------------
+\definecolor{merah}{RGB}{185,35,35}
+\definecolor{biru}{RGB}{25,85,165}
+\definecolor{hijau}{RGB}{20,120,55}
+\definecolor{oranye}{RGB}{195,95,0}
+\definecolor{ungu}{RGB}{115,40,155}
+\definecolor{abu}{RGB}{90,90,90}
+
+% ---------------- notasi ----------------
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Nset}{\mathcal{N}}
+\newcommand{\Pset}{\mathcal{P}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\W}{\widetilde{W}}
+\newcommand{\Wb}{\overline{W}}
+\newcommand{\Hcal}{\mathcal{H}}
+\newcommand{\norm}[1]{\lvert #1 \rvert}
+\newcommand{\mnorm}[1]{\lVert #1 \rVert_2}
+
+% ---------------- alat kotretan ----------------
+\newcommand{\fisis}[2]{\underbracket[0.55pt][2.2pt]{#1}_{\text{\scriptsize\color{oranye}\begin{tabular}{@{}c@{}}#2\end{tabular}}}}
+\newcommand{\coretA}[1]{{\color{merah}\cancel{\color{black}#1}}}
+\newcommand{\coretB}[1]{{\color{biru}\cancel{\color{black}#1}}}
+\newcommand{\coretC}[1]{{\color{hijau}\cancel{\color{black}#1}}}
+\newcommand{\hasil}[1]{\boxed{#1}}
+\newcommand{\catatan}[1]{\par{\small\textbf{Catatan.} #1}\par}
+\newcommand{\teori}[1]{{\color{biru}\textbf{Kunci teori:}} #1}
+
+% tag status penulisan di paper 6 halaman IEEE L-CSS
+\newcommand{\paperpenuh}[1]{%
+  \par\vspace{2pt}{\footnotesize\colorbox{hijau!12}{\color{hijau!75!black}\textbf{PAPER: TULIS PENUH}}\hspace{5pt}#1}\par}
+\newcommand{\paperringkas}[1]{%
+  \par\vspace{2pt}{\footnotesize\colorbox{biru!12}{\color{biru!80!black}\textbf{PAPER: RINGKAS + SITASI}}\hspace{5pt}#1}\par}
+\newcommand{\paperrujuk}[1]{%
+  \par\vspace{2pt}{\footnotesize\colorbox{black!8}{\color{black!75}\textbf{DERIVASI SAJA / MERUJUK}}\hspace{5pt}#1}\par}
+
+% nomor persamaan inline di kolom penurunan
+\newcommand{\eqtag}[1]{\refstepcounter{equation}\label{#1}\text{\scriptsize\color{abu}\ (\theequation)}}
+
+% blok penurunan dua kolom: kiri aligned (= lurus + underbracket fisis), kanan TikZ + catatan ringkas
+\newcommand{\blokturunan}[3]{%
+  \par\needspace{6.5cm}\vspace{2pt}
+  \noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.555\linewidth}@{\hspace{0.025\linewidth}}>{\raggedright\arraybackslash}p{0.42\linewidth}@{}}
+  \toprule
+  \textbf{Penurunan} {\scriptsize\color{abu}(tanda $=,\le$ lurus; \emph{underbracket} = arti fisis)} &
+  \textbf{Visualisasi TikZ \& kunci teori}\\\midrule
+  \vspace{-6pt}{\small\ensuremath{\begin{aligned}#1\end{aligned}}} &
+  \vspace{-4pt}\begin{center}#2\end{center}\vspace{-6pt}{\footnotesize #3}\\
+  \bottomrule
+  \end{tabular}\par\vspace{2pt}}
+
+% ---------------- kotak monokrom ----------------
+\tcbset{kotakdasar/.style={enhanced,sharp corners,colback=white,colframe=black!75,boxrule=0.5pt,
+  colbacktitle=black!6,coltitle=black,titlerule=0.4pt,fonttitle=\bfseries,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,separator sign={.},description delimiters={(}{)}}}
+\newtcbtheorem[number within=chapter]{hukum}{Hukum kontrol}{kotakdasar}{huk}
+\newtcbtheorem[number within=chapter]{definisi}{Definisi}{kotakdasar}{def}
+\newtcbtheorem[number freestyle={A\noexpand\arabic{\tcbcounter}}]{asumsi}{Asumsi}{kotakdasar}{as}
+\newtcbtheorem[number within=chapter]{lema}{Lema}{kotakdasar,breakable,boxrule=0.8pt,colframe=black}{lem}
+\newtcbtheorem[number within=chapter]{teorema}{Teorema}{kotakdasar,breakable,boxrule=1.1pt,colframe=black}{thm}
+\newtcbtheorem[number within=chapter]{akibat}{Akibat}{kotakdasar}{cor}
+\newtcolorbox{fisisbox}{enhanced,breakable,sharp corners,frame hidden,colback=black!3,
+  borderline west={1.5pt}{0pt}{black!60},left=8pt,right=6pt,top=4pt,bottom=4pt,
+  before upper={\textbf{Arti fisis.}\ }}
+
+\tikzset{panah/.style={->,>=Stealth,thick},
+  pics/agen/.style={code={
+    \draw[line width=0.85pt,fill=white] (0,0) circle (0.19);
+    \fill[#1] (0,0) circle (0.055);}},
+  pics/agen/.default=black}
+
+\begin{document}
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay,>=Stealth]
+\coordinate (TL) at ([xshift=2.4cm,yshift=-2.4cm]current page.north west);
+\coordinate (TR) at ([xshift=-2.4cm,yshift=-2.4cm]current page.north east);
+\draw[line width=1.2pt] (TL) -- (TR);
+\draw[line width=0.4pt] ([yshift=-1.5mm]TL) -- ([yshift=-1.5mm]TR);
+\node[anchor=north west,font=\small,inner sep=0pt] at ([yshift=-0.8cm]TL) {D\,E\,R\,I\,V\,A\,T\,I\,O\,N\quad R\,E\,P\,O\,R\,T};
+\node[anchor=north west,font=\fontsize{25}{31}\selectfont\bfseries,align=left,text width=16cm,inner sep=0pt]
+  at ([yshift=-2.3cm]TL) {Velocity-Free Safe Formation Control\\of Open Multi-Robot Systems};
+\node[anchor=north west,font=\Large,align=left,text width=16cm,inner sep=0pt]
+  at ([yshift=-5.1cm]TL) {via Passive Damping Filter and Barrier Lyapunov Functions};
+\draw[line width=0.4pt] ([yshift=-6.3cm]TL) -- ([yshift=-6.3cm]TR);
+\node[anchor=north west,font=\normalsize\itshape,align=left,text width=16cm,inner sep=0pt,text=black!75]
+  at ([yshift=-6.7cm]TL) {Position-only BLF control \,$\cdot$\, Hessian-free strict Lyapunov proof \,$\cdot$\, velocity-free reconfiguration};
+\begin{scope}[shift={([yshift=-15.3cm]current page.north)},scale=1.05]
+  \coordinate (r1) at (-3.2,-0.6);
+  \coordinate (r2) at (-1.1, 0.9);
+  \coordinate (r3) at ( 1.0,-0.4);
+  \coordinate (r4) at ( 3.1, 0.8);
+  \coordinate (rn) at ( 5.1,-1.5);
+  \coordinate (rl) at (-4.9, 1.5);
+  \draw[merah!55,dashed] (r2) circle (0.65);
+  \draw[biru!55,dotted,thick] (r2) circle (2.65);
+  \node[font=\scriptsize,text=merah!75] at ($(r2)+(0.0,-0.92)$) {$d_{\min}$};
+  \node[font=\scriptsize,text=biru!75] at ($(r2)+(0.0,2.85)$) {$d_{\max}$};
+  \draw[line width=1.1pt] (r1)--(r2)--(r3)--(r4);
+  \draw[black!65,dashed,thick] (r1) to[bend right=25] node[below,font=\scriptsize\itshape]{bridging edge ($d_{\max}+\rho_k$)} (r3);
+  \draw[hijau!70!black,dash dot,thick] (r4) -- node[right=2pt,font=\scriptsize\itshape,align=left]{prospective\\$\rho_k\to 0$} (rn);
+  \foreach \p/\lbl in {r1/1,r2/2,r3/3,r4/4}{\pic at (\p) {agen}; \node[above=3mm,font=\footnotesize\bfseries] at (\p) {\lbl};}
+  \pic at (rn) {agen=hijau!70!black}; \node[below=3mm,font=\footnotesize\itshape] at (rn) {join ($r$)};
+  \draw[black!65,->,thick,dashed,shorten <=3mm,shorten >=3mm] (r2) to[bend right=15] (rl);
+  \pic at (rl) {agen=black!40}; \node[above=3mm,font=\footnotesize\itshape] at (rl) {leave};
+  \node[draw=black!50,fill=black!3,font=\scriptsize,align=center,inner sep=4pt] at (-0.1,2.2)
+    {hanya posisi $x_i,x_j$ (tanpa $v_i,v_j$)\\$u_i=-q_i-k_d\omega_i$,\quad $\dot\vartheta_i=-\alpha(\vartheta_i+\beta x_i)$};
+\end{scope}
+\coordinate (BL) at ([xshift=2.4cm,yshift=7.4cm]current page.south west);
+\draw[line width=0.4pt] (BL) -- ([xshift=-2.4cm,yshift=7.4cm]current page.south east);
+\foreach \x/\judul/\isi in {
+  0/{Position-only \& Hessian-free}/{one-line law $u_i=-q_i-k_d\omega_i$ with a single 1st-order filter; no $v_i$, no $v_j$, no Hessian $H_k$},
+  5.5/{Strict Lyapunov \& TDADT}/{cross-term strict Lyapunov $V_\phi$ yields exponential decay and jump factor $\Omega<2$},
+  11.0/{Velocity-free reconfiguration}/{prospective relaxation $\dot\rho_k$ bounded via $\bar v_c=2\sqrt{c}$, preserving $s_k>0$ without $\dot d_k$}}{
+  \node[anchor=north west,text width=5.0cm,align=left,inner sep=0pt,font=\small]
+    at ([xshift=\x cm,yshift=-0.4cm]BL) {\textbf{\judul}\\[3pt]{\footnotesize\isi}};}
+\coordinate (BB) at ([xshift=2.4cm,yshift=3.2cm]current page.south west);
+\draw[line width=0.4pt] ([yshift=1.5mm]BB) -- ([xshift=-2.4cm,yshift=3.35cm]current page.south east);
+\draw[line width=1.2pt] (BB) -- ([xshift=-2.4cm,yshift=3.2cm]current page.south east);
+\node[anchor=north west,align=left,inner sep=0pt] at ([yshift=-0.4cm]BB)
+  {\textbf{Izma Alhazmi Herdian}\\[2pt]\small Version 1 \,$\cdot$\, 1 Desember 2026};
+\node[anchor=north east,align=right,inner sep=0pt,font=\small] at ([xshift=-2.4cm,yshift=2.8cm]current page.south east)
+  {Target venue: IEEE L-CSS + CDC 2027\\[2pt]aligned 7-chapter structure with v0 (\c{S}ekercio\u{g}lu et al., 2026)};
+\end{tikzpicture}
+\end{titlepage}
+
+\section*{Cara membaca laporan ini}
+Susunan \textbf{7 bab} pada v1 ini dibuat \textbf{sejajar 1-ke-1 dengan v0} (\emph{laporan-derivasi-v0.pdf}, bedah paper KTH 2026) dengan alur \textbf{desain dulu, baru pembuktian kestabilan}: \textbf{Bab~1--3} berisi seluruh desain yang dikoding (model, kontroler, dan \emph{Formation Manager}), \textbf{Bab~4--6} berisi analisis dan bukti kestabilan (\emph{edge-Laplacian}, \emph{strict Lyapunov}, kelayakan $\rho_k$, dan TDADT), dan \textbf{Bab~7} berisi peta penulisan ke paper 6 halaman IEEE L-CSS serta perbandingan langsung dengan v0.
+
+Setiap penurunan disusun dua kolom: \textbf{kolom kiri} memuat rumus berbaris lurus ($=,\le,\ge$) dengan \emph{underbracket} oranye khusus \textbf{arti fisis}; \textbf{kolom kanan} memuat \textbf{grafik/diagram TikZ} plus catatan kunci teori 2--3 baris.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+Tanda / Label & Artinya\\\midrule
+$\fisis{a}{arti fisis}$ & \emph{underbracket} siku oranye: \textbf{penjelasan fisis} suku tersebut\\
+$a+\coretA{b}-\coretA{b}$ & suku yang dicoret dengan \textbf{warna sama} saling meniadakan\\
+$\hasil{\ \cdot\ }$ & hasil utama yang dipakai kembali di bab berikutnya\\
+\colorbox{hijau!12}{\scriptsize\color{hijau!75!black}\textbf{PAPER: TULIS PENUH}} & \textbf{inti kontribusi baru}: ditulis lengkap (persamaan/pernyataan/bukti) di paper 6 halaman\\
+\colorbox{biru!12}{\scriptsize\color{biru!80!black}\textbf{PAPER: RINGKAS + SITASI}} & ditulis padat (2--5 baris) lalu merujuk sumber aslinya agar hemat ruang\\
+\colorbox{black!8}{\scriptsize\color{black!75}\textbf{DERIVASI SAJA / MERUJUK}} & tidak diulang panjang di paper; cukup sitasi, \emph{Remark} 1 kalimat, atau arsip derivasi\\
+kotak bergaris tipis / tebal & tipis: definisi, asumsi, hukum kontrol, akibat; tebal: lema dan teorema\\
+blok abu bergaris kiri & ringkasan \textbf{Arti fisis} penutup setiap bab\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Apa yang berubah dari v0 (KTH 2026) ke v1 (Metode Kita, Pilihan 2a).} Versi~1 bersifat mandiri (\emph{self-contained}) dan menyederhanakan v0 pada empat titik utama: (1) menghapus \emph{backstepping} ($v_i^*,\dot v_i^*$), sensor $v_i$, komunikasi $v_j$, dan Hessian BLF $H_k$, diganti kontrol 1 baris $u_i=-q_i-k_d\omega_i$ plus 1 filter pasif orde-1 (Bab~\ref{bab:kontrol}); (2) mengganti hukum relaksasi $\dot\rho_k$ yang memakai $\dot d_k$ menjadi versi bebas kecepatan dengan $\bar v_c=2\sqrt c$ (Bab~\ref{bab:rekonfig}); (3) mengganti Lyapunov \emph{backstepping} dengan \emph{strict Lyapunov function} bersuku silang $(\varepsilon_1,\varepsilon_2)$ (Bab~\ref{bab:lyapunov}); dan (4) menurunkan lonjakan \emph{switch} baru dengan $\Omega_{\phi,\hat\phi}<2$ serta bukti tanpa sirkularitas (Bab~\ref{bab:teorema}).
+
+{\hypersetup{linkcolor=black}\setlength{\parskip}{1.2pt}\tableofcontents}
+
+%======================================================================
+\chapter{Masalah, Model, dan Batasan Keselamatan}\label{bab:model}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,font=\small,scale=1.08]
+\coordinate (r1) at (0,0);
+\coordinate (r2) at (2.8,1.1);
+\coordinate (r3) at (5.4,-0.1);
+\coordinate (r4) at (7.9,1.2);
+\coordinate (rn) at (10.3,-0.6);
+
+\draw[merah!75,dashed,thick] (r2) circle (0.6);
+\draw[biru!70,dotted,thick] (r2) circle (3.1);
+\node[merah!80,font=\scriptsize] at ($(r2)+(0,-0.82)$) {$d_{\min}$};
+\node[biru!80,font=\scriptsize] at ($(r2)+(0,3.3)$) {$d_{\max}$};
+
+\draw[thick] (r1) -- node[above,sloped,font=\scriptsize]{$\delta_1=x_1-x_2$} (r2);
+\draw[thick] (r2) -- node[above,sloped,font=\scriptsize]{$\delta_2=x_2-x_3$} (r3);
+\draw[thick] (r3) -- node[above,sloped,font=\scriptsize]{$\delta_3=x_3-x_4$} (r4);
+\draw[hijau!65!black,thick,dashed] (r4) -- node[above,sloped,font=\scriptsize]{prospective: $d_{\max}+\rho_k(t)$} (rn);
+
+\foreach \p/\lbl in {r1/1,r2/2,r3/3,r4/4}{\pic at (\p) {agen}; \node[below=2.5mm,font=\scriptsize\bfseries] at (\p) {robot \lbl};}
+\pic at (rn) {agen=hijau!65!black}; \node[below=2.5mm,font=\scriptsize,text=hijau!65!black] at (rn) {pendatang $r$};
+\draw[ungu,->,thick,shorten <=3mm,shorten >=3mm] (r1) to[bend right=25] node[below,font=\scriptsize]{kirim $x_1$ saja (tanpa $v_1$)} (r2);
+\end{tikzpicture}
+\caption{Masalah formasi terbuka berbasis posisi. Setiap pasangan tetangga aktif pada graf $\G_\phi$ menjaga $d_{\min}<d_k<d_{\max}$ hanya dari informasi posisi (tanpa kecepatan), sedangkan pendatang $r$ masuk lewat \emph{prospective edge} $d_{\max}+\rho_k(t)$.}\label{fig:masalah}
+\end{figure}
+
+\section{Notasi}
+\paperrujuk{Di paper 6 halaman tidak perlu tabel notasi terpisah; setiap simbol dikenalkan langsung saat pertama muncul (Bagian~II).}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+Simbol & Arti\\\midrule
+$\sigma:\R_{\ge 0}\to\Pset$, $\phi=\sigma(t)$ & sinyal \emph{switching} dan mode aktif ($\Pset$ berhingga), berganti pada $t_l$\\
+$\G_\phi=(\V_\phi,\E_\phi)$, $\E_\phi^p$ & graf interaksi tak berarah ($N_\phi$ robot, $M_\phi$ \emph{edge}) dan himpunan \emph{prospective edges}\\
+$x_i,v_i,u_i\in\R^3$ & posisi, kecepatan, dan percepatan perintah robot $i$\\
+$\vartheta_i,\omega_i\in\R^3$ & state internal dan keluaran filter pasif orde-1 pada robot $i$\\
+$\delta_k=x_i-x_j$, $d_k=\norm{\delta_k}$ & vektor relatif dan jarak antarrobot pada \emph{edge} $\varepsilon_k=(i,j)$\\
+$\delta^d_{k,\phi}$, $e_{xk,\phi}=\delta_k-\delta^d_{k,\phi}$ & posisi relatif target dan error formasi pada \emph{edge} $\varepsilon_k$\\
+$E_\phi=[E_{t,\phi}\ E_{c,\phi}]$, $L_{e,t,\phi}$ & matriks insidensi (\emph{spanning tree} + siklus) dan \emph{edge-Laplacian} $E_{t,\phi}^\top E_{t,\phi}>0$\\
+$\W_{k,\phi},\ \Wb_{t,\phi},\ q_\phi$ & BLF per \emph{edge}, total BLF pada koordinat \emph{spanning tree}, dan total gradien nodal\\
+$\norm{\cdot},\ \mnorm{\cdot}$ & norma Euclidean vektor dan norma spektral matriks\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Model sistem terbuka dan batasan jarak}
+\paperringkas{Tulis padat di Bagian~II.A--B paper ($\sim$0,4 hal): langsung sajikan~\eqref{eq:plant} dan Definisi~\ref{def:aman}, lalu rujuk Xue dkk.\ (2022) dan \c{S}ekercio\u{g}lu dkk.\ (2026).}
+
+Pada setiap interval antarevent $t\in[t_l,t_{l+1})$ dengan mode aktif $\phi=\sigma(t)\in\Pset$, dinamika translasi robot $i\in\V_\phi=\{1,\dots,N_\phi\}$ adalah \emph{double integrator} 3D:
+\begin{equation}\label{eq:plant}
+\dot x_i = v_i, \qquad \dot v_i = u_i, \qquad i\in\V_\phi.
+\end{equation}
+
+\begin{definisi}{Error formasi dan himpunan aman \emph{edge}}{aman}
+Untuk setiap \emph{edge} aktif $\varepsilon_k=(i,j)\in\E_\phi$, vektor relatif $\delta_k\coloneqq x_i-x_j$, jarak $d_k\coloneqq\norm{\delta_k}$, dan error formasi adalah $e_{xk,\phi}\coloneqq \delta_k-\delta^d_{k,\phi}$. Dengan $0<d_{\min}<d_{\max}$, himpunan aman \emph{edge} adalah
+\[
+I_{k,\phi} \coloneqq \bigl\{\,e_{xk,\phi}\in\R^3 : d_{\min} < \norm{e_{xk,\phi}+\delta^d_{k,\phi}} < d_{\max}\,\bigr\}.
+\]
+\end{definisi}
+
+\section{Asumsi dan tujuan kontrol}
+\paperringkas{A1 dan A2 sama dengan KTH (2026), cukup 2--3 baris; \textbf{A3} adalah pembeda utama kita dan ditekankan tegas di rumusan masalah paper.}
+
+\begin{asumsi}{Graf awal terhubung dan aman}{grafawal}
+Pada $t_0$ dengan mode $\phi_0=\sigma(t_0)$, graf $\G_{\phi_0}$ tak berarah dan terhubung, serta $e_{xk,\phi_0}(t_0)\in I_{k,\phi_0}$ untuk seluruh $\varepsilon_k\in\E_{\phi_0}$.
+\end{asumsi}
+
+\begin{asumsi}{Himpunan mode berhingga dan target layak}{mode}
+Himpunan mode $\Pset$ berhingga, dan $d_{\min} < \norm{\delta^d_{k,\phi}} < d_{\max}$ untuk semua $\phi\in\Pset$ dan $\varepsilon_k\in\E_\phi\cup\E_\phi^p$.
+\end{asumsi}
+
+\begin{asumsi}{Pengukuran dan komunikasi berbasis posisi saja}{sensor}
+Setiap robot $i\in\V_\phi$ hanya mengetahui posisinya sendiri $x_i(t)$ dan posisi relatif tetangga $\delta_k(t)=x_i(t)-x_j(t)$ untuk $j\in\Nset_{i,\phi}$. \textbf{Tidak ada} sensor kecepatan lokal $v_i(t)$ maupun pengiriman kecepatan tetangga $v_j(t)$ lewat jaringan komunikasi.
+\end{asumsi}
+
+\textbf{Tujuan kontrol:} rancang hukum kontrol terdistribusi $u_i$ dan dinamika relaksasi $\dot\rho_k$ berbasis posisi saja (Asumsi~\ref{as:sensor}) tanpa evaluasi Hessian BLF sehingga: (1) formasi tercapai dengan kestabilan praktis seragam, dan (2) \textbf{jaminan keselamatan} $d_{\min}<d_k(t)<d_{\max}$ (atau $d_{\max}+\rho_k(t)$ untuk \emph{prospective edge}) terpenuhi untuk seluruh $t\ge t_0$.
+
+\begin{fisisbox}
+Bab ini menyiapkan panggung yang sama persis dengan v0 (KTH 2026), dengan satu batasan sensor yang jauh lebih ketat dan realistis: seluruh koordinasi dijalankan murni dari informasi posisi tanpa sensor maupun komunikasi kecepatan.
+\end{fisisbox}
+
+%======================================================================
+\chapter{Weighted Recentered BLF dan Desain Kontroler Bebas Kecepatan}\label{bab:kontrol}
+
+\section{Diagram blok sistem kontrol bebas kecepatan}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,font=\footnotesize,
+  blk/.style={draw,thick,fill=white,align=center,minimum height=0.95cm,inner sep=4.5pt}]
+\node (ref) {$\delta^d_{k,\phi}$};
+\node[draw,circle,inner sep=1.5pt,right=6mm of ref] (sum1) {\scriptsize $+$};
+\node[blk,right=7mm of sum1] (blf) {Gradien BLF\\$q_i=\sum_{j\in\Nset_i}\nabla_{ij}\W_k$};
+\node[draw,circle,inner sep=1.5pt,right=9mm of blf] (sum2) {\scriptsize $-$};
+\node[blk,right=8mm of sum2] (plant) {Plant robot $i$\\$\dot x_i=v_i,\ \dot v_i=u_i$};
+\node[blk,below=8.5mm of sum2] (filt) {Filter pasif orde-1\\$\dot\vartheta_i=-\alpha(\vartheta_i+\beta x_i)$\\$\omega_i=\vartheta_i+\beta x_i$};
+
+\draw[->,thick] (ref)--(sum1);
+\draw[->,thick] (sum1)-- node[above]{$e_{xk}$} (blf);
+\draw[->,thick] (blf)-- node[above]{$q_i$} (sum2);
+\draw[->,thick] (sum2)-- node[above]{$u_i$} (plant);
+\draw[->,thick] (plant.east) -- ++(0.7,0) coordinate (out) node[right]{$x_i$};
+\draw[->,thick] (out) |- (filt.east);
+\draw[->,thick] (filt.north) -- node[right]{$k_d\omega_i$} (sum2.south);
+\coordinate (bot) at ($(filt.south)+(0,-0.6)$);
+\draw[->,thick] (out) |- (bot) -| node[pos=0.25,below]{hanya posisi $x_i, x_j$ (tanpa $v_i, v_j$, tanpa Hessian $H_k$)} node[pos=0.93,left]{\scriptsize $-$} (sum1.south);
+\end{tikzpicture}
+\caption{Diagram blok kontrol bebas kecepatan. Bandingkan dengan Gambar~2.1 di v0 (KTH): seluruh jalur merah ($v_i,v_j$, Hessian $H_k$, dan $\dot v_i^*$) diganti oleh satu filter pasif orde-1 berbasis posisi.}\label{fig:blok}
+\end{figure}
+
+\section{Weighted Recentered BLF}
+Misalkan $s\coloneqq\norm{\delta_k}^2$, $b^2\coloneqq\norm{\delta^d_{k,\phi}}^2$, dan batas atas $R$ ($R=d_{\max}$ untuk \emph{edge} aktif, atau $R=d_{\max}+\rho_k$ untuk \emph{prospective edge}).
+
+\begin{definisi}{Weighted Recentered BLF per \emph{edge}}{blf}
+Pada $I_{k,\phi}=\{\,e_{xk,\phi}\in\R^3 : d_{\min}^2 < s < R^2\,\}$, definisikan
+\[
+\W_{k,\phi}(e_{xk,\phi}) \coloneqq
+  \fisis{\frac{1}{2}\norm{e_{xk,\phi}}^2}{tarikan pegas\\ke formasi}
+  + \fisis{\kappa_{u,k}\ln\!\left(\frac{R^2-b^2}{R^2-s}\right)}{dinding konektivitas\\(mencegah putus)}
+  + \fisis{\kappa_{l,k}\ln\!\left(\frac{s}{s-d_{\min}^2}\cdot\frac{b^2-d_{\min}^2}{b^2}\right)}{dinding anti-tabrakan\\(menolak benturan)},
+\]
+dengan $\kappa_{u,k} \coloneqq \frac{d_{\min}^2}{2b^2(b^2-d_{\min}^2)}>0$ dan $\kappa_{l,k} \coloneqq \frac{1}{2(R^2-b^2)}>0$.
+\end{definisi}
+\paperringkas{Di paper 6 halaman, cukup tulis rumus $\W_{k,\phi}$ secara padat dengan sitasi Feller--Ebenbauer (2015) dan \c{S}ekercio\u{g}lu dkk.\ (2026).}
+\paperrujuk{Penurunan $c_k(b^2,R)=0$ dan bentuk eksplisit Hessian $H_{k,\phi}$ di bawah tidak perlu diulang di paper; cukup kutip sifat titik kritis terisolasi $\{0,e^*_{xk,\phi}\}$ dari Restrepo dkk.\ (2023) \& KTH (2026).}
+
+\blokturunan{
+\nabla\W_{k,\phi} &= e_{xk,\phi} + \fisis{\left(\frac{2\kappa_{u,k}}{R^2-s}-\frac{2\kappa_{l,k}d_{\min}^2}{s(s-d_{\min}^2)}\right)}{gaya dinding radial\\($>0$ menarik, $<0$ menolak)}\delta_k \eqtag{eq:gradblf}\\[6pt]
+&\eqqcolon e_{xk,\phi} + c_k(s,R)\,\delta_k\\[6pt]
+c_k(b^2,R) &= \coretA{\frac{d_{\min}^2}{b^2(b^2-d_{\min}^2)(R^2-b^2)}}
+              - \coretA{\frac{d_{\min}^2}{(R^2-b^2)b^2(b^2-d_{\min}^2)}}\\[4pt]
+           &= \hasil{0} \;\implies\; \nabla\W_{k,\phi}(0)=0\\[6pt]
+H_{k,\phi} &= \nabla^2\W_{k,\phi} = (1+c_k)I_3 + 2\frac{\partial c_k}{\partial s}\delta_k\delta_k^\top \eqtag{eq:hessblf}
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.88]
+  \draw[->] (0,0) -- (6.2,0) node[right,font=\scriptsize]{$d_k$};
+  \draw[->] (0,0) -- (0,3.2) node[above,font=\scriptsize]{$\W_k$};
+  \draw[merah,dashed,thick] (0.9,0) -- (0.9,3.0);
+  \draw[biru,dashed,thick] (5.3,0) -- (5.3,3.0);
+  \node[below,font=\scriptsize,text=merah] at (0.9,0) {$d_{\min}$};
+  \node[below,font=\scriptsize,text=biru] at (5.3,0) {$R$};
+  \node[below,font=\scriptsize,text=hijau!70!black] at (3.1,0) {$b$};
+  \draw[thick,black,domain=1.08:5.12,samples=60]
+    plot (\x, {0.22*(\x-3.1)^2 + 0.16/((\x-0.9)*(\x-0.9)+0.035) + 0.16/((5.3-\x)*(5.3-\x)+0.035) - 0.066});
+  \fill[hijau!70!black] (3.1,0.02) circle (2pt);
+  \draw[->,merah,thick] (1.35,1.8) -- (2.1,1.8) node[right,font=\tiny]{tolak};
+  \draw[->,biru,thick] (4.85,1.8) -- (4.1,1.8) node[left,font=\tiny]{tarik};
+  \node[font=\tiny,text=hijau!70!black,align=center] at (3.1,0.75) {$c_k(b^2,R)=0$\\dasar tepat di $b$};
+\end{tikzpicture}
+}{
+\teori{Aturan rantai pada $s=\norm{e_{xk}+\delta^d_k}^2$.} Mangkuk BLF menjulang ke $\infty$ di $d_{\min}$ dan $R$ dengan dasar tepat di $d_k=b$. Berbeda dari v0 (KTH), Hessian $H_{k,\phi}$ \textbf{hanya dipakai di bukti} (Bab~\ref{bab:edge}--\ref{bab:lyapunov}), bukan di kontroler.
+}
+
+\section{Hukum kontrol bebas kecepatan (1 filter pasif orde-1)}
+Untuk meredam plant \emph{double integrator}~\eqref{eq:plant} tanpa sensor kecepatan, setiap robot $i$ menjalankan satu filter pasif orde-1 (Kelly 1993; Lor\'ia--Ortega 1995; Abdessameud--Tayebi 2010):
+
+\begin{hukum}{Kontrol formasi BLF bebas kecepatan}{pasif}
+Untuk setiap robot $i\in\V_\phi$ dengan parameter desain $\alpha,\beta,k_d>0$, jalankan satu filter pasif orde-1:
+\begin{align}
+\dot\vartheta_i &= -\alpha(\vartheta_i + \beta x_i), \qquad \vartheta_i(t_0) = -\beta x_i(t_0), \label{eq:filter}\\
+\omega_i &\coloneqq \vartheta_i + \beta x_i, \label{eq:omega}
+\end{align}
+dan berikan perintah percepatan translasi satu baris:
+\begin{equation}\label{eq:kontrol}
+u_i = -\fisis{\sum_{j\in\Nset_{i,\phi}}\nabla_{ij}\W_{k,\phi}(e_{xk,\phi})}{gaya pegas BLF\\($q_i$, posisi relatif saja)}
+      - \fisis{k_d\,\omega_i}{redaman viskos\\dari posisi tersaring}.
+\end{equation}
+\end{hukum}
+\paperpenuh{Inti Bagian~III.A paper 6 halaman: tulis penuh~\eqref{eq:filter}--\eqref{eq:kontrol}, soroti kontras langsung terhadap Pers.~10--12 KTH (2026), dan sitasi Kelly (1993), Lor\'ia--Ortega (1995), serta Abdessameud--Tayebi (2010).}
+
+\catatan{Hukum kontrol~\eqref{eq:filter}--\eqref{eq:kontrol} hanya memakai posisi $x_i$ dan posisi relatif $\delta_k=x_i-x_j$, menambah \textbf{satu} state internal $\vartheta_i\in\R^3$ per robot, dan tidak memerlukan $v_i$, $v_j$, $H_{k,\phi}$, maupun $\dot\rho_k$.}
+
+\begin{fisisbox}
+Suku $-q_i$ bertindak seperti pegas nonlinear yang menarik robot ke formasi dan menolak dinding bahaya $d_{\min},R$, sedangkan $-k_d\omega_i$ bertindak seperti peredam viskos yang bekerja hanya dari perubahan posisi tersaring ($\omega_i(s)=\frac{\beta s}{s+\alpha}x_i(s)$). Bandingkan langsung dengan Bab~2 di v0: seluruh blok \emph{backstepping} dan Hessian KTH berhasil dilepas.
+\end{fisisbox}
+
+%======================================================================
+\chapter{Desain \emph{Formation Manager} Bebas Kecepatan}\label{bab:rekonfig}
+
+Saat robot baru bergabung (\emph{join}) dari jarak $d_k>d_{\max}$ atau jembatan (\emph{bridging edge}) dipasang sebelum robot keluar (\emph{leave}), \emph{Formation Manager} menetapkan himpunan \emph{prospective edges} $\E_\phi^p$ dengan batas atas direlaksasi menjadi $R_k(t)=d_{\max}+\rho_k(t)$, dan total BLF gabungan $\Wb_\phi = \sum_{\E_\phi}\W_k + \sum_{\E_\phi^p}\W_k^\rho$.
+
+Pada v0 (Bab~3, KTH Pers.~22), hukum $\dot\rho_k=\max\{[-c_\rho]^+_{\rho_k},\ \dot d_k-\lambda_\rho s_k\}$ masih memakai kecepatan relatif lewat $\dot d_k=\delta_k^\top(v_i-v_j)/d_k$. Di sini kita menggantinya dengan versi \textbf{bebas kecepatan} berbasis konstanta desain $\bar v_c$.
+
+\section{Hukum relaksasi batas atas bebas kecepatan}
+Pilih level desain aman $c\in(0,\bar c)$ (dengan $\bar c$ level titik pelana BLF) dan tetapkan konstanta batas laju jarak desain:
+\begin{equation}\label{eq:vbarc}
+\bar v_c \coloneqq 2\sqrt{c}.
+\end{equation}
+*(Keabsahan fisis bahwa $\norm{\dot d_k}\le \bar v_c$ selalu terpenuhi sepanjang misi dibuktikan di Bab~\ref{bab:lyapunov} dan Bab~\ref{bab:teorema} tanpa sirkularitas).* Dengan margin $s_k\coloneqq d_{\max}+\rho_k-d_k$ dan inisialisasi $\rho_k(t_a)=\max\{0,\,d_k(t_a)-d_{\max}+\epsilon_\rho\}$ ($\epsilon_\rho>0$, sehingga $s_k(t_a)\ge\epsilon_\rho>0$):
+
+\begin{hukum}{Dinamika relaksasi \emph{prospective edge} bebas kecepatan}{rho}
+Dengan $c_\rho>0$ dan $\lambda_\rho > \dfrac{\bar v_c}{d_{\max} - \max_{\phi,k}\norm{\delta^d_{k,\phi}}}$, jalankan hanya dari pengukuran jarak $d_k=\norm{x_i-x_j}$:
+\begin{equation}\label{eq:rhodot}
+\dot\rho_k = \max\!\Bigl\{\,
+  \fisis{[-c_\rho]^+_{\rho_k}}{penyusutan nominal\\ke jangkauan $d_{\max}$},\;\;
+  \fisis{\bar v_c - \lambda_\rho s_k}{rem pelindung margin\\pakai batas $\bar v_c=2\sqrt c$}
+  \,\Bigr\}.
+\end{equation}
+\end{hukum}
+\paperpenuh{Kontribusi penting Bagian~III.B paper 6 halaman: menutup celah tersembunyi Pers.~22 KTH sehingga \emph{Formation Manager} ikut 100\% bebas kecepatan; buktinya ditempatkan terpisah di Lema~\ref{lem:prosp} (Bab~\ref{bab:lyapunov}).}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,scale=1.0]
+  \draw[->] (0,0) -- (6.6,0) node[right,font=\scriptsize]{$t$};
+  \draw[->] (0,0) -- (0,3.2) node[above,font=\scriptsize]{jarak};
+  \draw[biru,dotted,thick] (0,1.7) -- (6.1,1.7) node[right,font=\scriptsize,text=biru]{$d_{\max}$};
+  \draw[hijau!70!black,dashed] (0,1.05) -- (6.1,1.05) node[right,font=\scriptsize,text=hijau!70!black]{$\norm{\delta^d_k}$};
+  \draw[oranye,line width=1.25pt]
+    (0.3,2.9) -- (1.9,2.45) .. controls (2.7,2.25) and (3.5,1.9) .. (4.2,1.7) -- (6.1,1.7);
+  \draw[black,line width=1.15pt]
+    (0.3,2.45) .. controls (1.2,2.25) and (1.9,2.05) .. (2.7,1.6)
+               .. controls (3.5,1.25) and (4.4,1.1) .. (6.1,1.07);
+  \draw[<->,merah,thick] (2.05,1.90) -- (2.05,2.41);
+  \node[font=\scriptsize,text=merah,fill=white,inner sep=1pt,right] at (2.15,2.14) {$s_k>0$ dijaga tanpa $\dot d_k$};
+  \node[font=\scriptsize,text=oranye,above right] at (0.35,2.78) {$d_{\max}+\rho_k(t)$};
+  \node[font=\scriptsize,text=black,below left] at (1.7,2.12) {$d_k(t)$};
+  \fill[hijau!70!black] (4.2,1.7) circle (2pt) node[above right,font=\scriptsize,text=hijau!70!black]{$\rho_k=0$ (edge resmi aktif)};
+\end{tikzpicture}
+\caption{Cara kerja pagar elastis~\eqref{eq:rhodot} bebas kecepatan: pagar $d_{\max}+\rho_k(t)$ menyusut ke $d_{\max}$ dengan rem pelindung $\bar v_c-\lambda_\rho s_k$ sehingga margin $s_k>0$ tetap terjaga hingga $\rho_k=0$.}\label{fig:pagar}
+\end{figure}
+
+\section{Protokol \emph{join} dan \emph{leave} (\emph{make-before-break})}
+\paperringkas{Sama dengan v0 / KTH (2026, Bagian~III-B.2--3), cukup 1 paragraf padat di paper + satu aturan tambahan: inisialisasi filter pendatang $\vartheta_r(t_a)=-\beta x_r(t_a)$ sehingga $\omega_r(t_a)=0$.}
+
+\blokturunan{
+\textbf{Join } (r\text{ masuk}):\ &\E_r^p \subseteq \{(r,j):j\in\V_{\hat\phi}\},\ \E_r^p\neq\emptyset\\[3pt]
+\text{inisialisasi filter}:\ &\fisis{\vartheta_r(t_a) = -\beta x_r(t_a) \implies \omega_r(t_a)=0}{tanpa lonjakan awal\\pada filter pendatang}\\[4pt]
+\text{saat }\rho_k=0:\ &\V_\phi = \V_{\hat\phi}\cup\{r\},\ \E_\phi = \E_{\hat\phi}\cup\E_r^p\\[8pt]
+\textbf{Leave } (r\text{ keluar}):\ &\text{cek }\G_{\hat\phi-r}\coloneqq\G_{\hat\phi}\setminus\{r\}\\[3pt]
+\text{jika terputus}:\ &\text{tahan }r,\text{ bangun jembatan }\E_r^b\text{ via \eqref{eq:rhodot}}\\[3pt]
+\text{saat }\rho_k=0:\ &\V_\phi = \V_{\hat\phi}\setminus\{r\},\ \E_\phi = \E_{\hat\phi-r}\cup\E_r^b
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.86]
+  \node[font=\scriptsize\bfseries,anchor=west] at (0,4.55) {1. Sebelum robot 2 keluar:};
+  \coordinate (a1) at (0.7,3.95); \coordinate (a2) at (2.4,3.95); \coordinate (a3) at (4.1,3.95);
+  \draw[thick] (a1)--(a2)--(a3);
+  \pic at (a1) {agen}; \pic at (a2) {agen=merah}; \pic at (a3) {agen};
+  \node[below=2.4mm,font=\tiny\bfseries] at (a1) {1};
+  \node[below=2.4mm,font=\tiny\bfseries,text=merah] at (a2) {2};
+  \node[below=2.4mm,font=\tiny\bfseries] at (a3) {3};
+  \node[font=\scriptsize\bfseries,anchor=west] at (0,2.95) {2. Tahan 2, bangun jembatan $(1,3)$:};
+  \coordinate (b1) at (0.7,2.35); \coordinate (b2) at (2.4,2.35); \coordinate (b3) at (4.1,2.35);
+  \draw[thick] (b1)--(b2)--(b3);
+  \draw[oranye,dashed,thick] (b1) to[bend right=24] node[below=1.5pt,font=\tiny]{$\rho_k\to 0$ (tanpa $v$)} (b3);
+  \pic at (b1) {agen}; \pic at (b2) {agen=merah}; \pic at (b3) {agen};
+  \node[font=\scriptsize\bfseries,anchor=west] at (0,0.95) {3. $\rho_k=0$: aktifkan $(1,3)$, lepas 2:};
+  \coordinate (c1) at (1.1,0.35); \coordinate (c3) at (3.7,0.35);
+  \draw[hijau!70!black,line width=1.3pt] (c1)--(c3);
+  \pic at (c1) {agen}; \pic at (c3) {agen};
+  \node[below=2.4mm,font=\tiny\bfseries] at (c1) {1};
+  \node[below=2.4mm,font=\tiny\bfseries] at (c3) {3};
+\end{tikzpicture}
+}{
+\teori{Prinsip \emph{make-before-break} (KTH 2026).} Seluruh perubahan topologi hanya mengandalkan jarak $d_k$ untuk menyusutkan $\rho_k$ dan inisialisasi $\omega_r=0$ saat \emph{join}.
+}
+
+\begin{fisisbox}
+Sampai akhir Bab~3 ini, \textbf{seluruh desain yang dikoding di simulasi/drone sudah lengkap}: (1) plant~\eqref{eq:plant}, (2) filter pasif + kontrol 1 baris~\eqref{eq:filter}--\eqref{eq:kontrol}, dan (3) \emph{Formation Manager} dengan relaksasi bebas kecepatan~\eqref{eq:rhodot}. Mulai Bab~\ref{bab:edge} sampai Bab~\ref{bab:teorema}, kita beralih sepenuhnya ke \textbf{analisis dan pembuktian kestabilan serta jaminan keselamatan}.
+\end{fisisbox}
+
+%======================================================================
+\chapter{Reformulasi \emph{Edge-Laplacian}, Sifat Lokal BLF, dan Sistem Tertutup}\label{bab:edge}
+
+\section{Matriks insidensi dan \emph{spanning-tree edge-Laplacian}}
+\paperringkas{Tulis ringkas (3--4 baris) partisi $E_\phi=[E_{t,\phi}\ E_{c,\phi}]$, $L_{e,t,\phi}=E_{t,\phi}^\top E_{t,\phi}>0$, serta identitas~\eqref{eq:qident}--\eqref{eq:wdot}; rujuk Zelazo dkk.\ (2007) dan KTH (2026, Bagian~IV-A).}
+
+Sama dengan v0 (Bab~4.1), untuk graf terhubung $\G_\phi$, partisi matriks insidensi $E_\phi=[E_{t,\phi}\ E_{c,\phi}]$ memenuhi $E_{c,\phi}=E_{t,\phi}T_\phi$, $e_{xc,\phi}=(T_\phi^\top\otimes I_3)e_{xt,\phi}$, dan $L_{e,t,\phi}\coloneqq E_{t,\phi}^\top E_{t,\phi}>0$. Total BLF dalam koordinat \emph{spanning tree} adalah $\Wb_{t,\phi}(e_{xt,\phi})\coloneqq\sum_{\varepsilon_k\in\E_\phi}\W_{k,\phi}(e_{xk,\phi})\big|_{e_{xc}=(T_\phi^\top\otimes I_3)e_{xt}}$.
+
+\blokturunan{
+q_\phi &\coloneqq (E_\phi\otimes I_3)\nabla\Wb_\phi \\[4pt]
+       &= (E_{t,\phi}\otimes I_3)\bigl[\nabla_{e_{xt}}\Wb_\phi + (T_\phi\otimes I_3)\nabla_{e_{xc}}\Wb_\phi\bigr] \\[4pt]
+       &= \hasil{(E_{t,\phi}\otimes I_3)\nabla\Wb_{t,\phi}} \eqtag{eq:qident}\\[6pt]
+\norm{q_\phi}^2 &= \nabla\Wb_{t,\phi}^\top\bigl(\fisis{L_{e,t,\phi}}{positif definit\\karena bebas siklus}\otimes I_3\bigr)\nabla\Wb_{t,\phi} \\[4pt]
+&\ge \lambda_{\min}(L_{e,t,\phi})\norm{\nabla\Wb_{t,\phi}}^2 \\[3pt]
+&\le \lambda_{\max}(L_{e,t,\phi})\norm{\nabla\Wb_{t,\phi}}^2 \eqtag{eq:qnorm}\\[6pt]
+\frac{d}{dt}\Wb_{t,\phi} &= \nabla\Wb_{t,\phi}^\top (E_{t,\phi}^\top\otimes I_3)v_\phi = \hasil{\fisis{q_\phi^\top v_\phi}{daya mekanik\\gaya pegas BLF}} \eqtag{eq:wdot}
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.88]
+  \coordinate (n1) at (0.6,0.3);
+  \coordinate (n2) at (2.2,1.8);
+  \coordinate (n3) at (4.4,1.65);
+  \coordinate (n4) at (3.6,0.15);
+  \draw[biru,line width=1.4pt] (n1)--(n2)--(n3)--(n4);
+  \draw[oranye,dashed,line width=1.1pt] (n1)--(n4);
+  \draw[oranye,dashed,line width=1.1pt] (n2)--(n4);
+  \foreach \p/\l in {n1/1,n2/2,n3/3,n4/4}{\pic at (\p) {agen}; \node[above=2.4mm,font=\scriptsize\bfseries] at (\p) {\l};}
+  \node[font=\scriptsize,text=biru,align=left] at (2.2,2.75) {--- \emph{spanning tree} $E_{t,\phi}$ ($L_{e,t,\phi}>0$)};
+  \node[font=\scriptsize,text=oranye,align=left] at (2.4,-0.45) {- - siklus $E_{c,\phi}=E_{t,\phi}T_\phi$};
+\end{tikzpicture}
+}{
+\teori{Rayleigh--Ritz pada $L_{e,t,\phi}>0$ (Zelazo 2007).} Membuang mode translasi bebas lewat koordinat \emph{spanning tree} menjamin $\lambda_{\min}(L_{e,t,\phi})>0$, sehingga norma gaya nodal $\norm{q_\phi}$ setara dengan $\norm{\nabla\Wb_{t,\phi}}$.
+}
+
+\section{Sifat lokal BLF pada himpunan level kompak $\Omega_{c,\phi}$}
+Misalkan $\bar c\coloneqq\min_{\phi\in\Pset}\Wb_{t,\phi}(e^*_{t,\phi})>0$ adalah level energi terkecil pada titik pelana anti-tabrakan. Untuk $c\in(0,\bar c)$, definisikan himpunan kompak $\Omega_{c,\phi}\coloneqq\{\,e_{xt,\phi}\in I_\phi : \Wb_{t,\phi}(e_{xt,\phi})\le c\,\}$.
+
+\begin{lema}{Batas kuadratik gradien dan batas Hessian pada $\Omega_{c,\phi}$}{blflokal}
+Untuk setiap $c\in(0,\bar c)$ dan $\phi\in\Pset$ ($\E_\phi^p=\emptyset$), terdapat konstanta seragam $\underline\kappa(c),\bar\kappa(c),M_H(c)>0$ sehingga pada seluruh $\Omega_{c,\phi}$:
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item $\underline\kappa(c)\norm{q_\phi}^2 \le \Wb_{t,\phi}(e_{xt,\phi}) \le \bar\kappa(c)\norm{q_\phi}^2$;
+\item $\dot q_\phi = \Hcal_\phi(e_{x,\phi})v_\phi$, dengan $\Hcal_\phi\coloneqq(E_\phi\otimes I_3)\mathrm{blkdiag}(H_{k,\phi})(E_\phi^\top\otimes I_3)$ dan $\mnorm{\Hcal_\phi}\le M_H(c)$.
+\end{enumerate}
+\end{lema}
+\paperringkas{Di paper 6 halaman, nyatakan Lema~\ref{lem:blflokal} secara singkat (3--4 baris); batas atas merujuk KTH Pers.~38, sedangkan batas bawah $\underline\kappa(c)$ dan $M_H(c)$ cukup 2 kalimat kekompakan + kelipschitzan lokal pada $\Omega_{c,\phi}$.}
+
+\blokturunan{
+\Wb_{t,\phi} &\le \kappa_2(c)\norm{\nabla\Wb_{t,\phi}}^2 \le \frac{\kappa_2(c)}{\lambda_{\min}(L_{e,t,\phi})}\norm{q_\phi}^2\\[3pt]
+            &= \hasil{\fisis{\bar\kappa(c)\norm{q_\phi}^2}{energi tidak melebihi\\kuadrat gaya}} \eqtag{eq:kappabar}\\[6pt]
+\norm{q_\phi}^2 &\le \lambda_{\max}(L_{e,t,\phi})\,L_W(c)^2\norm{e_{xt,\phi}}^2\\[3pt]
+                &\le 2\lambda_{\max}(L_{e,t,\phi})\,L_W(c)^2\,\Wb_{t,\phi}\\[3pt]
+\implies \Wb_{t,\phi} &\ge \hasil{\fisis{\underline\kappa(c)\norm{q_\phi}^2}{gaya terbatas oleh\\energi di $\Omega_{c,\phi}$}} \eqtag{eq:kappaunder}\\[6pt]
+\dot q_\phi &= \fisis{(E_\phi\otimes I_3)\mathrm{blkdiag}(H_{k,\phi})(E_\phi^\top\otimes I_3)}{kekakuan lokal $\Hcal_\phi(e_x)$\\terbatas $\le M_H(c)$}v_\phi \eqtag{eq:qdot}
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.88]
+  \draw[->] (0,0) -- (5.8,0) node[right,font=\scriptsize]{$\norm{q_\phi}$};
+  \draw[->] (0,0) -- (0,3.2) node[above,font=\scriptsize]{energi};
+  \draw[merah,dotted,thick] (0,2.75) -- (5.5,2.75) node[right,font=\tiny,text=merah]{$\bar c$ (pelana)};
+  \draw[hijau!70!black,dashed,thick] (0,2.15) -- (5.5,2.15) node[right,font=\tiny,text=hijau!70!black]{$c$};
+  \draw[biru,thick,domain=0:2.55,samples=40] plot (\x, {0.42*\x*\x});
+  \draw[oranye,thick,domain=0:4.6,samples=40] plot (\x, {0.11*\x*\x});
+  \draw[black,line width=1.2pt,domain=0:3.3,samples=40] plot (\x, {0.21*\x*\x + 0.015*\x*\x*\x});
+  \node[font=\tiny,text=biru,left] at (2.05,2.45) {$\bar\kappa\norm{q}^2$};
+  \node[font=\tiny,text=black,fill=white,inner sep=1pt,above] at (3.45,2.42) {$\Wb_{t,\phi}$};
+  \node[font=\tiny,text=oranye,below right] at (4.15,1.88) {$\underline\kappa\norm{q}^2$};
+\end{tikzpicture}
+}{
+\teori{Polyak--\L{}ojasiewicz lokal (KTH Pers.~38) + kelipschitzan lokal pada $\Omega_{c,\phi}$ yang kompak.} Di bawah level $c<\bar c$, $\Wb_{t,\phi}$ terjepit ketat oleh dua parabola kuadratik dan kekakuan $\mnorm{\Hcal_\phi}\le M_H(c)<\infty$.
+}
+
+\section{Sistem \emph{state-space} tertutup dan keterbatasan energi mekanik $V_{0,\phi}$}
+Menggabungkan plant~\eqref{eq:plant} dan Hukum kontrol~\ref{huk:pasif} dalam koordinat $(e_{xt,\phi},v_\phi,\omega_\phi)$ menghasilkan sistem tertutup yang siap dibuktikan di Bab~\ref{bab:lyapunov}--\ref{bab:teorema}.
+\paperrujuk{Di paper 6 halaman, persamaan sistem tertutup~\eqref{eq:cl} dan $\dot V_{0,\phi}$~\eqref{eq:V0dot} cukup ditulis dalam 3--4 baris sebagai pijakan awal sebelum \emph{strict Lyapunov function} $V_\phi$.}
+
+\blokturunan{
+\dot\omega_i &= \dot\vartheta_i + \beta\dot x_i = \hasil{\fisis{-\alpha\omega_i + \beta v_i}{filter kecepatan\\$\frac{\beta s}{s+\alpha}x_i$}} \eqtag{eq:omegadot}\\[6pt]
+\dot e_{xt,\phi} &= (E_{t,\phi}^\top\otimes I_3)v_\phi, \qquad
+\dot v_\phi = -q_\phi - k_d\omega_\phi \eqtag{eq:cl}\\[6pt]
+V_{0,\phi} &\coloneqq \fisis{\Wb_{t,\phi}}{energi potensial\\BLF}
+           + \fisis{\frac{1}{2}\norm{v_\phi}^2}{energi kinetik\\robot}
+           + \fisis{\frac{k_d}{2\beta}\norm{\omega_\phi}^2}{energi simpan\\filter} \eqtag{eq:V0}\\[6pt]
+\dot V_{0,\phi} &= \coretA{q_\phi^\top v_\phi}
+                 + v_\phi^\top(-\coretA{q_\phi} - \coretB{k_d\omega_\phi})
+                 + \frac{k_d}{\beta}\omega_\phi^\top(-\alpha\omega_\phi + \coretB{\beta v_\phi})\\[4pt]
+                &= \hasil{-\fisis{\frac{k_d\alpha}{\beta}\norm{\omega_\phi}^2}{energi hilang di filter\\(nol saat $\omega_\phi=0$!)}} \le 0 \eqtag{eq:V0dot}
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.88]
+  \draw[->] (0,0) -- (5.8,0) node[right,font=\scriptsize]{$t$};
+  \draw[->] (0,0) -- (0,3.1) node[above,font=\scriptsize]{energi};
+  \draw[merah,dashed,thick] (0,2.5) -- (5.5,2.5) node[above left,font=\tiny,text=merah]{tanpa filter ($V=\text{konstan}$)};
+  \draw[biru,line width=1.2pt]
+    (0,2.5) .. controls (0.8,2.45) and (1.1,1.65) .. (1.8,1.6)
+            .. controls (2.2,1.58) and (2.5,1.58) .. (2.8,1.45)
+            .. controls (3.4,1.15) and (3.9,0.72) .. (4.4,0.7)
+            .. controls (4.8,0.69) and (5.1,0.5) .. (5.5,0.35);
+  \node[font=\tiny,text=biru,align=center] at (2.65,2.16) {datar sesaat\\($\omega_\phi=0$)};
+  \draw[->,biru,thin] (2.45,1.92) -- (2.25,1.62);
+  \node[font=\tiny,text=biru,below left] at (5.15,0.42) {$V_{0,\phi}(t)$};
+\end{tikzpicture}
+}{
+\teori{Pasivitas filter (Lor\'ia--Ortega 1995).} Sistem tertutup~\eqref{eq:omegadot}--\eqref{eq:cl} berstate $(e_{xt,\phi},v_\phi,\omega_\phi)$ langsung memakai $v_\phi$ fisik (kontinu saat \emph{switch}). Namun $\dot V_{0,\phi}\le 0$ masih punya bagian datar sehingga belum cukup untuk TDADT.
+}
+
+\begin{fisisbox}
+Bab ini menyiapkan panggung pembuktian (persis sejajar dengan Bab~4 di v0): memindahkan persamaan ke koordinat \emph{spanning tree}, membuktikan bahwa pegas BLF berperilaku jinak di $\Omega_{c,\phi}$, dan menurunkan sistem tertutup~\eqref{eq:omegadot}--\eqref{eq:cl}. Karena energi mekanik biasa $V_{0,\phi}$ belum meluruh eksponensial, Bab~\ref{bab:lyapunov} menyusun \emph{strict Lyapunov function}.
+\end{fisisbox}
+
+%======================================================================
+\chapter{\emph{Strict Lyapunov Function}, Peluruhan Eksponensial, dan Kelayakan Relaksasi}\label{bab:lyapunov}
+
+Tanpa mengubah hukum kontrol~\eqref{eq:kontrol}, kita tambahkan dua suku silang analisis ($\varepsilon_1,\varepsilon_2>0$) ke $V_{0,\phi}$:
+\begin{equation}\label{eq:Vstrict}
+V_\phi(e_{xt,\phi},v_\phi,\omega_\phi) \coloneqq
+  \fisis{V_{0,\phi}}{energi mekanik\\+ filter}
+  + \fisis{\varepsilon_1\,q_\phi^\top v_\phi}{kopling gaya--kecepatan\\(tarik redaman ke $q$)}
+  - \fisis{\varepsilon_2\,v_\phi^\top\omega_\phi}{kopling kecepatan--filter\\(tarik redaman ke $v$)}.
+\end{equation}
+
+\section{Kesetaraan kuadratik $V_\phi$ terhadap $V_{0,\phi}$}
+\begin{lema}{Positif definit dan kesetaraan $V_\phi \asymp V_{0,\phi}$ pada $\Omega_{c,\phi}$}{setara}
+Dengan $\underline\kappa=\underline\kappa(c)$ dari Lema~\ref{lem:blflokal}, definisikan $\delta_V \coloneqq \frac{\varepsilon_1}{\sqrt{\underline\kappa}} + \varepsilon_2\sqrt{\frac{\beta}{k_d}}$. Jika $\varepsilon_1,\varepsilon_2>0$ dipilih sehingga $\delta_V\in(0,1)$, maka pada seluruh $\Omega_{c,\phi}\times\R^{6N_\phi}$ berlaku
+\begin{equation}\label{eq:equiv}
+(1-\delta_V)\,V_{0,\phi} \;\le\; V_\phi \;\le\; (1+\delta_V)\,V_{0,\phi}.
+\end{equation}
+Secara khusus, $S_\phi\coloneqq\{V_\phi\le c_V\}$ dengan $c_V\coloneqq(1-\delta_V)c$ menjamin $V_{0,\phi}\le c$, sehingga $\Wb_{t,\phi}\le c$ ($e_{xt,\phi}\in\Omega_{c,\phi}$) dan $\norm{v_\phi}\le\sqrt{2c}$.
+\end{lema}
+\paperpenuh{Bagian penting Bagian~IV paper: tuliskan~\eqref{eq:Vstrict}, pernyataan Lema~\ref{lem:setara}, dan sketsa pembuktiannya (3--4 baris ketaksamaan Young).}
+
+\blokturunan{
+\norm{\varepsilon_1 q_\phi^\top v_\phi}
+  &\le \frac{\varepsilon_1}{2\sqrt{\underline\kappa}}\bigl(\underline\kappa\norm{q_\phi}^2 + \norm{v_\phi}^2\bigr)\\[3pt]
+  &\le \frac{\varepsilon_1}{\sqrt{\underline\kappa}}\left(\frac{1}{2}\Wb_{t,\phi}+\frac{1}{2}\norm{v_\phi}^2\right)
+   \le \frac{\varepsilon_1}{\sqrt{\underline\kappa}}\,V_{0,\phi}\\[6pt]
+\norm{\varepsilon_2 v_\phi^\top\omega_\phi}
+  &\le \varepsilon_2\sqrt{\frac{\beta}{k_d}}\left(\frac{1}{2}\norm{v_\phi}^2+\frac{k_d}{2\beta}\norm{\omega_\phi}^2\right)
+   \le \varepsilon_2\sqrt{\frac{\beta}{k_d}}\,V_{0,\phi}\\[6pt]
+\implies &(1-\delta_V)V_{0,\phi} \le \hasil{V_\phi} \le (1+\delta_V)V_{0,\phi}\\[6pt]
+V_\phi \le c_V &\implies \fisis{V_{0,\phi}\le \frac{c_V}{1-\delta_V}=c}{energi mekanik \& kecepatan\\otomatis terbatas: $\norm{v_\phi}\le\sqrt{2c}$}
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.88]
+  \draw[->] (0,0) -- (5.6,0) node[right,font=\scriptsize]{$V_{0,\phi}$};
+  \draw[->] (0,0) -- (0,3.2) node[above,font=\scriptsize]{$V_\phi$};
+  \fill[biru!12] (0,0) -- (4.8,2.9) -- (4.8,1.75) -- cycle;
+  \draw[biru,thick] (0,0) -- (4.8,2.9) node[right,font=\tiny,text=biru]{$(1+\delta_V)V_0$};
+  \draw[biru,thick] (0,0) -- (4.8,1.75) node[right,font=\tiny,text=biru]{$(1-\delta_V)V_0$};
+  \draw[black,dashed] (0,0) -- (4.8,2.32);
+  \draw[hijau!70!black,thick,dashed] (0,1.45) -- (3.95,1.45) -- (3.95,0);
+  \node[left,font=\tiny,text=hijau!70!black] at (0,1.45) {$c_V$};
+  \node[below,font=\tiny,text=hijau!70!black] at (3.95,0) {$c<\bar c$};
+  \fill[hijau!70!black] (3.95,1.45) circle (1.8pt);
+\end{tikzpicture}
+}{
+\teori{Ketaksamaan Young + Lema~\ref{lem:blflokal}(a).} Selama $\delta_V<1$, $V_\phi$ berada di dalam kerucut biru di sekitar $V_{0,\phi}$. Memotong $V_\phi\le c_V$ menjamin $V_{0,\phi}\le c$, sehingga $e_{xt,\phi}\in\Omega_{c,\phi}$ dan $\norm{v_\phi}\le\sqrt{2c}$.
+}
+
+\section{Peluruhan eksponensial pada mode tetap ($\E_\phi^p=\emptyset$)}
+\begin{lema}{Peluruhan eksponensial \emph{strict Lyapunov function}}{eksp}
+Misalkan $c\in(0,\bar c)$ dan $\E_\phi^p=\emptyset$. Pilih $\varepsilon_1 \coloneqq \frac{\beta}{2M_H(c)}\varepsilon_2$, $\sigma_1 \coloneqq 1+\frac{\beta k_d}{2M_H(c)}$, dan pilih $\varepsilon_2>0$ sehingga $\delta_V<1$ serta
+\begin{equation}\label{eq:syarateps2}
+\varepsilon_2 \le \frac{k_d\alpha}{2\bigl(k_d\beta + M_H(c)\sigma_1^2 + \alpha^2\bigr)}.
+\end{equation}
+Maka sepanjang lintasan~\eqref{eq:omegadot}--\eqref{eq:cl} di dalam $S_\phi$, berlaku peluruhan eksponensial tegas:
+\begin{equation}\label{eq:vdoteksp}
+\dot V_\phi \;\le\; -\gamma_\phi\,V_\phi, \qquad
+\gamma_\phi \coloneqq \frac{1}{1+\delta_V}\min\!\left\{\frac{\varepsilon_1}{2\bar\kappa(c)},\; \frac{\varepsilon_2\beta}{2},\; \alpha\right\} > 0.
+\end{equation}
+\end{lema}
+\paperpenuh{Kontribusi teknis utama Bagian~IV paper: tuliskan penuh pernyataan Lema~\ref{lem:eksp} beserta inti penurunan dua blok di bawah ($\sim$0,4 halaman di paper).}
+
+\needspace{8.5cm}
+\textbf{Bagian 5.2a --- Turunan ketiga blok $V_\phi$ dan mekanisme penyaluran redaman:}
+\blokturunan{
+\dot V_\phi &= \dot V_{0,\phi} + \varepsilon_1\frac{d}{dt}(q_\phi^\top v_\phi) - \varepsilon_2\frac{d}{dt}(v_\phi^\top\omega_\phi)\\[5pt]
+\dot V_{0,\phi} &= -\fisis{\frac{k_d\alpha}{\beta}\norm{\omega_\phi}^2}{sumber redaman\\asli dari filter}\\[6pt]
+\varepsilon_1\frac{d}{dt}(q_\phi^\top v_\phi)
+  &= \varepsilon_1 v_\phi^\top\Hcal_\phi v_\phi - \varepsilon_1\norm{q_\phi}^2 - \varepsilon_1 k_d q_\phi^\top\omega_\phi\\[3pt]
+  &\le -\fisis{\varepsilon_1\norm{q_\phi}^2}{redaman baru\\pada error posisi} + \varepsilon_1 M_H\norm{v_\phi}^2 - \varepsilon_1 k_d q_\phi^\top\omega_\phi\\[6pt]
+-\varepsilon_2\frac{d}{dt}(v_\phi^\top\omega_\phi)
+  &= -\fisis{\varepsilon_2\beta\norm{v_\phi}^2}{redaman baru\\pada kecepatan} + \varepsilon_2 k_d\norm{\omega_\phi}^2\\[2pt]
+  &\quad + \varepsilon_2 q_\phi^\top\omega_\phi + \varepsilon_2\alpha v_\phi^\top\omega_\phi\\[6pt]
+\implies \dot V_\phi
+  &\le -\varepsilon_1\norm{q_\phi}^2 - \fisis{\frac{\varepsilon_2\beta}{2}\norm{v_\phi}^2}{setelah $\varepsilon_1=\frac{\beta\varepsilon_2}{2M_H}$\\mengalahkan $M_H$}\\[2pt]
+  &\quad - \left(\frac{k_d\alpha}{\beta}-\varepsilon_2 k_d\right)\norm{\omega_\phi}^2\\[2pt]
+  &\quad + (\varepsilon_2-\varepsilon_1 k_d)q_\phi^\top\omega_\phi + \varepsilon_2\alpha\,v_\phi^\top\omega_\phi
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.88,
+  nd/.style={draw,thick,rounded corners=2pt,align=center,minimum width=1.55cm,minimum height=0.82cm,font=\scriptsize}]
+  \node[nd,fill=hijau!12,draw=hijau!70!black] (w) {$\norm{\omega_\phi}^2$\\$-\frac{k_d\alpha}{\beta}$};
+  \node[nd,fill=biru!12,draw=biru!80!black,below left=1.15cm and 0.55cm of w] (v) {$\norm{v_\phi}^2$\\$-\frac{\varepsilon_2\beta}{2}$};
+  \node[nd,fill=oranye!14,draw=oranye!85!black,below right=1.15cm and 0.55cm of w] (q) {$\norm{q_\phi}^2$\\$-\varepsilon_1$};
+  \draw[->,biru,thick] (w) -- node[left,font=\tiny,align=right]{$-\varepsilon_2 v^\top\omega$\\($\varepsilon_2\ll 1$)} (v);
+  \draw[->,oranye,thick] (v) -- node[below=2pt,font=\tiny,align=center]{$+\varepsilon_1 q^\top v$\\($\varepsilon_1\ll\varepsilon_2$)} (q);
+  \draw[->,merah,dashed] (q) -- node[right,font=\tiny,align=left]{sisa silang\\$O(\varepsilon_2)$} (w);
+\end{tikzpicture}
+}{
+\teori{Substitusi~\eqref{eq:omegadot}--\eqref{eq:cl} dan Lema~\ref{lem:blflokal}(b).} Diagram menunjukkan jenjang penyaluran redaman: redaman asli filter $\omega_\phi$ menopang redaman kecepatan $v_\phi$ (orde $\varepsilon_2$), yang lalu menopang redaman posisi $q_\phi$ (orde $\varepsilon_1$).
+}
+
+\textbf{Bagian 5.2b --- Penyerapan suku silang Young dan peluruhan eksponensial:}
+\blokturunan{
+(\varepsilon_2-\varepsilon_1 k_d)q_\phi^\top\omega_\phi
+  &\le \frac{\varepsilon_1}{2}\norm{q_\phi}^2 + \frac{M_H(c)\sigma_1^2}{\beta}\varepsilon_2\norm{\omega_\phi}^2\\[5pt]
+\varepsilon_2\alpha\,v_\phi^\top\omega_\phi
+  &\le \frac{\varepsilon_2\beta}{4}\norm{v_\phi}^2 + \frac{\alpha^2}{\beta}\varepsilon_2\norm{\omega_\phi}^2\\[6pt]
+\dot V_\phi
+  &\le -\frac{\varepsilon_1}{2}\norm{q_\phi}^2 - \frac{\varepsilon_2\beta}{4}\norm{v_\phi}^2\\[3pt]
+  &\quad - \left[\frac{k_d\alpha}{\beta}-\varepsilon_2\!\left(k_d+\frac{M_H\sigma_1^2+\alpha^2}{\beta}\right)\right]\norm{\omega_\phi}^2\\[5pt]
+  &\le -\frac{\varepsilon_1}{2}\norm{q_\phi}^2 - \frac{\varepsilon_2\beta}{4}\norm{v_\phi}^2 - \frac{k_d\alpha}{2\beta}\norm{\omega_\phi}^2\\[5pt]
+  &\le -\tilde\gamma_\phi\,V_{0,\phi} \le \hasil{-\fisis{\gamma_\phi\,V_\phi}{peluruhan eksponensial\\tanpa bagian datar}}
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.88]
+  \draw[->] (0,0) -- (5.8,0) node[right,font=\scriptsize]{$t$};
+  \draw[->] (0,0) -- (0,3.1) node[above,font=\scriptsize]{$V_\phi$};
+  \draw[merah,dashed,thick,domain=0:5.4,samples=50]
+    plot (\x, {2.6*exp(-0.55*\x)});
+  \draw[hijau!70!black,line width=1.2pt,domain=0:5.4,samples=50]
+    plot (\x, {2.6*exp(-0.72*\x)});
+  \node[font=\tiny,text=merah,above right] at (1.5,1.25) {$V_\phi(t_0)e^{-\gamma_\phi(t-t_0)}$};
+  \node[font=\tiny,text=hijau!70!black,below left] at (1.8,0.8) {$V_\phi(t)$};
+  \fill (0,2.6) circle (1.8pt) node[left,font=\tiny]{$V_\phi(t_0)$};
+\end{tikzpicture}
+}{
+\teori{Ketaksamaan Young + syarat~\eqref{eq:syarateps2} + Lema~\ref{lem:blflokal}(a) \& \ref{lem:setara}.} Karena $\varepsilon_1\propto\varepsilon_2$, beban silang pada $\norm{\omega_\phi}^2$ berskala linear $O(\varepsilon_2)$ sehingga selalu kalah oleh $\frac{k_d\alpha}{\beta}$ untuk $\varepsilon_2$ kecil.
+}
+
+\section{Kelayakan relaksasi bebas kecepatan \& pengaruh \emph{prospective edges} ($\E_\phi^p\neq\emptyset$)}
+Sekarang kita buktikan keabsahan Hukum kontrol~\ref{huk:rho} dari Bab~\ref{bab:rekonfig} menggunakan hasil $\norm{v_\phi}\le\sqrt{2c}$ pada $S_\phi$ yang baru saja diperoleh dari Lema~\ref{lem:setara}:
+\[
+\norm{\dot d_k} \le \norm{v_i-v_j} \le \sqrt{2(\norm{v_i}^2+\norm{v_j}^2)} \le 2\sqrt{c} = \bar v_c.
+\]
+
+\begin{lema}{Sifat relaksasi bebas kecepatan pada $S_\phi$}{prosp}
+Selama lintasan berada di dalam $S_\phi$, Hukum kontrol~\ref{huk:rho} menjamin:
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item $s_k(t)\ge s_k(t_a)e^{-\lambda_\rho(t-t_a)}>0$ untuk semua $t\ge t_a$ (kendala $d_k<d_{\max}+\rho_k$ terjaga tanpa mengukur $\dot d_k$);
+\item begitu $d_k$ cukup dekat ke $\norm{\delta^d_{k,\phi}}$, $\rho_k(t)$ menyusut menuju $0$ dalam waktu berhingga;
+\item terdapat $\varsigma\ge 0$ sehingga $\dot V_\phi \le -\gamma_\phi V_\phi + \varsigma$, dan $\varsigma=0$ segera setelah semua $\rho_k=0$.
+\end{enumerate}
+\end{lema}
+\paperpenuh{Tuliskan Lema~\ref{lem:prosp} ringkas di Bagian~IV paper: membuktikan bahwa $\dot\rho_k$ bebas kecepatan aman sekaligus hanya menambah perturbasi terbatas $\varsigma$ selama transisi \emph{prospective edge}.}
+
+\blokturunan{
+\dot s_k &= \dot\rho_k - \dot d_k \ge (\coretA{\bar v_c} - \lambda_\rho s_k) - \coretA{\bar v_c} = -\lambda_\rho s_k\\[4pt]
+\implies s_k(t) &\ge \hasil{\fisis{s_k(t_a)\,e^{-\lambda_\rho(t-t_a)}}{margin aman selalu\\positif tanpa ukur $\dot d_k$}} > 0\\[6pt]
+s_k &\ge d_{\max}-\norm{\delta^d_k}-\Delta_d > \frac{\bar v_c}{\lambda_\rho} \implies \dot\rho_k < 0\\[6pt]
+-c_\rho &\le \dot\rho_k \le \bar v_c\\[4pt]
+\dot V_\phi &\le -\gamma_\phi V_\phi + \fisis{\sum_{k\in\E_\phi^p}\!\left(\frac{\partial\W^\rho_k}{\partial\rho_k}+\varepsilon_1 v_\phi^\top\frac{\partial q_\phi}{\partial\rho_k}\right)\dot\rho_k}{gangguan sementara saat\\pagar menyusut ($\le\varsigma$)}\\[4pt]
+&\le \hasil{-\gamma_\phi V_\phi + \varsigma} \eqtag{eq:vdotprosp}
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.88]
+  \draw[->] (0,0) -- (5.8,0) node[right,font=\scriptsize]{$t$};
+  \draw[->] (0,0) -- (0,3.1) node[above,font=\scriptsize]{margin $s_k$};
+  \draw[merah,dashed,thick,domain=0:5.3,samples=50] plot (\x, {2.3*exp(-0.5*\x)});
+  \draw[hijau!70!black,line width=1.2pt]
+    (0,2.3) .. controls (1.2,1.9) and (2.2,1.65) .. (3.2,1.5)
+            .. controls (4.1,1.4) and (4.7,1.45) .. (5.3,1.55);
+  \node[font=\tiny,text=merah,below left] at (3.2,0.55) {$s_k(t_a)e^{-\lambda_\rho(t-t_a)}>0$};
+  \node[font=\tiny,text=hijau!70!black,above right] at (2.3,1.65) {$s_k(t)$ aktual};
+  \fill (0,2.3) circle (1.8pt) node[left,font=\tiny]{$s_k(t_a)$};
+\end{tikzpicture}
+}{
+\teori{Lema perbandingan (Khalil 2002) + $\norm{\dot d_k}\le\bar v_c$ dari Lema~\ref{lem:setara}.} Margin $s_k(t)$ selalu berada di atas amplop eksponensial positif $s_k(t_a)e^{-\lambda_\rho(t-t_a)}$, dan gangguan $\varsigma$ lenyap segera setelah $\rho_k=0$.
+}
+
+\begin{fisisbox}
+Bab ini sejajar penuh dengan Bab~5 di v0: kita telah membuktikan peluruhan eksponensial tegas $\dot V_\phi\le-\gamma_\phi V_\phi$ pada mode tetap (meski tanpa \emph{backstepping} dan tanpa kecepatan), serta membuktikan pagar elastis bebas kecepatan di Bab~\ref{bab:rekonfig} tidak pernah jebol dan hanya memberi gangguan sementara $\varsigma$.
+\end{fisisbox}
+
+%======================================================================
+\chapter{Lonjakan \emph{Switch}, TDADT, dan Jaminan Keselamatan}\label{bab:teorema}
+
+\section{Lonjakan energi saat \emph{switch} ($t=t_l$) dan rasio TDADT}
+Pada saat \emph{switch} $t_l$ ($\hat\phi\to\phi$), seluruh robot bertahan memiliki $v_i$ dan $\omega_i$ \textbf{kontinu} (tidak ada lompatan $v_i^*$ seperti v0!), pendatang baru diinisialisasi $\omega_r(t_l^+)=0$ dengan kecepatan awal terbatas $\norm{v_r(t_l^+)}\le\bar v_{\mathrm{join}}$, dan paling banyak $\bar\varrho$ \emph{edge} baru menyumbang masing-masing $\le\Wb_\epsilon$ (seperti KTH Pers.~41).
+
+\paperpenuh{Tuliskan ketaksamaan lonjakan~\eqref{eq:Vjump} dan catatan rasio~\eqref{eq:rasio} di Bagian~IV paper — keunggulan teoretis langsung dibanding $\Omega=2$ pada KTH (2026).}
+
+\blokturunan{
+V_{0,\phi}(t_l^+) &\le V_{0,\hat\phi}(t_l^-) + \fisis{\bar\varrho\,\Wb_\epsilon + \frac{1}{2}\bar n_{\mathrm{join}}\bar v_{\mathrm{join}}^2}{tambahan energi murni\\saat \emph{join} ($\Theta_0$)} \eqtag{eq:V0jump}\\[6pt]
+V_\phi(t_l^+) &\le (1+\delta_V)\bigl(V_{0,\hat\phi}(t_l^-) + \Theta_0\bigr)\\[4pt]
+              &\le \hasil{\fisis{\frac{1+\delta_V}{1-\delta_V}}{faktor lonjakan $\Omega_{\phi,\hat\phi}$\\($<2$ jika $\delta_V<\frac{1}{3}$)}V_{\hat\phi}(t_l^-) + \fisis{(1+\delta_V)\Theta_0}{lonjakan aditif $\Theta$}} \eqtag{eq:Vjump}\\[6pt]
+\frac{\ln\Omega_{\phi,\hat\phi}}{\gamma_\phi}
+  &= \frac{\ln\!\bigl(\frac{1+C_V\varepsilon_2}{1-C_V\varepsilon_2}\bigr)}{C_\gamma\,\varepsilon_2}
+  \xrightarrow{\varepsilon_2\to 0^+} \hasil{\fisis{\frac{2C_V}{C_\gamma} < \infty}{TDADT tetap berhingga\\saat $\varepsilon_2$ diperkecil}} \eqtag{eq:rasio}
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.88]
+  \draw[->] (0,0) -- (5.8,0) node[right,font=\scriptsize]{$t$};
+  \draw[->] (0,0) -- (0,3.2) node[above,font=\scriptsize]{$V_{\sigma(t)}$};
+  \draw[merah,dashed,thick] (0,2.7) -- (5.5,2.7) node[right,font=\tiny,text=merah]{$c_V$};
+  \draw[abu,dotted,thick]
+    (0,1.5) .. controls (0.6,0.95) .. (1.6,0.6) -- (1.6,2.1)
+            .. controls (2.3,1.25) .. (3.3,0.75) -- (3.3,2.35)
+            .. controls (4.1,1.35) .. (5.2,0.65);
+  \draw[biru,line width=1.2pt]
+    (0,1.5) .. controls (0.6,1.0) .. (1.6,0.7) -- (1.6,1.55)
+            .. controls (2.3,1.0) .. (3.3,0.68) -- (3.3,1.45)
+            .. controls (4.1,0.92) .. (5.2,0.45);
+  \node[below,font=\tiny] at (1.6,0) {$t_1$};
+  \node[below,font=\tiny] at (3.3,0) {$t_2$};
+  \node[font=\tiny,text=abu,right] at (3.38,2.35) {KTH ($\Omega=2$)};
+  \node[font=\tiny,text=biru,fill=white,inner sep=1pt,right] at (3.45,1.38) {kita ($\Omega<2$)};
+\end{tikzpicture}
+}{
+\teori{Kontinuitas $v_i,\omega_i$ + Lema~\ref{lem:setara}.} Karena $v_i^*$ dihapus, faktor pengali $V_0$ adalah $1$ (bukan $2$). Di koordinat $V_\phi$, $\Omega_{\phi,\hat\phi}=\frac{1+\delta_V}{1-\delta_V}<2$ dan rasio TDADT tidak meledak meski $\varepsilon_2\to 0^+$.
+}
+
+\section{Definisi TDADT dan Teorema Utama}
+\begin{definisi}{Transition-Dependent Average Dwell Time (TDADT, Xue dkk.\ 2022)}{tdadt}
+Untuk pasangan mode berurutan $(\hat\phi,\phi)$, $\tau_{\phi,\hat\phi}>0$ disebut TDADT bila terdapat $\hat N_{\hat\phi,\phi}\ge 0$ sehingga cacah transisi memenuhi $N_{\sigma,\hat\phi,\phi}(t_0,t)\le \hat N_{\hat\phi,\phi} + T_\phi(t_0,t)/\tau_{\phi,\hat\phi}$ untuk semua $t\ge t_0$.
+\end{definisi}
+\paperringkas{Cukup 2--3 baris definisi + sitasi Xue dkk.\ (2022) dan KTH (2026).}
+
+\begin{teorema}{Kestabilan praktis seragam dan jaminan keselamatan bebas kecepatan}{utama}
+Tinjau sistem terbuka~\eqref{eq:plant} di bawah Asumsi~\ref{as:grafawal}--\ref{as:sensor} dengan Hukum kontrol~\ref{huk:pasif} dan relaksasi~\ref{huk:rho}. Pilih $c\in(0,\bar c)$, $(\varepsilon_1,\varepsilon_2)$ sesuai Lema~\ref{lem:setara}--\ref{lem:eksp}, $\Omega_{\phi,\hat\phi}=\frac{1+\delta_V}{1-\delta_V}$, $\Theta=(1+\delta_V)\Theta_0$, $\gamma=\min_\phi\gamma_\phi$, $\Omega_{\max}=\max_{\phi,\hat\phi}\Omega_{\phi,\hat\phi}$, dan $\Theta_\varsigma=\Theta+\frac{\Omega_{\max}\varsigma}{\gamma}$.
+
+Jika sinyal \emph{switching} $\sigma(t)$ memenuhi TDADT
+\begin{equation}\label{eq:tdadt}
+\tau_{\phi,\hat\phi} \;\ge\; \frac{\ln(\Omega_{\phi,\hat\phi})}{\gamma_\phi}, \qquad \forall\phi,\hat\phi\in\Pset,
+\end{equation}
+dan energi awal $V_{\sigma(t_0)}(t_0)\le c_0$ memenuhi margin level
+\begin{equation}\label{eq:syaratlevel}
+\Omega_{\max}\,c_0 + \Theta_\varsigma \;<\; c_V \coloneqq (1-\delta_V)\,c,
+\end{equation}
+maka untuk semua $t\ge t_0$:
+\begin{enumerate}[label=(\arabic*),itemsep=1.5pt]
+\item \textbf{Jaminan keselamatan:} $V_{\sigma(t)}(t)<c_V$ dan $\Wb_{t,\sigma(t)}(t)<c<\bar c$, sehingga $d_{\min}<d_k(t)<d_{\max}$ untuk semua $\varepsilon_k\in\E_{\sigma(t)}$ (dan $d_{\min}<d_k(t)<d_{\max}+\rho_k(t)$ untuk semua $\varepsilon_k\in\E_{\sigma(t)}^p$);
+\item \textbf{Kestabilan praktis seragam:} titik asal $(e_{xt,\phi},v_\phi,\omega_\phi)=(0,0,0)$ stabil praktis seragam untuk semua kondisi awal di $\{V_{\phi_0}\le c_0\}$ (kecuali titik pelana $e^*_{t,\phi}\notin S_\phi$).
+\end{enumerate}
+\end{teorema}
+\paperpenuh{Teorema utama paper 6 halaman (Bagian~IV): tulis lengkap pernyataan dan bukti kontradiksi waktu keluar pertama tanpa sirkularitas di bawah.}
+
+\blokturunan{
+V_{\sigma(t_0)}(t_0) &\le c_0 < c_V\\[4pt]
+\text{Andaikan } T &= \inf\bigl\{t>t_0 : V_{\sigma(t)}(t) \ge c_V\bigr\} < \infty\\[5pt]
+\forall t\in[t_0,T):\ V_{\sigma(t)}(t) &< c_V \implies \fisis{V_{0,\sigma(t)}(t) < c}{di $[t_0,T)$: $e_{xt}\in\Omega_c$\\dan $\norm{\dot d_k}\le\bar v_c$ sah!}\\[6pt]
+\dot V_{\sigma(t)} &\le -\gamma_{\sigma(t)}V_{\sigma(t)} + \varsigma, \qquad t\in[t_0,T)\\[3pt]
+V_\phi(t_l^+) &\le \Omega_{\phi,\hat\phi}V_{\hat\phi}(t_l^-) + \Theta, \quad t_l\in(t_0,T]\\[5pt]
+\implies V_{\sigma(t)}(t) &\le \fisis{\Omega_{\max}c_0 + \Theta_\varsigma}{batas atas Xue ($c_V'$)} < c_V, \quad \forall t\in[t_0,T]\\[5pt]
+&\implies \text{kontradiksi dengan definisi } T\\[5pt]
+\implies \hasil{\Wb_{t,\sigma(t)}(t) < c < \bar c} &\implies \hasil{d_{\min} < d_k(t) < R_k(t),\ \forall t\ge t_0}
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.88]
+  \draw[->] (0,0) -- (5.8,0) node[right,font=\scriptsize]{$t$};
+  \draw[->] (0,0) -- (0,3.2) node[above,font=\scriptsize]{$V_{\sigma(t)}$};
+  \draw[merah,line width=1.1pt] (0,2.75) -- (5.5,2.75) node[right,font=\tiny,text=merah]{$c_V$};
+  \draw[hijau!70!black,dashed,thick] (0,2.15) -- (5.5,2.15) node[right,font=\tiny,text=hijau!70!black]{$c_V'$};
+  \fill[hijau!10] (0,0) rectangle (5.5,2.15);
+  \draw[biru,line width=1.2pt]
+    (0,1.25) .. controls (0.6,0.85) .. (1.5,0.6) -- (1.5,1.75)
+             .. controls (2.2,1.15) .. (3.2,0.75) -- (3.2,1.9)
+             .. controls (4.0,1.2) .. (5.3,0.65);
+  \draw[merah,dotted,thick] (3.2,1.9) .. controls (3.7,2.45) .. (4.0,2.75);
+  \node[merah,font=\scriptsize\bfseries] at (4.0,2.75) {$\times$};
+  \node[above,font=\tiny,text=merah] at (4.0,2.8) {mustahil ($T$)};
+  \fill (0,1.25) circle (1.6pt) node[left,font=\tiny]{$c_0$};
+\end{tikzpicture}
+}{
+\teori{Argumen waktu keluar pertama + Teorema~1 Xue dkk.\ (2022).} Pada $[t_0,T)$ seluruh batas lokal berlaku sah, sehingga Xue memaksa $V\le c_V'<c_V$ hingga $T$ --- kontradiksi! Karena $\Wb_t<c<\infty$, batas $d_{\min},R_k$ tidak pernah tersentuh.
+}
+
+\begin{akibat}{Kasus penghapusan robot (\emph{leave}) tanpa perubahan target}{leave}
+Jika pada $t_l$ hanya terjadi \emph{leave} tanpa perubahan $\delta^d_{k,\phi}$ pada \emph{edge} yang bertahan, maka $\Theta_0=0$ sehingga $V_{0,\phi}(t_l^+)\le V_{0,\hat\phi}(t_l^-)$ dan $V_\phi(t_l^+)\le\Omega_{\phi,\hat\phi}V_{\hat\phi}(t_l^-)$.
+\end{akibat}
+\paperrujuk{Di paper 6 halaman cukup ditulis sebagai 1 kalimat \emph{Remark} tepat sesudah Teorema~\ref{thm:utama}.}
+
+\begin{fisisbox}
+Asalkan tim mulai cukup jauh dari batas bahaya ($c_0$ kecil) dan anggota keluar--masuk tidak lebih cepat dari jeda TDADT, energi selalu terjebak di bawah plafon $c_V'$. Akibatnya jarak tidak pernah sempat menyentuh $d_{\min}$ atau $d_{\max}$, kecepatan tidak pernah melewati $\bar v_c$, dan seluruh asumsi desain Bab~\ref{bab:rekonfig} konsisten tanpa sirkularitas.
+\end{fisisbox}
+
+%======================================================================
+\chapter{Peta Penulisan ke Paper 6 Halaman, Perbandingan, dan Agenda}\label{bab:banding}
+
+\section{Peta penulisan ke paper 6 halaman (IEEE L-CSS)}\label{sec:petapaper}
+Karena susunan Bab~1--6 di v1 kini mengikuti langsung alur standar paper kontrol (\textbf{Model $\to$ Desain $\to$ Analisis $\to$ Teorema}), pemetaan ke 6 halaman IEEE L-CSS menjadi sangat lurus:
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{2.9cm} >{\raggedright}p{2.4cm} >{\raggedright}p{2.3cm} X}
+\toprule
+Bagian di v1 & Masuk di paper & Status & Cara menulis \& sitasi wajib\\\midrule
+Bab~1 (Model, $\G_\phi$, Def.~\ref{def:aman}, A1--A2) & Sec.~II ($\sim$0,6 hal) & \textbf{Ringkas + sitasi} & Sajikan~\eqref{eq:plant}, Def.~\ref{def:aman}, A1--A2 padat; rujuk Xue (2022) \& KTH (2026).\\
+Bab~1 (Asumsi~\ref{as:sensor} \& tujuan) & Sec.~I \& II ($\sim$0,3 hal) & \textbf{Tulis penuh} & Soroti kontras langsung: tanpa $v_i$, tanpa $v_j$, tanpa Hessian $H_k$.\\
+Bab~2 (Def.~\ref{def:blf} BLF) & Sec.~III.A ($\sim$0,2 hal) & \textbf{Ringkas + sitasi} & Tulis bentuk BLF ringkas; rujuk Feller--Ebenbauer (2015) \& KTH (2026). Bukti $c_k(b^2)=0$ \& $H_k$ tidak diulang.\\
+Bab~2 (Hukum~\ref{huk:pasif}, filter pasif) & Sec.~III.A ($\sim$0,5 hal) & \textbf{Tulis penuh} & Tulis~\eqref{eq:filter}--\eqref{eq:kontrol} dan diagram blok ringkas; sitasi Kelly (1993), Lor\'ia--Ortega (1995), Abdessameud--Tayebi (2010).\\
+Bab~3 (Hukum~\ref{huk:rho} $\dot\rho_k$ bebas $v$) & Sec.~III.B ($\sim$0,3 hal) & \textbf{Tulis penuh} & Relaksasi $\dot\rho_k$ bebas kecepatan pakai $\bar v_c=2\sqrt c$ (keabsahan dirujuk ke Sec.~IV).\\
+Bab~3 (Protokol \emph{join/leave}) & Sec.~III.B ($\sim$0,2 hal) & \textbf{Ringkas + sitasi} & 1 paragraf padat merujuk KTH (2026, Sec.~III-B) + inisialisasi $\vartheta_r(t_a)=-\beta x_r(t_a)$.\\
+Bab~4 (\emph{Edge-Laplacian} \& Lema~\ref{lem:blflokal}) & Sec.~IV.A ($\sim$0,4 hal) & \textbf{Ringkas + sitasi} & Partisi $L_{e,t,\phi}>0$ (Zelazo 2007), Lema~\ref{lem:blflokal} singkat (KTH Pers.~38), dan sistem tertutup~\eqref{eq:cl}.\\
+Bab~5 (Lema~\ref{lem:setara}, \ref{lem:eksp}, \ref{lem:prosp}) & Sec.~IV.B ($\sim$0,9 hal) & \textbf{Tulis penuh} & Inti kontribusi teori: $V_\phi$, $(1\pm\delta_V)$, bukti $\dot V_\phi\le-\gamma_\phi V_\phi$, dan bukti $s_k>0$ bebas $\dot d_k$ ($+\varsigma$).\\
+Bab~6 (Lonjakan~\eqref{eq:Vjump}--\eqref{eq:rasio} \& Teorema~\ref{thm:utama}) & Sec.~IV.C ($\sim$0,8 hal) & \textbf{Tulis penuh} & Tunjukkan $\Omega<2$, rasio TDADT berhingga, dan bukti kontradiksi waktu keluar pertama (Xue 2022). Akibat~\ref{cor:leave} cukup 1 kalimat \emph{Remark}.\\
+Sec.~I, V, VI paper & Intro + Sim + Kesimp. ($\sim$1,8 hal) & \textbf{Tulis penuh} & Intro + perbandingan simulasi vs KTH asli (2--3 gambar padat) + kesimpulan \& referensi.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Total estimasi paper: $\approx 6{,}0$ halaman dua kolom IEEE L-CSS.
+
+\section{Perbandingan sejajar v0 (KTH 2026) vs v1 (Metode Kita)}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{3.4cm} *{2}{>{\raggedright\arraybackslash}X}}
+\toprule
+Bab / Aspek & \textbf{v0 (KTH, \c{S}ekercio\u{g}lu dkk., 2026)} & \textbf{v1 (Metode Kita, Pilihan 2a)}\\\midrule
+Bab~1 (Sensor \& radio) & Posisi $x_i,x_j$ + \textbf{kecepatan $v_i,v_j$} & \textbf{Hanya posisi $x_i,x_j$}\\
+Bab~2 (Hukum kontrol) & Backstepping 4 suku + \textbf{Hessian $H_k$} + $\dot v_i^*$ & \textbf{1 baris:} $u_i=-q_i-k_d\omega_i$ + 1 filter orde-1\\
+Bab~3 (\emph{Formation Manager}) & $\dot\rho_k$ memakai $\dot d_k=\delta_k^\top(v_i-v_j)/d_k$ & \textbf{Bebas kecepatan:} $\bar v_c-\lambda_\rho s_k$\\
+Bab~4 (Sistem tertutup) & State $(e_{xt,\phi},\tilde v_\phi)$; $\tilde v_\phi$ melompat di $t_l$ & State $(e_{xt,\phi},v_\phi,\omega_\phi)$; $v,\omega$ kontinu\\
+Bab~5 (Peluruhan) & $V=\Wb_t+\frac{1}{2}\norm{\tilde v}^2$ (langsung 4 baris) & \emph{Strict Lyapunov} $V_0+\varepsilon_1 q^\top v-\varepsilon_2 v^\top\omega$\\
+Bab~6 (Lonjakan TDADT) & $\Omega_{\phi,\hat\phi} = 2$ & $\Omega_{\phi,\hat\phi} = \frac{1+\delta_V}{1-\delta_V} < 2$ (untuk $\delta_V<\frac{1}{3}$)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Hal yang belum dicek (agenda v1 $\to$ final paper)}
+\begin{enumerate}[itemsep=2.5pt]
+\item \textbf{Verifikasi numerik terhadap kode KTH asli (\texttt{sim/baselines/sekercioglu}):} uji skenario 7 drone ($d_{\min}=0{,}45\text{ m},\ d_{\max}=1{,}65\text{ m}$, 2 \emph{join} + 3 \emph{leave}) untuk mengecek transien $(\alpha,\beta,k_d)$, perilaku $\dot\rho_k$ bebas kecepatan, dan ketahanan terhadap \emph{noise} posisi.
+\item \textbf{Konservatisme kuantitatif $\bar v_c$ dan TDADT:} cek secara numerik apakah nilai $\lambda_\rho$ pada Hukum kontrol~\ref{huk:rho} dan $\tau_{\phi,\hat\phi}$ dari~\eqref{eq:tdadt} wajar secara fisis pada parameter KTH.
+\item \textbf{Transisi \emph{join} simetris vs asimetris:} putuskan apakah mengikuti formulasi simetris teks paper KTH atau menyertakan \emph{staging} asimetris seperti di kode \texttt{reconfiguration.py}.
+\item \textbf{Penelusuran literatur 2023--2026:} verifikasi akhir bahwa kombinasi \emph{velocity-free passive BLF + open MAS (TDADT) + velocity-free prospective relaxation} belum dipublikasikan.
+\item \textbf{Penguncian ruang lingkup bersama dosen:} bandingkan draf v1 ini dengan alternatif Pilihan 1 (\emph{trajectory tracking} + DOB) sebelum membangun \texttt{sim/core/}.
+\end{enumerate}
+
+\begin{fisisbox}
+Dengan struktur 7 bab yang kini 100\% sejajar antara v0 dan v1 (Bab~1--3 desain, Bab~4--6 analisis \& bukti, Bab~7 peta \& perbandingan), kamu bisa membaca dan membandingkan setiap bab v0 dan v1 secara berdampingan tanpa bolak-balik.
+\end{fisisbox}
+
+\end{document}

@@ -1,0 +1,677 @@
+\documentclass[11pt,a4paper,openany]{report}
+\usepackage[a4paper,margin=1.9cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{newtxmath}
+\usepackage[no-math]{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{array,booktabs,tabularx,enumitem}
+\usepackage{needspace}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{cancel}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing,patterns,shapes.geometric,fit}
+\usepackage[most]{tcolorbox}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[indonesian]{babel}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\numberwithin{equation}{chapter}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\renewcommand{\arraystretch}{1.18}
+\allowdisplaybreaks
+
+% ---------------- warna aksen terukur ----------------
+\definecolor{merah}{RGB}{185,35,35}
+\definecolor{biru}{RGB}{25,85,165}
+\definecolor{hijau}{RGB}{20,120,55}
+\definecolor{oranye}{RGB}{195,95,0}
+\definecolor{ungu}{RGB}{115,40,155}
+\definecolor{abu}{RGB}{90,90,90}
+
+% ---------------- notasi ----------------
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Nset}{\mathcal{N}}
+\newcommand{\Pset}{\mathcal{P}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\W}{\widetilde{W}}
+\newcommand{\Wb}{\overline{W}}
+\newcommand{\norm}[1]{\lvert #1 \rvert}
+\newcommand{\mnorm}[1]{\lVert #1 \rVert_2}
+
+% ---------------- alat kotretan ----------------
+\newcommand{\fisis}[2]{\underbracket[0.55pt][2.2pt]{#1}_{\text{\scriptsize\color{oranye}\begin{tabular}{@{}c@{}}#2\end{tabular}}}}
+\newcommand{\coretA}[1]{{\color{merah}\cancel{\color{black}#1}}}
+\newcommand{\coretB}[1]{{\color{biru}\cancel{\color{black}#1}}}
+\newcommand{\coretC}[1]{{\color{hijau}\cancel{\color{black}#1}}}
+\newcommand{\hasil}[1]{\boxed{#1}}
+\newcommand{\catatan}[1]{\par{\small\textbf{Catatan.} #1}\par}
+\newcommand{\teori}[1]{{\color{biru}\textbf{Kunci teori:}} #1}
+\newcommand{\ktheq}[1]{\text{\scriptsize\color{abu}\ [KTH (#1)]}}
+
+% tag jembatan dari v0 (KTH) ke v1 (Metode Kita)
+\newcommand{\vkeep}[1]{%
+  \par\vspace{2pt}{\footnotesize\colorbox{hijau!12}{\color{hijau!75!black}\textbf{DIPERTAHANKAN DI v1}}\hspace{5pt}#1}\par}
+\newcommand{\vswap}[1]{%
+  \par\vspace{2pt}{\footnotesize\colorbox{oranye!14}{\color{oranye!85!black}\textbf{DIGANTI / DISEDERHANAKAN DI v1}}\hspace{5pt}#1}\par}
+\newcommand{\vgap}[1]{%
+  \par\vspace{2pt}{\footnotesize\colorbox{merah!12}{\color{merah!80!black}\textbf{CELAH YANG DITUTUP DI v1}}\hspace{5pt}#1}\par}
+
+% blok penurunan dua kolom: kiri aligned (= lurus + underbracket fisis), kanan TikZ + catatan ringkas
+\newcommand{\blokturunan}[3]{%
+  \par\needspace{6.5cm}\vspace{2pt}
+  \noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.555\linewidth}@{\hspace{0.025\linewidth}}>{\raggedright\arraybackslash}p{0.42\linewidth}@{}}
+  \toprule
+  \textbf{Penurunan} {\scriptsize\color{abu}(tanda $=,\le$ lurus; \emph{underbracket} = arti fisis)} &
+  \textbf{Visualisasi TikZ \& kunci teori}\\\midrule
+  \vspace{-6pt}{\small\ensuremath{\begin{aligned}#1\end{aligned}}} &
+  \vspace{-4pt}\begin{center}#2\end{center}\vspace{-6pt}{\footnotesize #3}\\
+  \bottomrule
+  \end{tabular}\par\vspace{2pt}}
+
+% ---------------- kotak monokrom ----------------
+\tcbset{kotakdasar/.style={enhanced,sharp corners,colback=white,colframe=black!75,boxrule=0.5pt,
+  colbacktitle=black!6,coltitle=black,titlerule=0.4pt,fonttitle=\bfseries,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,separator sign={.},description delimiters={(}{)}}}
+\newtcbtheorem[number within=chapter]{hukum}{Hukum kontrol KTH}{kotakdasar}{huk}
+\newtcbtheorem[number within=chapter]{definisi}{Definisi KTH}{kotakdasar}{def}
+\newtcbtheorem[number freestyle={K\noexpand\arabic{\tcbcounter}}]{asumsi}{Asumsi KTH}{kotakdasar}{as}
+\newtcbtheorem[number within=chapter]{proposisi}{Proposisi KTH}{kotakdasar,breakable,boxrule=1.0pt,colframe=black}{prop}
+\newtcolorbox{fisisbox}{enhanced,breakable,sharp corners,frame hidden,colback=black!3,
+  borderline west={1.5pt}{0pt}{black!60},left=8pt,right=6pt,top=4pt,bottom=4pt,
+  before upper={\textbf{Arti fisis.}\ }}
+
+\tikzset{panah/.style={->,>=Stealth,thick},
+  pics/agen/.style={code={
+    \draw[line width=0.85pt,fill=white] (0,0) circle (0.19);
+    \fill[#1] (0,0) circle (0.055);}},
+  pics/agen/.default=black}
+
+\begin{document}
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay,>=Stealth]
+\coordinate (TL) at ([xshift=2.4cm,yshift=-2.4cm]current page.north west);
+\coordinate (TR) at ([xshift=-2.4cm,yshift=-2.4cm]current page.north east);
+\draw[line width=1.2pt] (TL) -- (TR);
+\draw[line width=0.4pt] ([yshift=-1.5mm]TL) -- ([yshift=-1.5mm]TR);
+\node[anchor=north west,font=\small,inner sep=0pt] at ([yshift=-0.8cm]TL) {B\,A\,S\,E\,L\,I\,N\,E\quad D\,E\,R\,I\,V\,A\,T\,I\,O\,N\quad R\,E\,P\,O\,R\,T};
+\node[anchor=north west,font=\fontsize{24}{30}\selectfont\bfseries,align=left,text width=16cm,inner sep=0pt]
+  at ([yshift=-2.3cm]TL) {Bedah Penurunan Paper Acuan KTH:\\Safe Formation Control of Open Multi-Robot Systems};
+\node[anchor=north west,font=\Large,align=left,text width=16cm,inner sep=0pt]
+  at ([yshift=-5.3cm]TL) {\c{S}ekercio\u{g}lu, De Carli, \& Dimarogonas (\texttt{arXiv:2609.29939}, 2026)};
+\draw[line width=0.4pt] ([yshift=-6.4cm]TL) -- ([yshift=-6.4cm]TR);
+\node[anchor=north west,font=\normalsize\itshape,align=left,text width=16cm,inner sep=0pt,text=black!75]
+  at ([yshift=-6.8cm]TL) {Weighted recentered BLF \,$\cdot$\, Backstepping \,$\cdot$\, Formation Manager \,$\cdot$\, Edge-Laplacian \& TDADT \,$\cdot$\, Kode asli};
+\begin{scope}[shift={([yshift=-15.3cm]current page.north)},scale=1.05]
+  \coordinate (r1) at (-3.6,-0.5);
+  \coordinate (r2) at (-1.5, 0.9);
+  \coordinate (r3) at ( 0.7,-0.4);
+  \coordinate (r4) at ( 2.8, 0.8);
+  \coordinate (cs) at ( 5.1,-1.3);
+  \draw[merah!55,dashed] (r2) circle (0.65);
+  \draw[biru!55,dotted,thick] (r2) circle (2.6);
+  \node[font=\scriptsize,text=merah!75] at ($(r2)+(0,-0.9)$) {$d_{\min}$};
+  \node[font=\scriptsize,text=biru!75] at ($(r2)+(0,2.8)$) {$d_{\max}$};
+  \draw[line width=1.1pt] (r1)--(r2)--(r3)--(r4);
+  \draw[oranye,dashed,thick] (r1) to[bend right=25] node[below,font=\scriptsize\itshape]{bridging edge ($d_{\max}+\rho_k$)} (r3);
+  \draw[hijau!70!black,dash dot,thick] (r4) -- node[right=2pt,font=\scriptsize\itshape,align=left]{prospective\\$\rho_k\to 0$} (cs);
+  \foreach \p/\lbl in {r1/1,r2/2,r3/3,r4/4}{\pic at (\p) {agen}; \node[above=3mm,font=\footnotesize\bfseries] at (\p) {\lbl};}
+  \draw[black!55,fill=black!4] ($(cs)+(-0.65,-0.55)$) rectangle ($(cs)+(0.65,0.55)$);
+  \pic at (cs) {agen=hijau!70!black};
+  \node[below=6.5mm,font=\scriptsize\itshape] at (cs) {charging station};
+  \node[draw=black!50,fill=black!3,font=\scriptsize,align=center,inner sep=4pt] at (-0.2,2.2)
+    {KTH 2026: butuh $x_i,x_j$ \textbf{dan} $v_i,v_j$ + Hessian $H_k$\\$v_i^*=-k_1 q_i$,\quad $u_i=-k_2\sum(\tilde v_i-\tilde v_j)-k_3\tilde v_i-q_i+\dot v_i^*$};
+\end{scope}
+\coordinate (BL) at ([xshift=2.4cm,yshift=7.4cm]current page.south west);
+\draw[line width=0.4pt] (BL) -- ([xshift=-2.4cm,yshift=7.4cm]current page.south east);
+\foreach \x/\judul/\isi in {
+  0/{Kontrol BLF + Backstepping}/{Pers.\ (8)--(12) \& (43): gradien BLF ke $v_i^*$, lalu damping + pasivasi + $\dot v_i^*$},
+  5.5/{Formation Manager}/{Pers.\ (13)--(27): relaksasi $d_{\max}+\rho_k(t)$ untuk \emph{join} dan \emph{make-before-break leave}},
+  11.0/{Edge-Laplacian \& TDADT}/{Pers.\ (28)--(42): koordinat \emph{spanning tree}, $\Omega=2$, dan jaminan keselamatan $I_\phi$}}{
+  \node[anchor=north west,text width=5.0cm,align=left,inner sep=0pt,font=\small]
+    at ([xshift=\x cm,yshift=-0.4cm]BL) {\textbf{\judul}\\[3pt]{\footnotesize\isi}};}
+\coordinate (BB) at ([xshift=2.4cm,yshift=3.2cm]current page.south west);
+\draw[line width=0.4pt] ([yshift=1.5mm]BB) -- ([xshift=-2.4cm,yshift=3.35cm]current page.south east);
+\draw[line width=1.2pt] (BB) -- ([xshift=-2.4cm,yshift=3.2cm]current page.south east);
+\node[anchor=north west,align=left,inner sep=0pt] at ([yshift=-0.4cm]BB)
+  {\textbf{Izma Alhazmi Herdian}\\[2pt]\small Version 0 (Bedah Acuan Utama KTH) \,$\cdot$\, 1 Desember 2026};
+\node[anchor=north east,align=right,inner sep=0pt,font=\small] at ([xshift=-2.4cm,yshift=2.8cm]current page.south east)
+  {Urutan belajar: v0 (KTH 2026) $\longrightarrow$ v1 (Metode Kita)\\[2pt]kode asli: \texttt{sim/baselines/sekercioglu}};
+\end{tikzpicture}
+\end{titlepage}
+
+\section*{Cara membaca laporan ini (Urutan belajar v0 $\to$ v1)}
+Dokumen \textbf{v0} ini membedah secara utuh penurunan teori paper acuan utama \textbf{\c{S}ekercio\u{g}lu, De Carli, \& Dimarogonas (KTH, 2026, \texttt{arXiv:2609.29939})} dari Pers.~(1) sampai Pers.~(43) beserta pemetaannya ke kode asli \texttt{sim/baselines/sekercioglu}. Setelah memahami v0 ini, lanjutkan ke \texttt{laporan-derivasi-v1.pdf} yang memaparkan metode usulan kita (\emph{velocity-free passive BLF}).
+
+Setiap penurunan memakai format dua kolom: \textbf{kolom kiri} menyusun rumus dengan tanda $=$, $\le$, $\ge$ lurus vertikal dan \emph{underbracket} oranye khusus \textbf{arti fisis}; \textbf{kolom kanan} memuat \textbf{grafik/diagram TikZ} plus catatan teori 2--3 baris. Tag \textbf{Jembatan ke v1} menandai bagian mana dari KTH yang dipertahankan, disederhanakan, atau ditutup celahnya di v1:
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+Tanda / Label & Artinya\\\midrule
+$\fisis{a}{arti fisis}$ & \emph{underbracket} siku oranye: \textbf{penjelasan fisis} suku tersebut\\
+$a+\coretA{b}-\coretA{b}$ & suku yang dicoret dengan \textbf{warna sama} saling meniadakan\\
+$\ktheq{12}$ & nomor persamaan asli di paper \c{S}ekercio\u{g}lu dkk.\ (2026)\\
+\colorbox{hijau!12}{\scriptsize\color{hijau!75!black}\textbf{DIPERTAHANKAN DI v1}} & kerangka KTH yang kita pakai utuh sebagai fondasi di \texttt{laporan-derivasi-v1}\\
+\colorbox{oranye!14}{\scriptsize\color{oranye!85!black}\textbf{DIGANTI / DISEDERHANAKAN DI v1}} & bagian KTH yang kita rombak/sederhanakan di v1 (mis.\ backstepping $\to$ 1 filter pasif)\\
+\colorbox{merah!12}{\scriptsize\color{merah!80!black}\textbf{CELAH YANG DITUTUP DI v1}} & ketergantungan/kelemahan KTH yang menjadi motivasi kontribusi baru kita di v1\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+{\hypersetup{linkcolor=black}\setlength{\parskip}{1.2pt}\tableofcontents}
+
+%======================================================================
+\chapter{Model Sistem Terbuka dan Masalah Formasi KTH}\label{bab:kthmodel}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,font=\small,scale=1.08]
+\coordinate (r1) at (0,0);
+\coordinate (r2) at (2.8,1.1);
+\coordinate (r3) at (5.4,-0.1);
+\coordinate (r4) at (7.9,1.2);
+\coordinate (rn) at (10.3,-0.6);
+
+\draw[merah!75,dashed,thick] (r2) circle (0.6);
+\draw[biru!70,dotted,thick] (r2) circle (3.05);
+\node[merah!80,font=\scriptsize] at ($(r2)+(0,-0.82)$) {$d_{\min}$};
+\node[biru!80,font=\scriptsize] at ($(r2)+(0,3.25)$) {$d_{\max}$};
+
+\draw[thick] (r1) -- node[above,sloped,font=\scriptsize]{$\delta_1=x_1-x_2$} (r2);
+\draw[thick] (r2) -- node[above,sloped,font=\scriptsize]{$\delta_2=x_2-x_3$} (r3);
+\draw[thick] (r3) -- node[above,sloped,font=\scriptsize]{$\delta_3=x_3-x_4$} (r4);
+\draw[hijau!65!black,thick,dashed] (r4) -- node[above,sloped,font=\scriptsize]{prospective: $d_{\max}+\rho_k(t)$} (rn);
+
+\foreach \p/\lbl in {r1/1,r2/2,r3/3,r4/4}{\pic at (\p) {agen}; \node[below=2.5mm,font=\scriptsize\bfseries] at (\p) {robot \lbl};}
+\pic at (rn) {agen=hijau!65!black}; \node[below=2.5mm,font=\scriptsize,text=hijau!65!black] at (rn) {pendatang $r$};
+\draw[merah,->,thick,shorten <=3mm,shorten >=3mm] (r1) to[bend right=25] node[below,font=\scriptsize]{KTH: kirim $x_1$ \textbf{dan} $v_1$} (r2);
+\end{tikzpicture}
+\caption{Setup masalah pada paper KTH (2026). Berbeda dari v1 kita yang hanya memakai posisi, kontroler KTH membutuhkan pertukaran posisi $x_j$ \textbf{sekaligus kecepatan $v_j$} antartetangga.}\label{fig:kthmasalah}
+\end{figure}
+
+\section{Notasi utama paper KTH (2026)}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+Simbol & Arti (sesuai \c{S}ekercio\u{g}lu dkk., 2026)\\\midrule
+$\sigma:\R_{\ge 0}\to\Pset$, $\phi=\sigma(t)$ & sinyal \emph{switching} dan mode aktif pada interval $[t_l,t_{l+1})$, $\hat\phi=\sigma(t_l^-)$ mode sebelumnya\\
+$\G_\phi=(\V_\phi,\E_\phi)$, $\E_\phi^p$ & graf tak berarah ($N_\phi$ robot, $M_\phi$ \emph{edge} aktif) dan himpunan \emph{prospective edges}\\
+$x_i,v_i,u_i\in\R^3$ & posisi, kecepatan, dan perintah percepatan translasi robot $i$\\
+$\delta_k=x_i-x_j$, $d_k=\norm{\delta_k}$ & perpindahan relatif dan jarak Euclidean pada \emph{edge} $\varepsilon_k=(i,j)$\\
+$\delta^d_{k,\phi}=x_{i,d,\phi}-x_{j,d,\phi}$ & perpindahan relatif target; error formasi $e_{xk,\phi}=\delta_k-\delta^d_{k,\phi}$\\
+$v_{i,\phi}^*,\ \tilde v_{i,\phi}=v_i-v_{i,\phi}^*$ & kecepatan virtual (hasil gradien BLF) dan error pelacakan kecepatan\\
+$E_\phi=[E_{t,\phi}\ E_{c,\phi}]$, $L_\phi$, $L_{e,t,\phi}$ & matriks insidensi, Laplacian $E_\phi E_\phi^\top$, dan \emph{spanning-tree edge-Laplacian} $E_{t,\phi}^\top E_{t,\phi}>0$\\
+$\rho_k(t)\ge 0$, $s_k=d_{\max}+\rho_k-d_k$ & state relaksasi batas atas \emph{prospective edge} dan margin jarak ke dinding atas\\
+$\Omega_{\phi,\hat\phi},\ \Theta,\ \tau_{\phi,\hat\phi}$ & faktor lonjakan Lyapunov ($\Omega=2$ di KTH), lonjakan aditif, dan TDADT\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Dinamika, batasan jarak, dan rumusan masalah (KTH Pers.\ 1--7)}
+Pada setiap mode aktif $\phi=\sigma(t)\in\Pset$ selama $t\in[t_l,t_{l+1})$, setiap robot $i\in\{1,\dots,N_\phi\}$ dimodelkan sebagai \emph{double integrator} 3D:
+\begin{equation}\label{eq:kthplant}
+\dot x_i = v_i, \qquad \dot v_i = u_i \qquad \ktheq{1a--1b}.
+\end{equation}
+\vkeep{Model \emph{double integrator}~\eqref{eq:kthplant} dan kerangka sistem beralih berdimensi berubah (Xue dkk.\ 2022) dipakai utuh di v1.}
+
+\begin{definisi}{Jarak relatif, himpunan aman, dan error formasi (KTH Pers.\ 2--5)}{kthaman}
+Untuk setiap \emph{edge} $\varepsilon_k=(i,j)\in\E_\phi$, definisikan $\delta_k\coloneqq x_i-x_j$, $d_k\coloneqq\norm{\delta_k}$, perpindahan target $\delta^d_{k,\phi}\coloneqq x_{i,d,\phi}-x_{j,d,\phi}$, dan error formasi
+\[
+e_{xk,\phi} \coloneqq \delta_k - \delta^d_{k,\phi} = (x_i-x_j)-(x_{i,d,\phi}-x_{j,d,\phi}) \qquad \ktheq{5}.
+\]
+Himpunan aman jarak antarrobot adalah $I_{k,\phi} \coloneqq \{\,e_{xk,\phi}\in\R^3 : d_{\min} < \norm{e_{xk,\phi}+\delta^d_{k,\phi}} < d_{\max}\,\}$ $\ktheq{3,8}$.
+\end{definisi}
+
+\begin{asumsi}{Graf awal terhubung dan layak (KTH Assumption 1)}{kth1}
+Graf awal $\G_{\phi_0}$ terhubung dan $\delta_k(t_0)\in I_{k,\phi_0}$ untuk semua $\varepsilon_k\in\E_{\phi_0}$.
+\end{asumsi}
+
+\begin{asumsi}{Himpunan mode berhingga (KTH Assumption 2)}{kth2}
+Jumlah total mode pergantian tim berhingga: $\mathrm{card}(\Pset)<\infty$.
+\end{asumsi}
+\vkeep{Definisi~\ref{def:kthaman} dan Asumsi~\ref{as:kth1}--\ref{as:kth2} dipertahankan penuh di v1 (menjadi Asumsi A1--A2).}
+
+\textbf{Tujuan kontrol KTH (Pers.\ 6--7):} rancang $u_i$ terdistribusi sehingga:
+\begin{enumerate}[itemsep=1.5pt]
+\item Formasi diam tercapai asimtotik/praktis: $e_{xk,\sigma(t)}(t)\to 0$ dan $v_{i,\sigma(t)}(t)\to 0$ $\ktheq{6}$;
+\item Kendala keselamatan terpenuhi selamanya: $d_{\min} < d_k(t) < d_{\max}$ untuk semua $\varepsilon_k\in\E_{\sigma(t)}$ dan $t\ge 0$ $\ktheq{7}$.
+\end{enumerate}
+
+\begin{fisisbox}
+Bab ini menetapkan panggung yang sama persis antara KTH dan v1: sekawanan drone *double integrator* dengan graf berubah-ubah karena *join/leave*, yang wajib menjaga jarak tiap pasangan tetangga di antara batas tabrakan $d_{\min}$ dan batas komunikasi $d_{\max}$ tanpa mengunci posisi absolut tim (formasi bebas bergeser secara keseluruhan).
+\end{fisisbox}
+
+%======================================================================
+\chapter{Weighted Recentered BLF dan Kontrol \emph{Backstepping} KTH}\label{bab:kthctrl}
+
+\section{Diagram blok sistem kontrol KTH (2026)}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,font=\footnotesize,
+  blk/.style={draw,thick,fill=white,align=center,minimum height=0.95cm,inner sep=4.5pt}]
+\node (ref) {$\delta^d_{k,\phi}$};
+\node[draw,circle,inner sep=1.5pt,right=5mm of ref] (sum1) {\scriptsize $+$};
+\node[blk,right=6mm of sum1] (blf) {Lapis luar (BLF)\\$v_i^*=-k_1 q_i$};
+\node[blk,above=7mm of blf,fill=merah!7,draw=merah!75] (ff) {Turunan analitik $\dot v_i^*$\\(Hessian $H_k$, $v_i-v_j$, $\dot\rho_k$)};
+\node[draw,circle,inner sep=1.5pt,right=7mm of blf] (sum2) {\scriptsize $-$};
+\node[blk,right=6mm of sum2] (in) {Lapis dalam\\$-k_2\sum(\tilde v_i-\tilde v_j)$\\$-k_3\tilde v_i - q_i$};
+\node[draw,circle,inner sep=1.5pt,right=6mm of in] (sum3) {\scriptsize $+$};
+\node[blk,right=6mm of sum3] (plant) {Plant\\$\dot x_i=v_i$\\$\dot v_i=u_i$};
+
+\draw[->,thick] (ref)--(sum1);
+\draw[->,thick] (sum1)-- node[above]{$e_{xk}$} (blf);
+\draw[->,thick] (blf)-- node[above]{$v_i^*$} (sum2);
+\draw[->,thick] (blf.north)--(ff.south);
+\draw[->,merah,thick] (ff.east) -| node[pos=0.35,above,font=\scriptsize,text=merah]{feedforward $+\dot v_i^*$} (sum3.north);
+\draw[->,thick] (sum2)-- node[above]{$\tilde v_i$} (in);
+\draw[->,thick] (in)--(sum3);
+\draw[->,thick] (sum3)-- node[above]{$u_i$} (plant);
+\draw[->,thick] (plant.east) -- ++(0.6,0) coordinate (out) node[right]{$x_i,v_i$};
+% feedback kecepatan (merah)
+\coordinate (fbv) at ($(in.south)+(0,-0.65)$);
+\draw[->,merah,thick] (out) |- (fbv) -| node[pos=0.25,above,font=\scriptsize,text=merah]{feedback $v_i, v_j$} (sum2.south);
+\draw[->,merah,thick] (fbv) -| (in.south);
+% feedback posisi
+\coordinate (fbx) at ($(fbv)+(0,-0.55)$);
+\draw[->,thick] (out) |- (fbx) -| node[pos=0.25,below,font=\scriptsize]{feedback posisi relatif $\delta_k=x_i-x_j$} node[pos=0.95,left]{\scriptsize $-$} (sum1.south);
+\end{tikzpicture}
+\caption{Diagram blok kontroler \emph{backstepping} KTH (Pers.\ 10--12). Jalur merah memperlihatkan ketergantungan pada kecepatan $(v_i,v_j)$ dan evaluasi analitik Hessian $H_k$ yang seluruhnya dihilangkan di v1.}\label{fig:kthblok}
+\end{figure}
+
+\section{Weighted Recentered BLF (KTH Pers.\ 9 \& 43)}
+Untuk setiap \emph{edge} $\varepsilon_k=(i,j)$, KTH mendefinisikan fungsi penghalang (Feller--Ebenbauer 2015) dengan $s\coloneqq\norm{\delta_k}^2$, $b^2\coloneqq\norm{\delta^d_{k,\phi}}^2$, dan batas atas $R$ ($d_{\max}$ atau $d_{\max}+\rho_k$):
+\begin{equation}\label{eq:kthblf}
+\W_{k,\phi}(e_{xk,\phi}) = \frac{1}{2}\norm{e_{xk,\phi}}^2 + \kappa_{u,k}\ln\!\left(\frac{R^2-b^2}{R^2-s}\right) + \kappa_{l,k}\ln\!\left(\frac{s}{s-d_{\min}^2}\cdot\frac{b^2-d_{\min}^2}{b^2}\right) \qquad \ktheq{9, 43},
+\end{equation}
+dengan $\kappa_{u,k}=\frac{d_{\min}^2}{2b^2(b^2-d_{\min}^2)}$ dan $\kappa_{l,k}=\frac{1}{2(R^2-b^2)}$.
+\vkeep{Fungsi BLF~\eqref{eq:kthblf} dan gradiennya [KTH Pers.~(9)] dipakai persis sama di v1; bedanya, v1 \textbf{tidak pernah} menghitung Hessian $H_{k,\phi}$ maupun $\partial(\nabla\W)/\partial R$ di dalam kontroler.}
+
+\blokturunan{
+\nabla\W_{k,\phi} &= e_{xk,\phi} + \fisis{\left(\frac{2\kappa_{u,k}}{R^2-s}-\frac{2\kappa_{l,k}d_{\min}^2}{s(s-d_{\min}^2)}\right)}{gaya dinding radial $c_k(s,R)$\\($>0$ menarik, $<0$ menolak)}\delta_k \ktheq{9}\\[5pt]
+c_k(b^2,R) &= \coretA{\frac{d_{\min}^2}{b^2(b^2-d_{\min}^2)(R^2-b^2)}} - \coretA{\frac{d_{\min}^2}{(R^2-b^2)b^2(b^2-d_{\min}^2)}}\\[3pt]
+           &= \hasil{0}\\[5pt]
+q_i &\coloneqq \sum_{j\in\Nset_{i,\phi}} a_{ij,\phi}\nabla_{ij}\W_\phi(e_{xk,\phi})\\[4pt]
+H_{k,\phi} &= (1+c_k)I_3 + 2\frac{\partial c_k}{\partial s}\delta_k\delta_k^\top \quad \text{(dipakai KTH di }\dot v_i^*\text{)}
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.88]
+  \draw[->] (0,0) -- (6.0,0) node[right,font=\scriptsize]{$d_k$};
+  \draw[->] (0,0) -- (0,3.1) node[above,font=\scriptsize]{$\W_k$};
+  \draw[merah,dashed,thick] (0.9,0) -- (0.9,2.9);
+  \draw[biru,dashed,thick] (5.1,0) -- (5.1,2.9);
+  \node[below,font=\scriptsize,text=merah] at (0.9,0) {$d_{\min}$};
+  \node[below,font=\scriptsize,text=biru] at (5.1,0) {$R$};
+  \node[below,font=\scriptsize,text=hijau!70!black] at (3.0,0) {$b$};
+  \draw[thick,black,domain=1.08:4.92,samples=60]
+    plot (\x, {0.22*(\x-3.0)^2 + 0.15/((\x-0.9)*(\x-0.9)+0.035) + 0.15/((5.1-\x)*(5.1-\x)+0.035) - 0.066});
+  \fill[hijau!70!black] (3.0,0.02) circle (2pt);
+  \draw[->,merah,thick] (1.35,1.75) -- (2.05,1.75) node[right,font=\tiny]{tolak};
+  \draw[->,biru,thick] (4.65,1.75) -- (3.95,1.75) node[left,font=\tiny]{tarik};
+  \node[font=\tiny,text=hijau!70!black,align=center] at (3.0,0.75) {dasar tepat di $b$\\($\nabla\W_k(0)=0$)};
+\end{tikzpicture}
+}{
+\teori{Weight-recentered BLF (Feller--Ebenbauer 2015).} Pemilihan bobot $(\kappa_{u,k},\kappa_{l,k})$ membuat gaya dinding atas dan bawah saling meniadakan tepat di target $d_k=b$, sehingga formasi target tidak melenceng.
+}
+
+\section{Hukum kontrol \emph{backstepping} (KTH Pers.\ 10--12)}
+Karena plant~\eqref{eq:kthplant} berorde dua, KTH memperlakukan kecepatan $v_i$ sebagai input virtual untuk posisi (langkah 1), lalu merancang percepatan $u_i$ untuk melacak $v_i^*$ (langkah 2).
+
+\begin{hukum}{Backstepping berbasis gradien BLF (KTH Pers.\ 10--12)}{kthctrl}
+Dengan gain $k_1,k_2,k_3>0$ dan error kecepatan $\tilde v_{i,\phi}\coloneqq v_i - v_{i,\phi}^*$ $\ktheq{11}$:
+\begin{align}
+v_{i,\phi}^* &= -k_1 \sum_{j\in\Nset_{i,\phi}} a_{ij,\phi}\nabla_{ij}\W_\phi(e_{xk,\phi}) = -k_1 q_i, \qquad \ktheq{10}\label{eq:kthvstar}\\
+u_i &= -\fisis{k_2\!\sum_{j\in\Nset_{i,\phi}} a_{ij,\phi}(\tilde v_{i,\phi}-\tilde v_{j,\phi})}{redaman relatif\\(butuh $v_j$ tetangga)}
+       - \fisis{k_3\tilde v_{i,\phi}}{redaman lokal\\(butuh $v_i$)}
+       - \fisis{q_i}{pasivasi BLF\\(hapus suku silang)}
+       + \fisis{\dot v_{i,\phi}^*}{feedforward\\(butuh $H_k$, $v_j$, $\dot\rho_k$)}. \qquad \ktheq{12}\label{eq:kthu}
+\end{align}
+\end{hukum}
+\vswap{Di v1, seluruh Hukum kontrol~\ref{huk:kthctrl} ($v_i^*,\tilde v_i,u_i,\dot v_i^*$) \textbf{dihapus} dan diganti satu filter pasif orde-1 + perintah 1 baris $u_i=-q_i-k_d\omega_i$.}
+\vgap{Lihat tiga beban di~\eqref{eq:kthu}: butuh sensor $v_i$, butuh kirim $v_j$, dan butuh evaluasi analitik $\dot v_i^*$ (Hessian $3\times 3$ + turunan radius) seperti diturunkan di bawah.}
+
+\blokturunan{
+\dot v_{i,\phi}^* &= -k_1 \frac{d}{dt}\sum_{j\in\Nset_{i,\phi}} a_{ij,\phi}\nabla_{ij}\W_\phi(e_{xk,\phi},R_k)\\[5pt]
+  &= -k_1\sum_{j\in\Nset_{i,\phi}} a_{ij,\phi}\Bigl(
+     \fisis{H_{k,\phi}(e_{xk,\phi})(v_i-v_j)}{Hessian $3\times 3$\\\& kecepatan $v_j$}\\[2pt]
+  &\qquad\qquad\qquad + \fisis{\frac{\partial(\nabla_{ij}\W_\phi)}{\partial R_k}\,\dot\rho_k}{khusus \emph{prospective}\\edge ($\dot\rho_k\neq 0$)}\Bigr)\\[6pt]
+\frac{\partial(\nabla\W_k)}{\partial R} &= \left(-\frac{4\kappa_{u,k}R}{(R^2-s)^2}+\frac{2Rd_{\min}^2}{(R^2-b^2)^2 s(s-d_{\min}^2)}\right)\delta_k
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.88,
+  bx/.style={draw,thick,rounded corners=2pt,align=center,font=\scriptsize,inner sep=4pt}]
+  \node[bx,fill=merah!10,draw=merah!75] (h) {Hessian $H_k$\\($3\times 3$/edge)};
+  \node[bx,fill=merah!10,draw=merah!75,right=5mm of h] (vj) {Kecepatan\\$v_i, v_j$ (radio)};
+  \node[bx,fill=oranye!12,draw=oranye!80,below=7mm of h] (dr) {Turunan radius\\$\frac{\partial\nabla\W}{\partial R}\dot\rho_k$};
+  \node[bx,fill=biru!10,draw=biru!80,below=7mm of vj] (vdot) {Feedforward\\$\dot v_i^* \to u_i$};
+  \draw[->,thick] (h)--(vdot);
+  \draw[->,thick] (vj)--(vdot);
+  \draw[->,thick] (dr)--(vdot);
+\end{tikzpicture}
+}{
+\teori{Aturan rantai multivariabel pada $v_i^*=-k_1 q_i$.} Suku $+\dot v_i^*$ wajib ada di KTH agar error kecepatan $\dot{\tilde v}_i=u_i-\dot v_i^*$ bersih, tetapi inilah sumber utama kompleksitas komputasi dan kebutuhan $v_j$.
+}
+
+\begin{fisisbox}
+Strategi \emph{backstepping} KTH sangat lugas: suruh robot meluncur turun ke dasar mangkuk BLF dengan kecepatan target $v_i^*=-k_1 q_i$, lalu pakai percepatan $u_i$ untuk mengejar $v_i^*$. Harganya: karena $v_i^*(t)$ terus berubah, lapis percepatan wajib menghitung laju perubahan analitiknya $\dot v_i^*$, yang memaksa setiap robot mengukur $v_i$, menerima $v_j$ dari tetangga, dan menghitung kelengkungan (Hessian) BLF di setiap langkah waktu.
+\end{fisisbox}
+
+%======================================================================
+\chapter{\emph{Formation Manager}: \emph{Prospective Edges}, \emph{Join}, dan \emph{Leave}}\label{bab:kthfm}
+
+\section{Relaksasi batas atas \emph{prospective edge} (KTH Pers.\ 13--22)}
+Saat \emph{edge} baru $\varepsilon_k=(i,j)$ ditugaskan pada $t_a$ dengan jarak awal $d_k(t_a)>d_{\max}$, BLF nominal akan bernilai $\infty$. KTH mengatasinya dengan memperkenalkan himpunan aman terelaksasi $I_{k,\phi}^\rho\coloneqq\{e_{xk,\phi}: d_{\min}<\norm{e_{xk,\phi}+\delta^d_{k,\phi}}<d_{\max}+\rho_k\}$ $\ktheq{13}$ dan total BLF gabungan $\Wb_\phi=\sum_{\E_\phi}\W_k+\sum_{\E_\phi^p}\W_k^\rho$ $\ktheq{14}$.
+
+\begin{hukum}{Dinamika relaksasi batas atas KTH (Pers.\ 15--22)}{kthrho}
+Inisialisasi $\rho_k(t_a)=\max\{0,\,d_k(t_a)-d_{\max}+\epsilon_\rho\}$ ($\epsilon_\rho>0$) $\ktheq{15}$, definisikan margin $s_k\coloneqq d_{\max}+\rho_k-d_k$ $\ktheq{16}$, lalu jalankan proyeksi:
+\begin{equation}\label{eq:kthrhodot}
+\dot\rho_k = \max\!\Bigl\{\,
+  \fisis{[-c_\rho]^+_{\rho_k}}{penyusutan nominal\\linear ke $d_{\max}$},\;\;
+  \fisis{\dot d_k - \lambda_\rho s_k}{rem pelindung margin\\(butuh $\dot d_k$!)}
+  \,\Bigr\}, \qquad \dot d_k = \frac{\delta_k^\top(v_i-v_j)}{d_k} \qquad \ktheq{20, 22}.
+\end{equation}
+\end{hukum}
+\vgap{Celah tersembunyi KTH: Pers.~\eqref{eq:kthrhodot} memakai $\dot d_k=\delta_k^\top(v_i-v_j)/d_k$ sehingga \emph{Formation Manager} ikut membutuhkan kecepatan! Di v1, $\dot d_k$ diganti batas atas teoretis $\bar v_c=2\sqrt c$ sehingga 100\% bebas kecepatan.}
+
+\blokturunan{
+s_k(t_a) &= d_{\max} + \rho_k(t_a) - d_k(t_a) \ge \epsilon_\rho > 0 \ktheq{15,16}\\[5pt]
+\dot s_k &= \dot\rho_k - \dot d_k \ge -\lambda_\rho s_k \iff \dot\rho_k \ge \dot d_k - \lambda_\rho s_k \ktheq{18,21}\\[5pt]
+\dot\rho_k &= \max\!\bigl\{[-c_\rho]^+_{\rho_k},\ \dot d_k-\lambda_\rho s_k\bigr\} \ktheq{22}\\[5pt]
+\implies \dot s_k &\ge \bigl(\coretA{\dot d_k} - \lambda_\rho s_k\bigr) - \coretA{\dot d_k} = -\lambda_\rho s_k\\[5pt]
+\implies s_k(t) &\ge \hasil{\fisis{s_k(t_a)\,e^{-\lambda_\rho(t-t_a)}}{margin $s_k$ tidak pernah\\menyentuh nol}} > 0 \ktheq{19}
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.88]
+  \draw[->] (0,0) -- (5.8,0) node[right,font=\scriptsize]{$t$};
+  \draw[->] (0,0) -- (0,3.1) node[above,font=\scriptsize]{jarak};
+  \draw[biru,dotted,thick] (0,1.65) -- (5.4,1.65) node[right,font=\tiny,text=biru]{$d_{\max}$};
+  \draw[hijau!70!black,dashed] (0,1.0) -- (5.4,1.0) node[right,font=\tiny,text=hijau!70!black]{$\norm{\delta^d_k}$};
+  \draw[oranye,line width=1.2pt]
+    (0.3,2.85) -- (1.7,2.42) .. controls (2.5,2.2) and (3.2,1.85) .. (3.9,1.65) -- (5.4,1.65);
+  \draw[black,line width=1.1pt]
+    (0.3,2.4) .. controls (1.1,2.2) and (1.7,2.0) .. (2.5,1.55)
+              .. controls (3.2,1.2) and (4.0,1.05) .. (5.4,1.02);
+  \draw[<->,merah,thick] (1.95,1.85) -- (1.95,2.37);
+  \node[font=\tiny,text=merah,fill=white,inner sep=1pt,right] at (2.02,2.1) {$s_k>0$};
+  \node[font=\tiny,text=oranye,above right] at (0.35,2.72) {$d_{\max}+\rho_k(t)$};
+  \node[font=\tiny,text=black,below left] at (1.55,2.08) {$d_k(t)$};
+  \fill[hijau!70!black] (3.9,1.65) circle (1.8pt) node[above right,font=\tiny,text=hijau!70!black]{$\rho_k=0$};
+\end{tikzpicture}
+}{
+\teori{Lema perbandingan pada $\dot s_k\ge-\lambda_\rho s_k$.} Ketika gerakan robot cukup cepat mendekat, $\dot\rho_k=-c_\rho$ menyusut lurus hingga $0$; ketika melambat/menjauh, suku $\dot d_k-\lambda_\rho s_k$ otomatis menahan pagar agar $s_k>0$.
+}
+
+\section{Protokol penambahan (\emph{join}) dan penghapusan (\emph{leave}) (KTH Pers.\ 23--27)}
+\vkeep{Logika topologi \emph{join} dan \emph{make-before-break leave} ini dipakai langsung di v1, cukup mengganti dinamika $\dot\rho_k$ dengan versi bebas kecepatan dan menginisialisasi filter $\vartheta_r(t_a)=-\beta x_r(t_a)$.}
+
+\blokturunan{
+\textbf{Join } (r\text{ masuk}):\ &\E_r^p \subseteq \{(r,j):j\in\V_{\hat\phi}\},\ \E_r^p\neq\emptyset \ktheq{23}\\[3pt]
+\text{saat }\rho_k=0:\ &\V_\phi = \V_{\hat\phi}\cup\{r\},\ \E_\phi = \E_{\hat\phi}\cup\E_r^p \ktheq{24}\\[8pt]
+\textbf{Leave } (r\text{ keluar}):\ &\text{cek }\G_{\hat\phi-r}\coloneqq\G_{\hat\phi}\setminus\{r\}\\[3pt]
+\text{jika terputus}:\ &\text{pilih jembatan }\E_r^b\text{ agar }\\
+&\ (\V_{\hat\phi}\setminus\{r\},\E_{\hat\phi-r}\cup\E_r^b)\text{ terhubung} \ktheq{25}\\[3pt]
+&\delta^d_{k,\phi} = x_{i,d,\phi}-x_{j,d,\phi}\ \text{(target }\phi\text{)} \ktheq{26}\\[3pt]
+\text{saat }\rho_k=0:\ &\V_\phi = \V_{\hat\phi}\setminus\{r\},\ \E_\phi = \E_{\hat\phi-r}\cup\E_r^b \ktheq{27}
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.86]
+  % tahap 1: sebelum leave
+  \node[font=\scriptsize\bfseries,anchor=west] at (0,4.55) {1. Sebelum robot 2 keluar:};
+  \coordinate (a1) at (0.7,3.95); \coordinate (a2) at (2.4,3.95); \coordinate (a3) at (4.1,3.95);
+  \draw[thick] (a1)--(a2)--(a3);
+  \pic at (a1) {agen}; \pic at (a2) {agen=merah}; \pic at (a3) {agen};
+  \node[below=2.4mm,font=\tiny\bfseries] at (a1) {1};
+  \node[below=2.4mm,font=\tiny\bfseries,text=merah] at (a2) {2};
+  \node[below=2.4mm,font=\tiny\bfseries] at (a3) {3};
+  % tahap 2: pasang bridge
+  \node[font=\scriptsize\bfseries,anchor=west] at (0,2.95) {2. Tahan 2, bangun jembatan $(1,3)$:};
+  \coordinate (b1) at (0.7,2.35); \coordinate (b2) at (2.4,2.35); \coordinate (b3) at (4.1,2.35);
+  \draw[thick] (b1)--(b2)--(b3);
+  \draw[oranye,dashed,thick] (b1) to[bend right=24] node[below=1.5pt,font=\tiny]{$\rho_k\to 0$} (b3);
+  \pic at (b1) {agen}; \pic at (b2) {agen=merah}; \pic at (b3) {agen};
+  % tahap 3: lepas 2 serentak
+  \node[font=\scriptsize\bfseries,anchor=west] at (0,0.95) {3. $\rho_k=0$: aktifkan $(1,3)$, lepas 2:};
+  \coordinate (c1) at (1.1,0.35); \coordinate (c3) at (3.7,0.35);
+  \draw[hijau!70!black,line width=1.3pt] (c1)--(c3);
+  \pic at (c1) {agen}; \pic at (c3) {agen};
+  \node[below=2.4mm,font=\tiny\bfseries] at (c1) {1};
+  \node[below=2.4mm,font=\tiny\bfseries] at (c3) {3};
+\end{tikzpicture}
+}{
+\teori{Prinsip \emph{make-before-break}.} Robot yang ingin keluar tidak pernah dilepas sebelum jembatan penggantinya resmi masuk jangkauan $d_{\max}$ ($\rho_k=0$), sehingga graf $\G_\phi$ selalu terhubung di setiap mode.
+}
+
+\begin{fisisbox}
+\emph{Formation Manager} bekerja seperti pengatur lalu lintas konektivitas: pendatang ditarik pelan-pelan masuk jangkauan dengan ``pagar elastis'' $d_{\max}+\rho_k(t)$, dan robot yang menjadi penghubung jembatan dilarang keluar sebelum tetangga di kiri--kanannya saling menggenggam tangan terlebih dahulu.
+\end{fisisbox}
+
+%======================================================================
+\chapter{Reformulasi \emph{Edge-Laplacian} dan Sistem Beralih Tertutup}\label{bab:kthedge}
+
+\section{Partisi \emph{spanning tree} dan \emph{edge-Laplacian} (KTH Pers.\ 28--32)}
+Agar mode translasi bebas (nilai eigen nol pada Laplacian biasa $L_\phi=E_\phi E_\phi^\top$) hilang, KTH memindahkan dinamika ke koordinat error \emph{edge} $e_{x\phi}=(E_\phi^\top\otimes I_3)\bar x_\phi$ ($\bar x_i=x_i-x_{i,d,\phi}$), lalu memisahkan matriks insidensi menjadi \emph{spanning tree} $E_{t,\phi}\in\R^{N_\phi\times(N_\phi-1)}$ dan sisa siklus $E_{c,\phi}$ (Zelazo dkk.\ 2007).
+\vkeep{Seluruh konstruksi \emph{spanning-tree edge-Laplacian} Pers.~(28)--(32) dipakai persis sama di v1.}
+
+\blokturunan{
+L_\phi &= E_\phi E_\phi^\top \ge 0, \qquad L_{e,\phi} = E_\phi^\top E_\phi \ktheq{28}\\[4pt]
+E_\phi &= [E_{t,\phi}\ E_{c,\phi}] = E_{t,\phi}R_\phi \ktheq{30}\\[3pt]
+R_\phi &= [I_{N_\phi-1}\ T_\phi],\quad T_\phi = (E_{t,\phi}^\top E_{t,\phi})^{-1}E_{t,\phi}^\top E_{c,\phi}\\[4pt]
+L_{e,t,\phi} &\coloneqq \fisis{E_{t,\phi}^\top E_{t,\phi} > 0}{positif definit\\($\lambda_{\min}>0$)}\\[5pt]
+e_{x\phi} &= (R_\phi^\top\otimes I_3)e_{xt,\phi} \ktheq{31}\\[5pt]
+\Wb_{t,\phi}(e_{xt,\phi}) &\coloneqq \Wb_\phi\bigl((R_\phi^\top\otimes I_3)e_{xt,\phi}\bigr)\\[4pt]
+\nabla\Wb_{t,\phi} &= \hasil{(R_\phi\otimes I_3)\nabla_{e_{x\phi}}\Wb_\phi} \ktheq{32}\\[4pt]
+(E_\phi\otimes I_3)\nabla_{e_{x\phi}}\Wb_\phi &= (E_{t,\phi}\otimes I_3)(R_\phi\otimes I_3)\nabla_{e_{x\phi}}\Wb_\phi\\[2pt]
+  &= \hasil{(E_{t,\phi}\otimes I_3)\nabla\Wb_{t,\phi}}
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.88]
+  \coordinate (n1) at (0.6,0.3);
+  \coordinate (n2) at (2.2,1.8);
+  \coordinate (n3) at (4.4,1.65);
+  \coordinate (n4) at (3.6,0.15);
+  \draw[biru,line width=1.4pt] (n1)--(n2)--(n3)--(n4);
+  \draw[oranye,dashed,line width=1.1pt] (n1)--(n4);
+  \draw[oranye,dashed,line width=1.1pt] (n2)--(n4);
+  \foreach \p/\l in {n1/1,n2/2,n3/3,n4/4}{\pic at (\p) {agen}; \node[above=2.4mm,font=\scriptsize\bfseries] at (\p) {\l};}
+  \node[font=\scriptsize,text=biru] at (2.2,2.75) {--- \emph{spanning tree} $E_{t,\phi}$ ($L_{e,t,\phi}>0$)};
+  \node[font=\scriptsize,text=oranye] at (2.4,-0.45) {- - sisa siklus $E_{c,\phi}=E_{t,\phi}T_\phi$};
+\end{tikzpicture}
+}{
+\teori{Reduksi orde Zelazo (2007).} Karena setiap \emph{edge} siklus dapat ditulis sebagai kombinasi \emph{edge} pohon ($e_{xc}=T_\phi^\top e_{xt}$), seluruh dinamika formasi cukup dianalisis pada koordinat minimal $e_{xt,\phi}$ dengan matriks $L_{e,t,\phi}>0$.
+}
+
+\section{Dinamika tertutup pada mode tetap (KTH Pers.\ 33a--33b)}
+Sekarang kita substitusikan hukum kontrol KTH~\eqref{eq:kthvstar}--\eqref{eq:kthu} ke dinamika $e_{xt,\phi}$ dan $\tilde v_\phi=v_\phi-v_\phi^*$ pada $t\in[t_l,t_{l+1})$.
+\vswap{Di v1, sistem tertutup KTH Pers.~(33a)--(33b) diganti sistem berkoordinat $(e_{xt,\phi},v_\phi,\omega_\phi)$ yang lebih sederhana dan bebas lompatan $v_i^*$.}
+
+\blokturunan{
+v_\phi^* &= -k_1(E_\phi\otimes I_3)\nabla_{e_{x\phi}}\Wb_\phi = -k_1(E_{t,\phi}\otimes I_3)\nabla\Wb_{t,\phi}\\[5pt]
+\dot e_{xt,\phi} &= (E_{t,\phi}^\top\otimes I_3)v_\phi = (E_{t,\phi}^\top\otimes I_3)(v_\phi^* + \tilde v_\phi)\\[4pt]
+  &= \hasil{-\fisis{k_1(L_{e,t,\phi}\otimes I_3)\nabla\Wb_{t,\phi}}{tarikan konvergensi\\formasi} + \fisis{(E_{t,\phi}^\top\otimes I_3)\tilde v_\phi}{gangguan akibat\\$v_\phi\neq v_\phi^*$}} \ktheq{33a}\\[7pt]
+\dot{\tilde v}_\phi &= \dot v_\phi - \dot v_\phi^* = u_\phi - \dot v_\phi^*\\[4pt]
+  &= -k_2(L_\phi\otimes I_3)\tilde v_\phi - k_3\tilde v_\phi - (E_{t,\phi}\otimes I_3)\nabla\Wb_{t,\phi} + \coretA{\dot v_\phi^*} - \coretA{\dot v_\phi^*}\\[4pt]
+  &= \hasil{-k_2(L_\phi\otimes I_3)\tilde v_\phi - k_3\tilde v_\phi - \fisis{(E_{t,\phi}\otimes I_3)\nabla\Wb_{t,\phi}}{suku pasivasi (hapus\\gangguan di atas!)}} \ktheq{33b}
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.88,
+  nd/.style={draw,thick,rounded corners=2pt,align=center,minimum width=1.85cm,minimum height=0.95cm,font=\scriptsize}]
+  \node[nd,fill=biru!10,draw=biru!80] (e) {Posisi $e_{xt,\phi}$\\$-k_1 L_{e,t}\nabla\Wb_t$};
+  \node[nd,fill=hijau!10,draw=hijau!70!black,below=1.15cm of e] (v) {Kecepatan $\tilde v_\phi$\\$-(k_2 L+k_3 I)\tilde v$};
+  \draw[->,merah,thick] (v.north west) to[bend left=22] node[left,font=\tiny,align=right]{$+E_t^\top\tilde v$\\(suku silang)} (e.south west);
+  \draw[->,biru,thick] (e.south east) to[bend left=22] node[right,font=\tiny,align=left]{$-E_t\nabla\Wb_t$\\(pasivasi)} (v.north east);
+\end{tikzpicture}
+}{
+\teori{Struktur \emph{skew-symmetric} hasil \emph{backstepping}.} Suku $+\dot v_\phi^*$ mencoret $-\dot v_\phi^*$ secara eksak, sementara dua panah silang $+E_t^\top\tilde v$ dan $-E_t\nabla\Wb_t$ berlawanan tanda sehingga habis saat digabung di $\dot V_\phi$.
+}
+
+\section{Transisi dimensi saat \emph{switch} $t=t_l$ (KTH Pers.\ 34a--34b)}
+Pada saat \emph{join/leave} di $t=t_l$, jumlah robot dan \emph{edge} berubah dari mode $\hat\phi$ ke $\phi$. KTH memodelkannya sebagai pemetaan beralih berdimensi berubah (Xue dkk.\ 2022):
+\vgap{Sumber utama faktor lonjakan $\Omega=2$ di KTH: meskipun kecepatan fisik $v_i$ kontinu, kecepatan virtual $v_{i,\phi}^*$ \textbf{melompat} saat graf berubah, sehingga muncul vektor lompatan $\Phi_l^{\tilde v}\neq 0$ pada $\tilde v_\phi(t_l^+)$. Di v1, karena tidak ada $v_i^*$, kecepatan $v_i$ dan filter $\omega_i$ tetap kontinu!}
+
+\blokturunan{
+e_{xt,\phi}(t_l^+) &= (\Xi^x_{\phi,\hat\phi}\otimes I_3)\,e_{xt,\hat\phi}(t_l^-) + \fisis{\Phi_l^x}{error \emph{edge} baru\\yang aktif di $t_l$} \ktheq{34a}\\[6pt]
+\tilde v_\phi(t_l^+) &= (\Xi^{\tilde v}_{\phi,\hat\phi}\otimes I_3)\,\tilde v_{\hat\phi}(t_l^-) + \fisis{\Phi_l^{\tilde v}}{lompatan $v_i^*$ saat graf\\berubah + pendatang} \ktheq{34b}\\[6pt]
+\mnorm{\Xi^x_{\phi,\hat\phi}} &= 1, \qquad \mnorm{\Xi^{\tilde v}_{\phi,\hat\phi}} = 1, \qquad \norm{\Phi_l^{\tilde v}} \le \overline{\Phi}_{\tilde v}
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.88]
+  \draw[->] (0,0) -- (5.6,0) node[right,font=\scriptsize]{$t$};
+  \draw[->] (0,0) -- (0,2.9) node[above,font=\scriptsize]{kecepatan};
+  \draw[abu,dashed] (2.6,0) -- (2.6,2.7) node[above,font=\tiny]{$t_l$ (switch)};
+  % v fisik kontinu
+  \draw[hijau!70!black,line width=1.1pt] (0.2,1.6) .. controls (1.5,1.5) and (2.2,1.45) .. (2.6,1.4) .. controls (3.4,1.35) .. (5.2,1.1);
+  % v* melompat!
+  \draw[biru,thick] (0.2,0.8) .. controls (1.4,0.95) .. (2.6,1.15);
+  \draw[biru,thick] (2.6,2.25) .. controls (3.6,1.8) .. (5.2,1.18);
+  \draw[<->,merah,thick] (2.6,1.18) -- (2.6,2.22) node[midway,right,font=\tiny,text=merah]{lompatan $\Phi_l^{\tilde v}$};
+  \node[font=\tiny,text=hijau!70!black,above left] at (1.8,1.55) {$v_i(t)$ kontinu};
+  \node[font=\tiny,text=biru,below left] at (1.9,0.9) {$v_i^*(t)$ melompat!};
+\end{tikzpicture}
+}{
+\teori{Matriks seleksi biner $\Xi\in\{0,1\}^{M_\phi\times M_{\hat\phi}}$ (Xue 2022).} Karena $\Xi$ submatriks identitas, nilai singular terbesarnya $1$; namun lompatan $v_i^*$ memaksa KTH memakai $(a+b)^2\le 2a^2+2b^2$ di Bab~\ref{bab:kthtdadt}.
+}
+
+\begin{fisisbox}
+Dalam koordinat \emph{spanning tree}, KTH berhasil menyusun dinamika tertutup yang sangat simetris antara posisi dan kecepatan error. Namun karena variabel kecepatan yang dipakai adalah selisih terhadap kecepatan virtual ($\tilde v_i=v_i-v_i^*$), setiap kali graf berubah pada $t_l$, target $v_i^*$ ikut melompat meski kecepatan fisik robot tidak berubah---dan lompatan inilah yang memperbesar syarat dwell time di Bab~\ref{bab:kthtdadt}.
+\end{fisisbox}
+
+%======================================================================
+\chapter{Fungsi Lyapunov Komposit dan Peluruhan Eksponensial}\label{bab:kthlyap}
+
+\section{Peluruhan eksponensial pada mode tetap (KTH Pers.\ 37--39)}
+\vswap{Di KTH, bukti peluruhan langsung jatuh dalam 4 baris karena \emph{backstepping} mencoret suku silang; perhatikan bahwa suku $k_2$ bahkan tidak masuk ke $\gamma_\phi$. Di v1 (Bab~5), tanpa \emph{backstepping}, kita memakai \emph{strict Lyapunov function} dengan $(\varepsilon_1,\varepsilon_2)$.}
+
+\blokturunan{
+V_\phi &\coloneqq \fisis{\Wb_{t,\phi}}{energi BLF} + \fisis{\frac{1}{2}\norm{\tilde v_\phi}^2}{energi error\\kecepatan}, \qquad \Wb_{t,\phi}\le\kappa_2\norm{\nabla\Wb_{t,\phi}}^2 \ktheq{37,38}\\[6pt]
+\dot V_\phi &= -k_1\nabla\Wb_{t,\phi}^\top(L_{e,t,\phi}\otimes I_3)\nabla\Wb_{t,\phi} + \coretA{\nabla\Wb_{t,\phi}^\top(E_{t,\phi}^\top\otimes I_3)\tilde v_\phi}\\[3pt]
+  &\quad - k_3\norm{\tilde v_\phi}^2 - \coretA{\tilde v_\phi^\top(E_{t,\phi}\otimes I_3)\nabla\Wb_{t,\phi}} - \fisis{k_2\tilde v_\phi^\top(L_\phi\otimes I_3)\tilde v_\phi}{$\ge 0$, dibuang saja!}\\[5pt]
+  &\le -k_1\lambda_{\min}(L_{e,t,\phi})\norm{\nabla\Wb_{t,\phi}}^2 - k_3\norm{\tilde v_\phi}^2\\[5pt]
+  &\le -\frac{k_1\lambda_{\min}(L_{e,t,\phi})}{\kappa_2}\Wb_{t,\phi} - 2k_3\!\left(\frac{1}{2}\norm{\tilde v_\phi}^2\right)\\[5pt]
+  &\le \hasil{-\gamma_\phi\,V_\phi}, \qquad \gamma_\phi = \min\!\left\{\frac{k_1\lambda_{\min}(L_{e,t,\phi})}{\kappa_2},\; 2k_3\right\} \ktheq{39}
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.88]
+  \draw[->] (0,0) -- (5.6,0) node[right,font=\scriptsize]{$t$};
+  \draw[->] (0,0) -- (0,3.0) node[above,font=\scriptsize]{$V_\phi$};
+  \draw[merah,dashed,thick,domain=0:5.2,samples=50] plot (\x, {2.5*exp(-0.55*\x)});
+  \draw[biru,line width=1.2pt,domain=0:5.2,samples=50] plot (\x, {2.5*exp(-0.75*\x)});
+  \node[font=\tiny,text=merah,above right] at (1.5,1.2) {$V_\phi(t_l^+)e^{-\gamma_\phi(t-t_l)}$};
+  \node[font=\tiny,text=biru,below left] at (1.8,0.75) {$V_\phi(t)$};
+  \fill (0,2.5) circle (1.8pt) node[left,font=\tiny]{$V_\phi(t_l^+)$};
+\end{tikzpicture}
+}{
+\teori{Pencoretan \emph{backstepping} + $L_\phi\ge 0$, $L_{e,t,\phi}>0$, dan KTH Pers.~(38).} Catatan penting: gain $k_2$ hanya nonnegatif ($\lambda_{\min}(L_\phi)=0$) sehingga dibuang pada langkah $\le$ dan tidak memperbaiki $\gamma_\phi$.
+}
+
+\section{Pengaruh \emph{prospective edges} pada turunan Lyapunov ($\E_\phi^p\neq\emptyset$)}
+Ketika himpunan \emph{prospective edges} tidak kosong ($\E_\phi^p\neq\emptyset$), total BLF $\Wb_{t,\phi}$ bergantung secara eksplisit pada $\rho_k(t)$, sehingga turunan $\dot V_\phi$ memunculkan suku tambahan dari $\dot\rho_k$:
+\begin{equation}\label{eq:kthprospdot}
+\dot V_\phi \;\le\; -\gamma_\phi V_\phi + \fisis{\sum_{k\in\E_\phi^p}\frac{\partial\W_{k,\phi}^\rho}{\partial\rho_k}\,\dot\rho_k}{gangguan terbatas $\le\varsigma$\\(hilang saat $\rho_k=0$)} \;\le\; -\gamma_\phi V_\phi + \varsigma,
+\end{equation}
+di mana $\partial\W_{k,\phi}^\rho/\partial\rho_k \le 0$ (melebarkan batas atas menurunkan barrier) dan $\dot\rho_k$ terbatas oleh hukum proyeksi~\eqref{eq:kthrhodot}. Begitu seluruh \emph{prospective edge} mencapai $\rho_k=0$, $\varsigma=0$ kembali.
+\vkeep{Struktur perturbasi terbatas $+\varsigma$ sementara ini dipertahankan di v1 (Bab~5.3), ditambah pembuktian kelayakan $s_k>0$ tanpa $\dot d_k$.}
+
+\begin{fisisbox}
+Selama komposisi tim tetap (di antara dua event), fungsi energi $V_\phi$ selalu menyusut secara eksponensial dengan laju minimal $\gamma_\phi$. Saat ada pagar \emph{prospective edge} yang sedang menyusut, muncul gangguan sementara terbatas $+\varsigma$ yang segera lenyap begitu \emph{edge} resmi aktif.
+\end{fisisbox}
+
+%======================================================================
+\chapter{Lonjakan \emph{Switch}, TDADT, dan Jaminan Keselamatan}\label{bab:kthtdadt}
+
+\section{Definisi TDADT dan Proposisi Utama KTH (Pers.\ 35--36)}
+\begin{definisi}{Transition-Dependent Average Dwell Time (KTH Def.\ 2 / Xue 2022)}{kthtdadt}
+Konstanta $\tau_{\phi,\hat\phi}>0$ disebut TDADT bila untuk setiap pasangan mode berurutan $(\hat\phi,\phi)$ terdapat $\hat N_{\hat\phi,\phi}\ge 0$ sehingga $N_{\hat\phi,\phi}(t_0,t_f) \le \hat N_{\hat\phi,\phi} + T_\phi(t_0,t_f)/\tau_{\phi,\hat\phi}$.
+\end{definisi}
+
+\begin{proposisi}{Kestabilan praktis seragam dan \emph{forward invariance} (KTH Prop.\ 1)}{kthprop}
+Tinjau OMRS~\eqref{eq:kthplant} di bawah Asumsi~\ref{as:kth1}--\ref{as:kth2} dalam lup tertutup dengan Hukum kontrol~\ref{huk:kthctrl}. Definisikan $\Omega_{\phi,\hat\phi}=2$, $\gamma_\phi=\min\{\frac{k_1\lambda_{\min}(L_{e,t,\phi})}{\kappa_2},\ 2k_3\}$, $\bar c=\min_\phi\Wb_{t,\phi}(e^*_{t,\phi})>0$, dan $S_\phi=\{e_{xt,\phi}\in I_\phi:\Wb_{t,\phi}(e_{xt,\phi})\le c\}$ dengan $c\in(0,\bar c)$. Jika TDADT dan kondisi awal memenuhi
+\begin{equation}\label{eq:kthtdadt}
+\tau_{\phi,\hat\phi} \ge \frac{\ln(\Omega_{\phi,\hat\phi})}{\gamma_\phi} = \frac{\ln 2}{\gamma_\phi} \quad \ktheq{35}, \qquad
+\Omega_{\phi,\hat\phi}\,c_0 + \Theta_\varsigma \le c \quad \ktheq{36},
+\end{equation}
+dengan $\Theta_\varsigma = \Theta + 2\varsigma/\gamma$ ($\gamma=\min_\phi\gamma_\phi$), maka titik asal sistem tertutup stabil praktis seragam untuk semua kondisi awal di $S_\phi\times\R^{3N_\phi}$, dan himpunan aman $I_\phi$ bersifat \emph{forward invariant} (jaminan keselamatan terpenuhi selamanya).
+\end{proposisi}
+
+\section{Lonjakan $\Omega=2$ saat \emph{switch} dan bukti \emph{forward invariance} (KTH Pers.\ 40--42)}
+\vgap{Karena lompatan $\Phi_l^{\tilde v}$, KTH memakai $(a+b)^2\le 2a^2+2b^2$ yang melahirkan $\Omega=2$ (Pers.\ 40 \& 42). Di v1 (Bab~6), kontinuitas $(v_i,\omega_i)$ menurunkan faktor lonjakan menjadi $\Omega=\frac{1+\delta_V}{1-\delta_V}<2$.}
+
+\blokturunan{
+\norm{\tilde v_\phi(t_l^+)}^2 &\le 2\mnorm{\Xi^{\tilde v}_{\phi,\hat\phi}}^2\norm{\tilde v_{\hat\phi}(t_l^-)}^2 + 2\norm{\Phi_l^{\tilde v}}^2\\[3pt]
+  &= \fisis{2\norm{\tilde v_{\hat\phi}(t_l^-)}^2}{asal faktor $\Omega=2$\\dari $(a+b)^2\le 2a^2+2b^2$} + 2\norm{\Phi_l^{\tilde v}}^2 \ktheq{40}\\[5pt]
+\Wb_{t,\phi}(t_l^+) &\le \Wb_{t,\hat\phi}(t_l^-) + \varrho\Wb_\epsilon\\[2pt]
+  &\le 2\Wb_{t,\hat\phi}(t_l^-) + \bar\varrho\Wb_\epsilon \ktheq{41}\\[5pt]
+V_\phi(t_l^+) &\le \hasil{\fisis{2}{faktor lonjakan\\$\Omega_{\phi,\hat\phi}$}\,V_{\hat\phi}(t_l^-) + \fisis{\bar\varrho\Wb_\epsilon + \overline{\Phi}_{\tilde v}}{lonjakan aditif $\Theta$}} \ktheq{42}\\[5pt]
+\text{Xue + \eqref{eq:kthtdadt}} &\implies V_{\sigma(t)}(t)\le c < \bar c < \infty,\ \forall t\ge t_0\\[4pt]
+d_k\to d_{\min}\text{ / } d_{\max} &\implies V_{\sigma(t)}\to\infty\ (\text{kontradiksi!})\\[2pt]
+&\implies \hasil{I_{\sigma(t)}\text{ invarian selamanya}}
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.88]
+  \draw[->] (0,0) -- (5.8,0) node[right,font=\scriptsize]{$t$};
+  \draw[->] (0,0) -- (0,3.2) node[above,font=\scriptsize]{$V_{\sigma(t)}$};
+  \draw[merah,dotted,thick] (0,2.85) -- (5.4,2.85) node[right,font=\tiny,text=merah]{$\bar c$};
+  \draw[oranye,dashed,thick] (0,2.35) -- (5.4,2.35) node[right,font=\tiny,text=oranye]{$c$};
+  \draw[biru,line width=1.2pt]
+    (0,1.2) .. controls (0.7,0.72) .. (1.6,0.48) -- (1.6,1.95)
+            .. controls (2.4,1.1) .. (3.4,0.62) -- (3.4,2.2)
+            .. controls (4.3,1.2) .. (5.3,0.55);
+  \node[below,font=\tiny] at (1.6,0) {$t_1$};
+  \node[below,font=\tiny] at (3.4,0) {$t_2$};
+  \draw[<->,merah,thin] (3.45,0.65) -- (3.45,2.18);
+  \node[font=\tiny,text=merah,fill=white,inner sep=1pt,right] at (3.55,1.5) {$\le 2V^-+\Theta$};
+  \fill (0,1.2) circle (1.6pt) node[left,font=\tiny]{$c_0$};
+\end{tikzpicture}
+}{
+\teori{Teorema 1 Xue dkk.\ (2022) + argumen kontradiksi.} Selama jeda rata-rata antar-event $\ge\frac{\ln 2}{\gamma_\phi}$, penurunan $e^{-\gamma_\phi\Delta t}$ mengalahkan lonjakan $\times 2$, sehingga $V$ tetap di bawah $c<\bar c$ dan tidak mungkin menyentuh dinding $\infty$.
+}
+
+\begin{fisisbox}
+Inti bukti KTH adalah tarik-menarik antara dua efek: selama mode tetap (Bab~\ref{bab:kthlyap}), energi menyusut eksponensial dengan laju $\gamma_\phi$; setiap kali ada \emph{join/leave}, energi bisa melonjak hingga dua kali lipat ditambah konstanta $\Theta$. Syarat TDADT $\tau_{\phi,\hat\phi}\ge\ln 2/\gamma_\phi$ memastikan tim diberi waktu cukup untuk ``mendinginkan'' energi sebelum pergantian anggota berikutnya, sehingga jarak aman $d_{\min}<d_k<d_{\max}$ tidak pernah dilanggar.
+\end{fisisbox}
+
+%======================================================================
+\chapter{Pemetaan Rumus Paper vs Kode Asli KTH \& Jembatan ke v1}\label{bab:kthkode}
+
+\section{Peta file kode asli KTH (\texttt{sim/baselines/sekercioglu})}
+Submodule read-only \texttt{sim/baselines/sekercioglu} (\texttt{KTH-DHSG/constrained\_omrs}, commit \texttt{cb87f91}, lisensi BSD-3) menyimpan implementasi Python dan ROS~2--Gazebo asli dari paper KTH (2026):
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{3.6cm} >{\raggedright}p{2.3cm} X}
+\toprule
+File (\texttt{constrained\_omrs/}) & Acuan Paper & Isi utama\\\midrule
+\texttt{barrier.py} & Pers.\ (9), (43) & \texttt{EdgeBarrier} (nilai, gradien, Hessian $H_k$, $\partial\nabla\W/\partial R$) dan \texttt{CollisionBarrier} non-edge.\\
+\texttt{controller.py} & Pers.\ (10)--(12) & \texttt{SmoothBacksteppingController}: $v_i^*$, $\dot v_i^*$ analitik, dan $u_i$ dengan saturasi radial $\arctan$.\\
+\texttt{reconfiguration.py} & Pers.\ (13)--(27) & \texttt{FormationManager}: penjadwalan \emph{join/leave}, \emph{prospective/bridging edges}, dinamika $\rho_k$, dan \emph{staging}.\\
+\texttt{graph.py} & Pers.\ (28)--(32) & Matriks insidensi, pengecekan konektivitas, dan pencarian komponen terhubung saat \emph{leave}.\\
+\texttt{scenario.py}, \texttt{simulation.py} & Bagian~V & Parameter 7 quadrotor ($d_{\min}=0{,}45\text{ m}$, $d_{\max}=1{,}65\text{ m}$, $k_1=0{,}30$, $k_2=0{,}30$, $k_3=1{,}25$, $c_\rho=0{,}10$, $\lambda_\rho=2{,}0$, $\epsilon_\rho=0{,}22$).\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Empat perbedaan nyata antara teks paper vs kode asli KTH}
+Saat mempelajari kode \texttt{constrained\_omrs}, ada empat tambahan praktis yang dipakai di simulasi KTH tetapi tidak ditulis eksplisit di persamaan teori paper:
+\begin{enumerate}[itemsep=2pt]
+\item \textbf{Saturasi radial halus ($\arctan$) pada $v_i^*$ dan suku redaman $k_2,k_3$ (\texttt{controller.py}):} fungsi $\mathcal{S}_M(z)=\frac{2M}{\pi}\arctan(\frac{\pi\norm{z}}{2M})\frac{z}{\norm{z}}$ dipasang pada $v_i^*$ (\texttt{max\_virtual\_speed}), redaman edge, dan redaman lokal agar gerakan quadrotor halus di Gazebo tanpa mengubah tanda disipatif di $\dot V_\phi$. Suku pasivasi $-q_i$ dan $+\dot v_i^*$ sengaja \textbf{tidak} dipotong agar pencoretan \emph{backstepping} tetap utuh.
+\item \textbf{\texttt{CollisionBarrier} tambahan untuk pasangan non-edge (\texttt{barrier.py}):} karena \emph{edge} BLF hanya menjaga pasangan yang terhubung di $\E_\phi$, kode menambahkan potensi tolak $B_c=w(1-\xi)^4/\xi$ ($\xi=(s-d_{\min}^2)/(d_{\max}^2-d_{\min}^2)$, nol di luar $d_{\max}$) yang $C^2$ halus untuk pasangan non-tetangga yang kebetulan mendekat di bawah $d_{\max}$.
+\item \textbf{\emph{Staging} asimetris saat \emph{join} dan \emph{bumpless handover} (\texttt{reconfiguration.py}):} sebelum pendatang $r$ resmi masuk, hanya $r$ yang bereaksi ke \emph{prospective edge} (\texttt{responders=(r,)}) supaya tim lama tidak ikut terseret; setelah diterima, bobot respons tim lama dinaikkan mulus ($0\to 1$, \texttt{response\_weights}) beserta turunannya $\dot R$ yang ikut masuk ke $\dot v_i^*$.
+\item \textbf{Margin aktivasi pelindung dan dwell time minimum (\texttt{reconfiguration.py}):} inisialisasi $\rho_k$ menambah penyangga interior ekstra (\emph{edge activation margin}) agar \emph{edge} baru tidak pernah aktif terlalu mepet ke dinding $d_{\max}$, dan pergantian dijaga jeda minimum eksplisit (\emph{min switch dwell time}) di \emph{Formation Manager}.
+\end{enumerate}
+
+\section{Ringkasan jembatan dari v0 (KTH) ke v1 (Metode Kita)}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{3.2cm} >{\raggedright}p{4.8cm} X}
+\toprule
+Komponen & Di v0 (Paper KTH 2026) & Di v1 (\texttt{laporan-derivasi-v1.pdf})\\\midrule
+Plant \& graf dinamis & Double integrator~\eqref{eq:kthplant}, $\G_\phi$ & \textbf{Dipertahankan} utuh\\
+BLF \& \emph{edge-Laplacian} & Weighted recentered BLF~\eqref{eq:kthblf}, $L_{e,t,\phi}>0$ & \textbf{Dipertahankan} utuh\\
+Hukum kontrol & Backstepping ($v_i^*,\tilde v_i,u_i$) + Hessian $H_k$ + $v_i,v_j$ & \textbf{Diganti:} 1 baris $u_i=-q_i-k_d\omega_i$ + 1 filter pasif orde-1 (posisi saja)\\
+Relaksasi $\dot\rho_k$ & $\max\{[-c_\rho]^+_{\rho_k},\ \dot d_k-\lambda_\rho s_k\}$ (butuh $v_i-v_j$) & \textbf{Ditutup celahnya:} $\max\{[-c_\rho]^+_{\rho_k},\ \bar v_c-\lambda_\rho s_k\}$ dengan $\bar v_c=2\sqrt c$ (bebas $v$)\\
+Fungsi Lyapunov & $V_\phi=\Wb_{t,\phi}+\frac{1}{2}\norm{\tilde v_\phi}^2$ & \textbf{Diganti:} \emph{strict Lyapunov} $V_{0,\phi}+\varepsilon_1 q^\top v-\varepsilon_2 v^\top\omega$\\
+Lonjakan \emph{switch} & $\Omega_{\phi,\hat\phi}=2$ (lompatan $v_i^*$) & \textbf{Membaik:} $\Omega_{\phi,\hat\phi}=\frac{1+\delta_V}{1-\delta_V}<2$ ($v,\omega$ kontinu)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{fisisbox}
+Dengan tuntasnya v0 ini, seluruh mesin teori dan rincian implementasi KTH (2026) sudah transparan. Langkah baca berikutnya adalah membuka \texttt{laporan-derivasi-v1.pdf} untuk melihat bagaimana seluruh jalur kecepatan dan Hessian pada Gambar~\ref{fig:kthblok} dapat dilepas tanpa mengorbankan jaminan keselamatan BLF maupun kestabilan TDADT.
+\end{fisisbox}
+
+\end{document}
