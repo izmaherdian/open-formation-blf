@@ -1,0 +1,193 @@
+\section{Stability and Safety Analysis}\label{sec:analysis}
+
+\subsection{Edge-Laplacian Reformulation and Closed-Loop Energy}
+On each connected mode $\phi\in\Pset$, write $e_{x,\phi}=[e_{xt,\phi}^\top,\,e_{xc,\phi}^\top]^\top$ with $e_{xc,\phi}=(T_\phi^\top\otimes I_3)e_{xt,\phi}$, and define the spanning-tree total BLF $\Wb_{t,\phi}(e_{xt,\phi})\coloneqq\sum_{\varepsilon_k\in\E_\phi}\W_{k,\phi}(e_{xk,\phi})\big|_{e_{xc}=(T_\phi^\top\otimes I_3)e_{xt}}$~\cite{zelazo2007agreement,sekercioglu2026safe}. By the chain rule, $q_\phi\coloneqq(E_\phi\otimes I_3)\nabla\Wb_\phi$ satisfies
+\begin{equation}\label{eq:q_ident}
+q_\phi = (E_{t,\phi}\otimes I_3)\nabla\Wb_{t,\phi}, \qquad \frac{d}{dt}\Wb_{t,\phi} = q_\phi^\top v_\phi,
+\end{equation}
+and the Rayleigh--Ritz inequality on $L_{e,t,\phi}=E_{t,\phi}^\top E_{t,\phi}>0$ gives
+\begin{equation}\label{eq:q_norm}
+\lambda_{\min}(L_{e,t,\phi})\norm{\nabla\Wb_{t,\phi}}^2 \le \norm{q_\phi}^2 \le \lambda_{\max}(L_{e,t,\phi})\norm{\nabla\Wb_{t,\phi}}^2.
+\end{equation}
+For $c\in(0,\bar c)$, define the compact set $\Omega_{c,\phi}\coloneqq\{e_{xt,\phi}\in I_\phi:\Wb_{t,\phi}(e_{xt,\phi})\le c\}$.
+
+\begin{lemma}[Local BLF Quadratic Bounds and Stiffness]\label{lem:blf_local}
+For every $c\in(0,\bar c)$ and $\phi\in\Pset$ (uniformly over bounded $\rho_k\in[0,\bar\rho_{\max}]$ when $\E_\phi^p\neq\emptyset$), there exist uniform constants $\underline\kappa(c),\bar\kappa(c),M_H(c)>0$ such that on $\Omega_{c,\phi}$:
+\begin{enumerate}
+  \item[(a)] $\underline\kappa(c)\norm{q_\phi}^2 \le \Wb_{t,\phi}(e_{xt,\phi}) \le \bar\kappa(c)\norm{q_\phi}^2$;
+  \item[(b)] $\dot q_\phi = \Hcal_\phi(e_{x,\phi})v_\phi$ (plus $\frac{\partial q_\phi}{\partial\rho}\dot\rho$ if $\E_\phi^p\neq\emptyset$), where $\Hcal_\phi\coloneqq(E_\phi\otimes I_3)\mathrm{blkdiag}(H_{k,\phi})(E_\phi^\top\otimes I_3)$ satisfies $\mnorm{\Hcal_\phi}\le M_H(c)$.
+\end{enumerate}
+\end{lemma}
+\begin{IEEEproof}
+Because $c<\bar c$, $\Omega_{c,\phi}$ excludes the saddle $e^*_{t,\phi}$ and lies strictly inside $I_\phi$. Combining the local Polyak--\L{}ojasiewicz inequality $\Wb_{t,\phi}\le\kappa_2(c)\norm{\nabla\Wb_{t,\phi}}^2$~\cite[Eq.~(38)]{sekercioglu2026safe} with~\eqref{eq:q_norm} gives $\bar\kappa(c)=\kappa_2(c)/\lambda_{\min}(L_{e,t,\phi})$. Smoothness of $\nabla\Wb_{t,\phi}$ with $\nabla\Wb_{t,\phi}(0)=0$ on compact $\Omega_{c,\phi}$ yields a Lipschitz constant $L_W(c)$, so $\norm{q_\phi}^2\le\lambda_{\max}(L_{e,t,\phi})L_W(c)^2\norm{e_{xt,\phi}}^2\le 2\lambda_{\max}(L_{e,t,\phi})L_W(c)^2\Wb_{t,\phi}$, giving $\underline\kappa(c)=(2\lambda_{\max}(L_{e,t,\phi})L_W(c)^2)^{-1}$. Part~(b) follows from the chain rule and continuity of $H_{k,\phi}=\nabla^2\W_{k,\phi}$ over finite $\Pset$ and compact $[0,\bar\rho_{\max}]$.
+\end{IEEEproof}
+
+Combining~\eqref{eq:plant} and~\eqref{eq:filter}--\eqref{eq:control} yields the closed-loop dynamics in coordinates $(e_{xt,\phi},v_\phi,\omega_\phi)$:
+\begin{equation}\label{eq:cl}
+\dot e_{xt,\phi}=(E_{t,\phi}^\top\otimes I_3)v_\phi,\;\;
+\dot v_\phi=-q_\phi-k_d\omega_\phi,\;\;
+\dot\omega_\phi=-\alpha\omega_\phi+\beta v_\phi.
+\end{equation}
+Define the natural mechanical-plus-filter storage function
+\begin{equation}\label{eq:V0}
+V_{0,\phi}(e_{xt,\phi},v_\phi,\omega_\phi) \coloneqq \Wb_{t,\phi}(e_{xt,\phi}) + \frac{1}{2}\norm{v_\phi}^2 + \frac{k_d}{2\beta}\norm{\omega_\phi}^2.
+\end{equation}
+Differentiating~\eqref{eq:V0} along~\eqref{eq:cl} via~\eqref{eq:q_ident} cancels $q_\phi^\top v_\phi$ and $k_d v_\phi^\top\omega_\phi$, giving
+\begin{equation}\label{eq:V0dot}
+\dot V_{0,\phi} = -\frac{k_d\alpha}{\beta}\norm{\omega_\phi}^2 \le 0.
+\end{equation}
+Passivity~\eqref{eq:V0dot} confirms energy non-increase, yet vanishes whenever $\omega_\phi=0$ and therefore does not provide the exponential decay needed for TDADT switching analysis.
+
+\subsection{Strict Lyapunov Function and Velocity-Free Relaxation}
+Without altering the control law~\eqref{eq:control}, we augment $V_{0,\phi}$ with two analysis-only cross-terms ($\varepsilon_1,\varepsilon_2>0$):
+\begin{equation}\label{eq:Vstrict}
+V_\phi(e_{xt,\phi},v_\phi,\omega_\phi) \coloneqq V_{0,\phi} + \varepsilon_1\,q_\phi^\top v_\phi - \varepsilon_2\,v_\phi^\top\omega_\phi.
+\end{equation}
+
+\begin{lemma}[Quadratic Equivalence on $\Omega_{c,\phi}$]\label{lem:equiv}
+Let $\underline\kappa=\underline\kappa(c)$ from Lemma~\ref{lem:blf_local} and $\delta_V\coloneqq\frac{\varepsilon_1}{\sqrt{\underline\kappa}}+\varepsilon_2\sqrt{\frac{\beta}{k_d}}$. If $\varepsilon_1,\varepsilon_2>0$ satisfy $\delta_V\in(0,1)$, then on $\Omega_{c,\phi}\times\R^{6N_\phi}$,
+\begin{equation}\label{eq:equiv}
+(1-\delta_V)\,V_{0,\phi} \;\le\; V_\phi \;\le\; (1+\delta_V)\,V_{0,\phi}.
+\end{equation}
+Hence $S_\phi\coloneqq\{V_\phi\le c_V\}$ with $c_V\coloneqq(1-\delta_V)c$ implies $V_{0,\phi}\le c$, $e_{xt,\phi}\in\Omega_{c,\phi}$, and $\norm{v_\phi}\le\sqrt{2c}$.
+\end{lemma}
+\begin{IEEEproof}
+Young's inequality and Lemma~\ref{lem:blf_local}(a) give
+\begin{align*}
+\norm{\varepsilon_1 q_\phi^\top v_\phi} &\le \frac{\varepsilon_1}{2\sqrt{\underline\kappa}}\bigl(\underline\kappa\norm{q_\phi}^2+\norm{v_\phi}^2\bigr) \le \frac{\varepsilon_1}{\sqrt{\underline\kappa}}V_{0,\phi},\\
+\norm{\varepsilon_2 v_\phi^\top\omega_\phi} &\le \varepsilon_2\sqrt{\frac{\beta}{k_d}}\!\left(\frac{1}{2}\norm{v_\phi}^2+\frac{k_d}{2\beta}\norm{\omega_\phi}^2\right) \le \varepsilon_2\sqrt{\frac{\beta}{k_d}}V_{0,\phi}.
+\end{align*}
+Summing yields~\eqref{eq:equiv}. Thus $V_\phi\le c_V\Rightarrow V_{0,\phi}\le c$, so $\Wb_{t,\phi}\le c$ and $\frac{1}{2}\norm{v_\phi}^2\le c$.
+\end{IEEEproof}
+
+\begin{lemma}[Strict Exponential Decay on Fixed Modes]\label{lem:exp}
+Let $c\in(0,\bar c)$ and $\E_\phi^p=\emptyset$. Set $\varepsilon_1\coloneqq\frac{\beta}{2M_H(c)}\varepsilon_2$, $\sigma_1\coloneqq 1+\frac{\beta k_d}{2M_H(c)}$, and select $\varepsilon_2>0$ such that $\delta_V<1$ and
+\begin{equation}\label{eq:eps2_cond}
+\varepsilon_2 \;\le\; \frac{k_d\alpha}{2\bigl(k_d\beta + M_H(c)\sigma_1^2 + \alpha^2\bigr)}.
+\end{equation}
+Then along~\eqref{eq:cl} inside $S_\phi$,
+\begin{align}
+\dot V_\phi &\le -\gamma_\phi V_\phi, \label{eq:vdot_exp}\\
+\gamma_\phi &\coloneqq \frac{1}{1+\delta_V}\min\!\left\{\frac{\varepsilon_1}{2\bar\kappa(c)},\,\frac{\varepsilon_2\beta}{2},\,\alpha\right\} > 0.\nonumber
+\end{align}
+\end{lemma}
+\begin{IEEEproof}
+Differentiating~\eqref{eq:Vstrict} along~\eqref{eq:cl} using~\eqref{eq:V0dot} and Lemma~\ref{lem:blf_local}(b) yields
+\begin{align}
+\dot V_\phi &= -\frac{k_d\alpha}{\beta}\norm{\omega_\phi}^2 + \varepsilon_1\bigl(v_\phi^\top\Hcal_\phi v_\phi - \norm{q_\phi}^2 - k_d q_\phi^\top\omega_\phi\bigr)\nonumber\\
+&\quad - \varepsilon_2\bigl(\beta\norm{v_\phi}^2 - k_d\norm{\omega_\phi}^2 - q_\phi^\top\omega_\phi - \alpha v_\phi^\top\omega_\phi\bigr)\nonumber\\
+&\le -\varepsilon_1\norm{q_\phi}^2 - \frac{\varepsilon_2\beta}{2}\norm{v_\phi}^2 - \left(\frac{k_d\alpha}{\beta}-\varepsilon_2 k_d\right)\norm{\omega_\phi}^2\nonumber\\
+&\quad + (\varepsilon_2-\varepsilon_1 k_d)q_\phi^\top\omega_\phi + \varepsilon_2\alpha v_\phi^\top\omega_\phi, \label{eq:vdot_mid}
+\end{align}
+since $\varepsilon_1 M_H(c)=\frac{1}{2}\varepsilon_2\beta$. With $\lvert\varepsilon_2-\varepsilon_1 k_d\rvert\le\varepsilon_2\sigma_1$, Young's inequality gives
+\begin{align*}
+(\varepsilon_2-\varepsilon_1 k_d)q_\phi^\top\omega_\phi &\le \frac{\varepsilon_1}{2}\norm{q_\phi}^2 + \frac{M_H(c)\sigma_1^2}{\beta}\varepsilon_2\norm{\omega_\phi}^2,\\
+\varepsilon_2\alpha v_\phi^\top\omega_\phi &\le \frac{\varepsilon_2\beta}{4}\norm{v_\phi}^2 + \frac{\alpha^2}{\beta}\varepsilon_2\norm{\omega_\phi}^2.
+\end{align*}
+Substituting into~\eqref{eq:vdot_mid} and using~\eqref{eq:eps2_cond} yields $\dot V_\phi \le -\frac{\varepsilon_1}{2}\norm{q_\phi}^2 - \frac{\varepsilon_2\beta}{4}\norm{v_\phi}^2 - \frac{k_d\alpha}{2\beta}\norm{\omega_\phi}^2$. Applying Lemma~\ref{lem:blf_local}(a) ($\norm{q_\phi}^2\ge\Wb_{t,\phi}/\bar\kappa(c)$) and Lemma~\ref{lem:equiv} ($V_{0,\phi}\ge V_\phi/(1+\delta_V)$) proves~\eqref{eq:vdot_exp}.
+\end{IEEEproof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.84,transform shape]
+  % --- Panel (a): Damping cascade ---
+  \node[font=\scriptsize\bfseries,anchor=west] at (-0.1,2.68) {(a) Strict Lyapunov cascade};
+  \node[blkGreen,minimum width=1.65cm,minimum height=0.66cm] (w) at (1.90,2.02) {$\norm{\omega_\phi}^2$\\{\tiny $-(k_d\alpha/\beta)$}};
+  \node[blkBlue,minimum width=1.32cm,minimum height=0.64cm] (v) at (0.72,0.52) {$\norm{v_\phi}^2$\\{\tiny $-(\varepsilon_2\beta/2)$}};
+  \node[blkOrange,minimum width=1.32cm,minimum height=0.64cm] (q) at (3.08,0.52) {$\norm{q_\phi}^2$\\{\tiny $-\varepsilon_1$}};
+  \draw[arr,draw=ieeeBlue,line width=0.85pt] (w.south west) -- node[left,font=\tiny,align=right,text=ieeeBlue]{$-\varepsilon_2 v^\top\omega$\\$O(\varepsilon_2)$} (v.north);
+  \draw[arr,draw=ieeeOrange,line width=0.85pt] (v.east) -- node[below=2pt,font=\tiny,text=ieeeOrange]{$+\varepsilon_1 q^\top v$} (q.west);
+  \draw[arrRed] (q.north) -- node[right,font=\tiny,align=left,text=ieeeRed]{cross rem.\\$O(\varepsilon_2)$} (w.south east);
+
+  % --- Panel (b): First-exit-time invariant ceiling (Theorem 1) ---
+  \begin{scope}[xshift=4.85cm]
+  \node[font=\scriptsize\bfseries,anchor=west] at (-0.15,2.68) {(b) First-exit-time invariance};
+  \draw[arr] (0,0.22) -- (3.75,0.22) node[right,font=\tiny]{$t$};
+  \draw[arr] (0,0.22) -- (0,2.30) node[left,font=\tiny]{$V_{\sigma}$};
+  \fill[ieeeGreen!10] (0,0.22) rectangle (3.55,1.62);
+  \draw[ieeeRed,line width=0.9pt] (0,2.08) -- (3.55,2.08) node[right,font=\tiny,text=ieeeRed]{$c_V$};
+  \draw[ieeeGreen!85!black,dashed,line width=0.8pt] (0,1.62) -- (3.55,1.62) node[right,font=\tiny,text=ieeeGreen!85!black]{$c_V'$};
+  \draw[ieeeBlue,line width=1.1pt]
+    (0,1.02) .. controls (0.45,0.70) .. (1.05,0.52) -- (1.05,1.34)
+             .. controls (1.60,0.88) .. (2.20,0.60) -- (2.20,1.42)
+             .. controls (2.80,0.92) .. (3.45,0.56);
+  \draw[ieeeRed,dotted,line width=0.85pt] (2.20,1.42) .. controls (2.58,1.82) .. (2.82,2.08);
+  \node[ieeeRed,font=\scriptsize\bfseries] at (2.82,2.08) {$\times$};
+  \node[font=\tiny,text=ieeeRed,above] at (2.82,2.10) {$T$ impossible};
+  \fill (0,1.02) circle (1.3pt) node[left,font=\tiny]{$c_0$};
+  \node[below,font=\tiny] at (1.05,0.22) {$t_1$};
+  \node[below,font=\tiny] at (2.20,0.22) {$t_2$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Core proof mechanisms: (a) hierarchical damping transfer from passive filter $\omega_\phi$ to $v_\phi$ and $q_\phi$ with $O(\varepsilon_2)$ remainders; (b) first-exit-time invariance (Theorem~\ref{thm:main}) trapping $V_{\sigma(t)}\le c_V'=\Omega_{\max}c_0+\Theta_\varsigma<c_V$ across all switches.}\label{fig:lyap}
+\end{figure}
+
+Fig.~\ref{fig:lyap}(a) illustrates the damping cascade: passive dissipation $\norm{\omega_\phi}^2$ anchors $\norm{v_\phi}^2$ at scale $O(\varepsilon_2)$, which anchors $\norm{q_\phi}^2$ at scale $O(\varepsilon_1)$, while all cross-term remainders scale linearly as $O(\varepsilon_2)$.
+
+Next, inside $S_\phi$, Lemma~\ref{lem:equiv} gives $\norm{v_\phi}\le\sqrt{2c}$, so for every pair $(i,j)$,
+\begin{equation}\label{eq:ddot_bound}
+\norm{\dot d_k} \le \norm{v_i-v_j} \le \sqrt{2(\norm{v_i}^2+\norm{v_j}^2)} \le 2\sqrt{c} = \bar v_c.
+\end{equation}
+
+\begin{lemma}[Velocity-Free Prospective Relaxation on $S_\phi$]\label{lem:prosp}
+Along any trajectory inside $S_\phi$,~\eqref{eq:rhodot} guarantees:
+\begin{enumerate}
+  \item[(a)] $s_k(t)\ge s_k(t_a)e^{-\lambda_\rho(t-t_a)}>0$ for all $t\ge t_a$, ensuring $d_k(t)<d_{\max}+\rho_k(t)$ without measuring $\dot d_k$;
+  \item[(b)] once $d_k$ enters $\norm{\delta^d_{k,\phi}}+(d_{\max}-\norm{\delta^d_{k,\phi}}-\bar v_c/\lambda_\rho)$, $\rho_k(t)$ contracts to $0$ in finite time;
+  \item[(c)] there exists $\varsigma\ge 0$ such that $\dot V_\phi\le -\gamma_\phi V_\phi + \varsigma$, with $\varsigma=0$ once all $\rho_k=0$.
+\end{enumerate}
+\end{lemma}
+\begin{IEEEproof}
+From~\eqref{eq:rhodot} and~\eqref{eq:ddot_bound}, $\dot s_k=\dot\rho_k-\dot d_k\ge(\bar v_c-\lambda_\rho s_k)-\bar v_c=-\lambda_\rho s_k$, so the Comparison Lemma~\cite{khalil2002nonlinear} yields~(a). Whenever $d_k\le\norm{\delta^d_{k,\phi}}+\Delta_d$ with $\Delta_d<d_{\max}-\norm{\delta^d_{k,\phi}}-\bar v_c/\lambda_\rho$, we have $s_k>\bar v_c/\lambda_\rho\Rightarrow\dot\rho_k<0$ uniformly until $\rho_k=0$, proving~(b). Since $-c_\rho\le\dot\rho_k\le\bar v_c$ and $\frac{\partial\W^\rho_k}{\partial\rho_k},\frac{\partial q_\phi}{\partial\rho_k}$ are bounded on compact $S_\phi$, adding $\sum_{k\in\E_\phi^p}(\frac{\partial\W^\rho_k}{\partial\rho_k}+\varepsilon_1 v_\phi^\top\frac{\partial q_\phi}{\partial\rho_k})\dot\rho_k\le\varsigma$ to Lemma~\ref{lem:exp} (using the uniform bounds of Lemma~\ref{lem:blf_local}) gives~(c).
+\end{IEEEproof}
+
+\subsection{Switching Jump Bound, TDADT, and Main Theorem}
+% Tempatkan Fig. 4 di Halaman 4 agar mendarat rapi di atas Halaman 5
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.91\textwidth]{figures/fig_point_mass_7r.pdf}
+\caption{7-robot 3D double-integrator (\texttt{point\_mass}, 123~s) results for the proposed velocity-free law (blue/green solid) and velocity-based backstepping~\cite{sekercioglu2026safe} (orange dashed): (a) active-edge distances inside $(0.45,1.65)\text{ m}$ (dash-dot lines mark joins/leaves); (b) formation error; (c) 5.0$\times$ lower peak acceleration; (d)--(g) 3D formation snapshots across $5\to 6\to 7\to 4$ robots.}\label{fig:pm7r}
+\end{figure*}
+
+At any switching instant $t_l$ ($\hat\phi\to\phi$), surviving robots preserve \emph{continuous} $(v_i,\omega_i)$, since the coordinates in~\eqref{eq:V0} exclude discontinuous graph-dependent virtual signals. Each joining robot sets $\omega_r(t_l^+)=0$ via~\eqref{eq:join_init} with $\norm{v_r(t_l^+)}\le\bar v_{\mathrm{join}}$, and at most $\bar\varrho$ added edges contribute at most $\Wb_\epsilon$ each~\cite[Eq.~(41)]{sekercioglu2026safe}. Hence
+\begin{equation}\label{eq:V0_jump}
+V_{0,\phi}(t_l^+) \le V_{0,\hat\phi}(t_l^-) + \Theta_0,
+\quad
+\Theta_0 \coloneqq \bar\varrho\,\Wb_\epsilon + \frac{1}{2}\bar n_{\mathrm{join}}\bar v_{\mathrm{join}}^2.
+\end{equation}
+Applying Lemma~\ref{lem:equiv} on both sides of~\eqref{eq:V0_jump} yields
+\begin{align}
+V_\phi(t_l^+) &\le \Omega_{\phi,\hat\phi}\,V_{\hat\phi}(t_l^-) + \Theta, \label{eq:V_jump}\\
+\Omega_{\phi,\hat\phi} &\coloneqq \frac{1+\delta_V}{1-\delta_V}, \qquad \Theta \coloneqq (1+\delta_V)\Theta_0. \nonumber
+\end{align}
+Because the multiplicative factor on $V_{0,\phi}$ in~\eqref{eq:V0_jump} is unity, choosing $\delta_V<\frac{1}{3}$ ensures $\Omega_{\phi,\hat\phi}<2$. Furthermore, since $\varepsilon_1\propto\varepsilon_2$, we have $\delta_V=C_V\varepsilon_2$ and $\gamma_\phi=C_\gamma\varepsilon_2$ for small $\varepsilon_2$, so the TDADT ratio remains strictly finite as $\varepsilon_2\to 0^+$:
+\begin{equation}\label{eq:tdadt_ratio}
+\lim_{\varepsilon_2\to 0^+}\frac{\ln\Omega_{\phi,\hat\phi}}{\gamma_\phi}
+= \lim_{\varepsilon_2\to 0^+}\frac{\ln\frac{1+C_V\varepsilon_2}{1-C_V\varepsilon_2}}{C_\gamma\varepsilon_2}
+= \frac{2C_V}{C_\gamma} < \infty.
+\end{equation}
+
+Recall from~\cite{xue2022multidimensional} that $\tau_{\phi,\hat\phi}>0$ is a \emph{transition-dependent average dwell time} (TDADT) if transitions from $\hat\phi$ to $\phi$ satisfy $N_{\sigma,\hat\phi,\phi}(t_0,t)\le\hat N_{\hat\phi,\phi}+T_\phi(t_0,t)/\tau_{\phi,\hat\phi}$ for all $t\ge t_0$ and some $\hat N_{\hat\phi,\phi}\ge 0$, where $T_\phi(t_0,t)$ is the total activation time of mode $\phi$.
+
+\begin{theorem}[Velocity-Free Safety and Practical Stability]\label{thm:main}
+Consider the OMRS~\eqref{eq:plant} under Assumptions~\ref{as:init}--\ref{as:pos_only}, controlled by~\eqref{eq:filter}--\eqref{eq:control} and~\eqref{eq:rhodot}--\eqref{eq:join_init}. Choose $c\in(0,\bar c)$ and $(\varepsilon_1,\varepsilon_2)$ satisfying Lemmas~\ref{lem:equiv}--\ref{lem:exp}. Let $\Omega_{\phi,\hat\phi},\Theta$ be given by~\eqref{eq:V_jump}, $\gamma\coloneqq\min_\phi\gamma_\phi$, $\Omega_{\max}\coloneqq\max_{\phi,\hat\phi}\Omega_{\phi,\hat\phi}$, and $\Theta_\varsigma\coloneqq\Theta+\frac{\Omega_{\max}\varsigma}{\gamma}$. If $\sigma(t)$ satisfies the TDADT condition
+\begin{equation}\label{eq:tdadt}
+\tau_{\phi,\hat\phi} \;\ge\; \frac{\ln(\Omega_{\phi,\hat\phi})}{\gamma_\phi}, \qquad \forall \phi,\hat\phi\in\Pset,
+\end{equation}
+and the initial energy $V_{\sigma(t_0)}(t_0)\le c_0$ satisfies
+\begin{equation}\label{eq:level_cond}
+c_V' \coloneqq \Omega_{\max}\,c_0 + \Theta_\varsigma \;<\; c_V \coloneqq (1-\delta_V)\,c,
+\end{equation}
+then for all $t\ge t_0$:
+\begin{enumerate}
+  \item \emph{Safety guarantee:} $V_{\sigma(t)}(t)<c_V$ and $\Wb_{t,\sigma(t)}(t)<c<\bar c$, hence $d_{\min}<d_k(t)<d_{\max}$ for all $\varepsilon_k\in\E_{\sigma(t)}$ and $d_{\min}<d_k(t)<d_{\max}+\rho_k(t)$ for all $\varepsilon_k\in\E_{\sigma(t)}^p$;
+  \item \emph{Uniform practical stability:} $(e_{xt,\phi},v_\phi,\omega_\phi)=(0,0,0)$ is uniformly practically stable for all initial states in $\{V_{\phi_0}\le c_0\}$ (excluding the isolated saddle $e^*_{t,\phi}\notin S_\phi$).
+\end{enumerate}
+\end{theorem}
+\begin{IEEEproof}
+We close the proof without circularity by a first-exit-time contradiction (Fig.~\ref{fig:lyap}(b)). Since $V_{\sigma(t_0)}(t_0)\le c_0<c_V$ by~\eqref{eq:level_cond}, suppose $T\coloneqq\inf\{t>t_0:V_{\sigma(t)}(t)\ge c_V\}<\infty$. On $[t_0,T)$, $V_{\sigma(t)}(t)<c_V$, so Lemma~\ref{lem:equiv} ensures $V_{0,\sigma(t)}(t)<c$, $e_{xt,\sigma(t)}(t)\in\Omega_{c,\sigma(t)}$, and $\norm{\dot d_k(t)}\le\bar v_c$. Hence Lemmas~\ref{lem:exp}--\ref{lem:prosp} hold rigorously on $[t_0,T)$, giving $\dot V_{\sigma(t)}\le-\gamma_{\sigma(t)}V_{\sigma(t)}+\varsigma$ between switches, while~\eqref{eq:V_jump} holds at every $t_l\in(t_0,T]$. Applying~\cite[Thm.~1]{xue2022multidimensional} under~\eqref{eq:tdadt} on $[t_0,T]$ yields $V_{\sigma(t)}(t)\le c_V'<c_V$ for all $t\in[t_0,T]$, contradicting the definition of $T$. Thus $T=\infty$, proving $\Wb_{t,\sigma(t)}(t)<c<\bar c$ and strict distance safety (as $\W_{k,\phi}\to+\infty$ on $\partial I_{k,\phi}$) for all $t\ge t_0$. Uniform practical stability follows from~\cite[Thm.~1]{xue2022multidimensional} and~\eqref{eq:equiv}.
+\end{IEEEproof}
+
+\begin{remark}[Pure Departures]\label{rem:leave}
+If a switch $t_l$ involves only a departure without modifying $\delta^d_{k,\phi}$ on surviving edges, then $\Theta_0=0$ in~\eqref{eq:V0_jump}, giving $V_{0,\phi}(t_l^+)\le V_{0,\hat\phi}(t_l^-)$ and $V_\phi(t_l^+)\le\Omega_{\phi,\hat\phi}V_{\hat\phi}(t_l^-)$.
+\end{remark}

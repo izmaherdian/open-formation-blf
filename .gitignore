@@ -1,5 +1,5 @@
 # Reference papers (copyrighted)
-referensi/**/*.pdf
+references/**/*.pdf
 
 # LaTeX by-products
 *.aux

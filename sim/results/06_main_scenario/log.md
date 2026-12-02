@@ -13,7 +13,7 @@ Saklar: non_edge_collision=False, asymmetric_join_staging=False (100% teori murn
 | Teorema 6.1: error akhir |e_x(123s)| | < 0.05 m | 3.7115e-04 m | LULUS |
 | Interval minimum antar-switch aktif | audit TDADT | 14.86 s | INFO |
 | Puncak usaha kontrol max||u_i|| | audit aktuator | 9.90 m/s^2 | INFO |
-| Waktu komputasi kontroler (tanpa Hessian) | ms / langkah | 0.1249 ms | INFO |
+| Waktu komputasi kontroler (tanpa Hessian) | ms / langkah | 0.1240 ms | INFO |
 
 ## Daftar Lengkap Event Switch (Join & Make-Before-Break Leave)
 

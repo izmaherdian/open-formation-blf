@@ -2,15 +2,15 @@
 
 Simulasi Python untuk paper **Velocity-Free Safe Formation Control of Open Multi-Robot Systems via Passive Damping Filter and Barrier Lyapunov Functions** (target: 6 halaman, IEEE L-CSS + CDC 2027), mengikuti standar struktur `open-formation-safety-dwellfree/sim/`.
 
-- **Temuan, hasil per folder, parameter, log penyesuaian:** `CATATAN.md`
+- **Temuan, hasil per folder, parameter, log penyesuaian:** `NOTES.md`
 - **Pembanding & kode asli KTH:** `baselines/README.md`
-- **Acuan teori:** `../derivasi/laporan-derivasi-v1.pdf` (dan bedah KTH di `../derivasi/laporan-derivasi-v0.pdf`)
+- **Acuan teori:** `../derivation/derivation-report-v1.pdf` (dan bedah KTH di `../derivation/derivation-report-v0.pdf`)
 
 ## Aturan kerja `sim/`
 
 - Nama folder, file, kelas, dan fungsi dalam **Bahasa Inggris**; komentar dalam **Bahasa Indonesia**.
-- Setiap penyesuaian kode, parameter, atau hasil wajib dicatat di `CATATAN.md` Bagian 4.
-- Submodule `baselines/sekercioglu` (kode asli KTH `constrained_omrs`) bersifat **read-only** — jangan dimodifikasi langsung; adapter (`run/baseline_kth_adapter.py`) berada di luar submodule.
+- Setiap penyesuaian kode, parameter, atau hasil wajib dicatat di `NOTES.md` Bagian 4.
+- Submodule `baselines/sekercioglu` (kode asli KTH `constrained_omrs`) bersifat **read-only** — jangan dimodifikasi langsung; adapter (`run/baseline_sekercioglu_adapter.py`) berada di luar submodule.
 - Semua hasil di `results/<folder>/` menyertakan gambar (**PNG + PDF vektor**, lebar kolom IEEE) dan `log.md` ("rumus vs numerik").
 - Rumus target, kendala BLF, sifat *strict Lyapunov*, dan kesetiaan adapter KTH (`< 1e-9 m`) diverifikasi sebagai tes otomatis di `tests/` dengan `pytest`.
 
@@ -21,10 +21,10 @@ Simulasi Python untuk paper **Velocity-Free Safe Formation Control of Open Multi
 | `baselines/sekercioglu/` | Submodule kode asli KTH ([KTH-DHSG/constrained_omrs](https://github.com/KTH-DHSG/constrained_omrs), BSD-3, commit `cb87f91`), *read-only* | tersedia |
 | `baselines/README.md` | Daftar dan catatan pembanding | tersedia |
 | `pytest.ini` | Batasi `pytest` hanya ke `tests/` (tidak menyentuh tes submodule) | tersedia |
-| `CATATAN.md` | Temuan, ringkasan hasil `01`–`07`, tabel parameter, dan log penyesuaian | tersedia |
+| `NOTES.md` | Temuan, ringkasan hasil `01`–`07`, tabel parameter, dan log penyesuaian | tersedia |
 | `config/omrs.yaml` | Parameter simulasi (`nominal`, `source`, `status`) | tersedia |
 | `core/` | Mesin simulasi inti (`params`, `barrier`, `graph`, `controller`, `plant`, `lyapunov`, `reconfiguration`, `world`) | tersedia |
-| `run/` | Skrip bertahap `01_blf_and_filter` s.d. `07_baselines`, plus `_common.py`, `_anim.py`, dan `baseline_kth_adapter.py` | tersedia |
+| `run/` | Skrip bertahap `01_blf_and_filter` s.d. `07_baselines`, plus `_common.py`, `_anim.py`, dan `baseline_sekercioglu_adapter.py` | tersedia |
 | `tests/` | Suite tes otomatis `pytest` (properti teori + kesetiaan adapter KTH + validasi 6-DoF) | tersedia |
 | `results/` | Gambar PNG + PDF vektor, `log.md`, serta animasi GIF + MP4 HD per skenario | tersedia |
 

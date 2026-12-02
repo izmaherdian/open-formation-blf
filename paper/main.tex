@@ -1,0 +1,47 @@
+\documentclass[journal]{IEEEtran}
+
+\usepackage{amsmath,amssymb,amsfonts,mathtools}
+\usepackage{graphicx}
+\usepackage{cite}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\textfloatsep}{6pt plus 1.5pt minus 1.5pt}
+\setlength{\dbltextfloatsep}{7pt plus 1.5pt minus 1.5pt}
+\setlength{\dblfloatsep}{4pt plus 1pt minus 1pt}
+\setlength{\abovecaptionskip}{3pt}
+
+\input{macros}
+
+\begin{document}
+
+\title{Velocity-Free Safe Formation Control of Open Multi-Robot Systems via Passive Damping Filter}
+
+\author{Izma~Alhazmi~Herdian, A.~A.~Rafid~Raihan, Muhammad~Zhafran, and~Augie~Widyotriatmo%
+\thanks{The authors are with the Instrumentation and Control Research Group, Institut Teknologi Bandung, Bandung 40132, Indonesia (e-mail: izmaherdian@gmail.com; rafid@gmail.com; zhafran@gmail.com; augie@itb.ac.id).}}
+
+\maketitle
+
+\begin{abstract}
+This letter presents a position-only safe formation control and reconfiguration framework for second-order open multi-robot systems (OMRS) with dynamic agent arrivals and departures. To simultaneously enforce inter-robot collision avoidance, connectivity preservation, and formation convergence from position measurements alone, each robot pairs a weight-recentered barrier Lyapunov function (BLF) gradient with a single local first-order passive damping filter in a one-line distributed acceleration law. To keep topology reconfiguration strictly position-based, prospective-edge upper bounds contract using an a~priori energy-derived speed bound instead of relative distance rates. Closed-loop analysis combines a two-cross-term strict Lyapunov function with a non-circular first-exit-time contradiction under transition-dependent average dwell time (TDADT) constraints, establishing strict distance safety for all time, uniform practical stability, a bounded switching jump factor ($\Omega_{\phi,\hat\phi}<2$), and a finite TDADT ratio. Simulations on a 7-robot 3D open-team mission, 12 randomized initial states, and a 6-DoF quadrotor model with 45~ms motor lag verify zero constraint violations, smooth chatter-free regulation, and low computational overhead.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Barrier Lyapunov functions, open multi-agent systems, formation control, output feedback, switched systems.
+\end{IEEEkeywords}
+
+\input{sections/01_intro}
+\input{sections/02_prelim}
+\input{sections/03_design}
+\input{sections/04_analysis}
+\input{sections/05_simulation}
+\input{sections/06_conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{../refs}
+
+\end{document}

@@ -1,6 +1,6 @@
 # `sim/run/` — Skrip Skenario Bertahap
 
-Setiap folder `01_…` sampai `07_…` memverifikasi satu lapisan teori pada `derivasi/laporan-derivasi-v1.tex` dan menyimpan hasilnya ke `sim/results/<nama_folder>/` (PNG + PDF vektor + `log.md`).
+Setiap folder `01_…` sampai `07_…` memverifikasi satu lapisan teori pada `derivation/derivation-report-v1.tex` dan menyimpan hasilnya ke `sim/results/<nama_folder>/` (PNG + PDF vektor + `log.md`).
 
 Jalankan dari direktori `sim/` dengan `env -u PYTHONPATH`:
 

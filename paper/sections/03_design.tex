@@ -1,0 +1,182 @@
+\section{Velocity-Free Controller and Reconfiguration Design}\label{sec:design}
+
+\subsection{Weight-Recentered BLF and Passive Damping Control}
+Let $s\coloneqq\norm{\delta_k}^2$, $b^2\coloneqq\norm{\delta^d_{k,\phi}}^2$, and $R\in\{d_{\max},d_{\max}+\rho_k\}$. Following~\cite{feller2015weight,sekercioglu2026safe}, define the weight-recentered BLF on $I_{k,\phi}$ as
+\begin{align}
+\W_{k,\phi}(e_{xk,\phi}) \coloneqq{}& \frac{1}{2}\norm{e_{xk,\phi}}^2
+  + \kappa_{u,k}\ln\!\left(\frac{R^2-b^2}{R^2-s}\right)\nonumber\\
+  &+ \kappa_{l,k}\ln\!\left(\frac{s}{s-d_{\min}^2}\frac{b^2-d_{\min}^2}{b^2}\right), \label{eq:blf}
+\end{align}
+with weights $\kappa_{u,k}\coloneqq\frac{d_{\min}^2}{2b^2(b^2-d_{\min}^2)}>0$ and $\kappa_{l,k}\coloneqq\frac{1}{2(R^2-b^2)}>0$, combining a formation spring with connectivity ($d_k<R$) and collision-avoidance ($d_k>d_{\min}$) barriers. Its gradient is
+\begin{equation}\label{eq:grad_blf}
+\nabla\W_{k,\phi}(e_{xk,\phi}) = e_{xk,\phi} + \left(\frac{2\kappa_{u,k}}{R^2-s}-\frac{2\kappa_{l,k}d_{\min}^2}{s(s-d_{\min}^2)}\right)\delta_k,
+\end{equation}
+which vanishes at $e_{xk,\phi}=0$ ($s=b^2$) and diverges as $d_k\to d_{\min}^+$ or $d_k\to R^-$. In $I_{k,\phi}$, $\W_{k,\phi}$ has only two critical points: the strict global minimum $e_{xk,\phi}=0$ and an isolated anti-collision saddle $e^*_{xk,\phi}$ with $\W_{k,\phi}(e^*_{xk,\phi})>0$~\cite{restrepo2023robust,sekercioglu2026safe}. Writing $\nabla_{ij}\W_{k,\phi}\coloneqq\frac{\partial\W_{k,\phi}}{\partial x_i}=-\nabla_{ji}\W_{k,\phi}$, the nodal BLF gradient on robot $i$ is
+\begin{equation}\label{eq:qi}
+q_i \coloneqq \sum_{j\in\Nset_{i,\phi}\cup\Nset_{i,\phi}^p} \nabla_{ij}\W_{k,\phi}(e_{xk,\phi}),
+\end{equation}
+where $\Nset_{i,\phi}^p$ denotes prospective neighbors of robot $i$.
+
+To inject viscous damping into~\eqref{eq:plant} strictly from position measurements (Assumption~\ref{as:pos_only}) without differentiating $q_i$, each robot $i\in\V_\phi$ runs one local first-order passive velocity filter~\cite{kelly1993simple,loria1995tracking,abdessameud2010global}:
+\begin{align}
+\dot\vartheta_i &= -\alpha(\vartheta_i + \beta x_i), \qquad \vartheta_i(t_0) = -\beta x_i(t_0), \label{eq:filter}\\
+\omega_i &\coloneqq \vartheta_i + \beta x_i, \label{eq:omega}
+\end{align}
+with gains $\alpha,\beta,k_d>0$, and applies the one-line law
+\begin{equation}\label{eq:control}
+u_i = -q_i - k_d\,\omega_i.
+\end{equation}
+Differentiating~\eqref{eq:omega} gives $\dot\omega_i=-\alpha\omega_i+\beta v_i$, so $\omega_i(s)=\frac{\beta s}{s+\alpha}x_i(s)$ acts as a strictly proper filtered velocity surrogate from $x_i$ alone. Fig.~\ref{fig:arch} summarizes the position-only architecture: each agent maintains one internal state $\vartheta_i\in\R^3$, evaluates only~\eqref{eq:grad_blf}, and exchanges only positions $x_j$.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[scale=0.85,transform shape]
+  % --- Panel (a): Open Multi-Robot Formation & Position-Only Interaction ---
+  \node[font=\footnotesize\bfseries,anchor=west] at (-0.15,2.28) {(a) Open Multi-Robot Formation and Safe Distance Annulus};
+  \coordinate (r1) at (0.55,-0.02);
+  \coordinate (r2) at (2.45,0.68);
+  \coordinate (r3) at (4.35,0.02);
+  \coordinate (r4) at (6.05,0.78);
+  \coordinate (rn) at (7.45,-0.32);
+
+  % Safe annulus around robot 2 (puncak di 0.68+1.18 = 1.86 < 2.28)
+  \draw[ieeeRed!75,dashed,line width=0.65pt] (r2) circle (0.42);
+  \draw[ieeeBlue!65,dotted,line width=0.8pt] (r2) circle (1.18);
+  % Panah radius d_min & d_max yang sangat jelas
+  \draw[ieeeRed!85!black,->,>=Stealth,line width=0.45pt] (r2) -- ($(r2)+(-0.28,-0.31)$);
+  \node[font=\tiny,text=ieeeRed!90!black,fill=white,inner sep=0.6pt] at ($(r2)+(0.0,-0.58)$) {$d_{\min}$};
+  \draw[ieeeBlue!85!black,->,>=Stealth,line width=0.45pt] (r2) -- ($(r2)+(-0.83,0.83)$);
+  \node[font=\tiny,text=ieeeBlue!90!black,fill=white,inner sep=0.6pt,above left=-1pt] at ($(r2)+(-0.82,0.82)$) {$d_{\max}$};
+
+  % Established & prospective edges
+  \draw[line width=0.95pt] (r1) -- node[above,sloped,font=\tiny]{$\delta_1$} (r2);
+  \draw[line width=0.95pt] (r2) -- node[above,sloped,font=\tiny]{$\delta_2$} (r3);
+  \draw[line width=0.95pt] (r3) -- node[above,sloped,font=\tiny]{$\delta_3$} (r4);
+  \draw[ieeeGreen!85!black,dashed,line width=0.95pt] (r4) -- node[above,sloped,font=\tiny,text=ieeeGreen!85!black]{$d_{\max}\!+\!\rho_k$} (rn);
+  \draw[ieeeOrange,dotted,line width=0.95pt] (r1) to[bend right=22] node[below=1pt,font=\tiny,text=ieeeOrange,fill=white,inner sep=0.8pt]{bridge $\E_r^b$} (r3);
+
+  % Position-only communication arrow (melengkung bersih di atas r2--r4)
+  \draw[ieeeBlue,->,>=Stealth,line width=0.65pt,shorten <=3.2mm,shorten >=3.2mm]
+    (r2) to[bend left=24] node[above=0.5pt,font=\tiny,text=ieeeBlue,fill=white,inner sep=0.6pt]{position $x_i$ only} (r4);
+
+  % Robot nodes
+  \foreach \p/\lbl in {r1/1,r2/2,r3/3,r4/4}{
+    \node[draw=black,circle,fill=white,inner sep=1.2pt,font=\tiny\bfseries] at (\p) {\lbl};
+  }
+  \node[draw=ieeeGreen!85!black,circle,fill=ieeeGreen!15,inner sep=1.1pt,font=\tiny\bfseries,text=ieeeGreen!80!black] at (rn) {$r$};
+  \node[font=\tiny,text=ieeeGreen!80!black,below=2.3mm] at (rn) {join};
+
+  % Pembatas vertikal tengah
+  \draw[ieeeGray!55,dashed,line width=0.5pt] (8.12,-0.92) -- (8.12,2.40);
+
+  % --- Panel (b): Distributed Position-Only Control Architecture ---
+  \begin{scope}[xshift=8.50cm]
+  \node[font=\footnotesize\bfseries,anchor=west,text=ieeeBlue!90!black] at (-0.05,2.28) {(b) Proposed Position-Only Control Architecture (Robot $i$)};
+  \node (refB) at (0.12,1.25) {\scriptsize $\delta^d_{k,\phi}$};
+  \node[sum,right=3.0mm of refB] (sumB1) {$+$};
+  \node[blk,right=8.0mm of sumB1,minimum width=1.82cm] (blfB) {BLF Gradient\\$q_i=\sum\nabla_{ij}\W_k$};
+  \node[sum,right=6.2mm of blfB] (sumB2) {$-$};
+  \node[blk,right=6.2mm of sumB2,minimum width=1.80cm] (plantB) {Plant (Robot $i$)\\$\dot x_i=v_i,\;\dot v_i=u_i$};
+
+  % Tempatkan Velocity-Free Mgr tepat di bawah blfB, dan Passive Filter melebar di bawah sumB2..plantB
+  \node[blkGreen,below=6.2mm of blfB,minimum width=2.22cm] (mgrB) {Velocity-Free Mgr.~\eqref{eq:rhodot}\\{\tiny $\dot\rho_k=\max\{[-c_\rho]^+_{\rho_k},\,\bar v_c\!-\!\lambda_\rho s_k\}$}};
+  \node[blkBlue,below=6.2mm of plantB,xshift=-0.42cm,minimum width=2.40cm] (filtB) {Passive Filter~\eqref{eq:filter}--\eqref{eq:omega}\\$\dot\vartheta_i=-\alpha(\vartheta_i+\beta x_i)$\\$\omega_i=\vartheta_i+\beta x_i$};
+
+  % Jalur maju utama
+  \draw[arr] (refB) -- (sumB1);
+  \draw[arr] (sumB1) -- node[above,font=\tiny]{$e_{xk,\phi}$} (blfB);
+  \draw[arr] (blfB) -- node[above,font=\tiny]{$q_i$} (sumB2);
+  \draw[arr] (sumB2) -- node[above,font=\tiny]{$u_i$} (plantB);
+
+  % Titik keluaran x_i dengan ruang lega ke kanan filtB
+  \draw[arr] (plantB.east) -- ++(0.65,0) coordinate (outB) node[right,font=\tiny]{$x_i$};
+  \coordinate (tapB) at ($(plantB.east)+(0.32,0)$);
+  \fill (tapB) circle (1.1pt);
+
+  % Cabang biru masuk ke Passive Filter (horizontal jelas) & keluar langsung ke sumB2
+  \draw[arrBlue] (tapB) |- (filtB.east);
+  \draw[arrBlue] ($(filtB.north)+(-0.62,0)$) |- ($(sumB2.south)+(0,-0.25)$) -- node[right,font=\tiny,text=ieeeBlue!90!black]{$k_d\omega_i$} (sumB2.south);
+
+  % Panah hijau dari Manager ke BLF Gradient
+  \draw[arr,draw=ieeeGreen!85!black] (mgrB.north) -- node[left=1pt,font=\tiny,text=ieeeGreen!85!black]{$R_k\!=\!d_{\max}\!+\!\rho_k$} (blfB.south);
+
+  % Jalur umpan balik posisi x_i, x_j dari bawah ke sumB1 dan mgrB
+  \coordinate (botB) at ($(filtB.south)+(0,-0.32)$);
+  \draw[arr] (tapB) |- (botB) -| node[pos=0.25,below,font=\tiny,text=ieeeBlue!90!black]{positions $x_i,x_j$ only (no $v_i,v_j$, no Hessian $H_k$, no $\dot d_k$)} node[pos=0.94,left,font=\tiny]{$-$} (sumB1.south);
+  \draw[arr,draw=ieeeGreen!85!black] (mgrB.south |- botB) -- (mgrB.south);
+  \fill (mgrB.south |- botB) circle (1.1pt);
+  \end{scope}
+\end{tikzpicture}
+\caption{Overview of the proposed position-only OMRS framework: (a) active edges maintain $d_{\min}<d_k<d_{\max}$ while prospective edges use an elastic upper bound $d_{\max}+\rho_k(t)$ for joins and bridges; (b) each robot runs the one-line law $u_i=-q_i-k_d\omega_i$ with a single first-order passive filter and a distance-only relaxation manager.}\label{fig:arch}
+\end{figure*}
+
+\subsection{Velocity-Free Prospective Relaxation and Open-Team Manager}\label{sec:manager}
+When a robot joins from beyond $d_{\max}$ or a bridge is formed before a departure, the formation manager activates prospective edges $\varepsilon_k\in\E_\phi^p$ with relaxed upper bounds $R_k(t)=d_{\max}+\rho_k(t)$, combined potential $\Wb_\phi\coloneqq\sum_{\E_\phi}\W_{k,\phi}+\sum_{\E_\phi^p}\W_{k,\phi}^\rho$, and upper-bound safety margin $s_k(t)\coloneqq d_{\max}+\rho_k(t)-d_k(t)$ (with $[a]^+_\rho=0$ if $\rho=0$ and $a<0$, and $a$ otherwise).
+
+To contract $\rho_k(t)\to 0$ safely without measuring $\dot d_k$, we choose a design energy level $c\in(0,\bar c)$ below the minimum saddle level $\bar c\coloneqq\min_{\phi\in\Pset}\Wb_{t,\phi}(e^*_{t,\phi})>0$, define the constant a~priori relative-speed bound
+\begin{equation}\label{eq:vbarc}
+\bar v_c \coloneqq 2\sqrt{c},
+\end{equation}
+initialize $\rho_k(t_a)=\max\{0,\,d_k(t_a)-d_{\max}+\epsilon_\rho\}$ ($\epsilon_\rho>0$, so $s_k(t_a)\ge\epsilon_\rho>0$), and govern $\rho_k(t)$ purely from $d_k(t)=\norm{x_i(t)-x_j(t)}$:
+\begin{equation}\label{eq:rhodot}
+\dot\rho_k = \max\!\bigl\{\,[-c_\rho]^+_{\rho_k},\;\bar v_c - \lambda_\rho s_k\,\bigr\},
+\end{equation}
+with nominal rate $c_\rho>0$ and $\lambda_\rho>\bar v_c/\bigl(d_{\max}-\max_{\phi,k}\norm{\delta^d_{k,\phi}}\bigr)$. Thus~\eqref{eq:rhodot} contracts $d_{\max}+\rho_k(t)$ at rate $c_\rho$ when $s_k$ is ample, while the brake $\bar v_c-\lambda_\rho s_k$ protects $s_k>0$ and turns negative near $\norm{\delta^d_{k,\phi}}$ so $\rho_k\to 0$ in finite time. The bound $\norm{\dot d_k}\le\bar v_c$ is established without circularity in Section~\ref{sec:analysis}.
+
+\emph{Join and Make-Before-Break Leave Protocols:} Adopting the connectivity-preserving topology rules of~\cite[Sec.~III-B]{sekercioglu2026safe}, a joining robot $r$ attaches via nonempty $\E_r^p\subseteq\{(r,j):j\in\V_{\hat\phi}\}$ and initializes
+\begin{equation}\label{eq:join_init}
+\vartheta_r(t_a) = -\beta x_r(t_a) \implies \omega_r(t_a) = 0,
+\end{equation}
+preventing any initial damping impulse; once $\rho_k=0$ on all $k\in\E_r^p$, robot $r$ and $\E_r^p$ become established. When an articulation robot $r$ requests to leave ($\G_{\hat\phi}\setminus\{r\}$ disconnected), $r$ is held while prospective bridges $\E_r^b$ contract via~\eqref{eq:rhodot}, and is released simultaneously upon bridge activation at $\rho_k=0$ (\emph{make-before-break}, Fig.~\ref{fig:reconfig}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.84,transform shape]
+  % --- Panel (a): Elastic fence ---
+  \node[font=\scriptsize\bfseries,anchor=west] at (-0.15,2.68) {(a) Velocity-free elastic fence~\eqref{eq:rhodot}};
+  \draw[arr] (0,0.05) -- (4.35,0.05) node[right,font=\tiny]{$t$};
+  \draw[arr] (0,0.05) -- (0,2.30) node[left,font=\tiny]{dist.};
+  \draw[ieeeBlue,dotted,line width=0.8pt] (0,1.25) -- (4.05,1.25) node[right,font=\tiny,text=ieeeBlue]{$d_{\max}$};
+  \draw[ieeeGreen,dashed,line width=0.65pt] (0,0.68) -- (4.05,0.68) node[right,font=\tiny,text=ieeeGreen]{$\norm{\delta^d_k}$};
+  \draw[ieeeOrange,line width=1.15pt]
+    (0.18,2.10) -- (1.25,1.78) .. controls (1.9,1.60) and (2.4,1.38) .. (2.95,1.25) -- (4.05,1.25);
+  \draw[black,line width=1.05pt]
+    (0.18,1.62) .. controls (0.8,1.48) and (1.3,1.32) .. (1.85,1.04)
+                .. controls (2.45,0.80) and (3.1,0.72) .. (4.05,0.70);
+  \draw[<->,ieeeRed,line width=0.75pt] (1.35,1.29) -- (1.35,1.74);
+  \node[font=\tiny,text=ieeeRed,fill=white,inner sep=0.6pt,right] at (1.42,1.46) {$s_k\!>\!0$};
+  \node[font=\tiny,text=ieeeOrange,above right] at (0.20,2.04) {$d_{\max}+\rho_k(t)$};
+  \node[font=\tiny,text=black,below] at (0.68,1.34) {$d_k(t)$};
+  \fill[ieeeGreen] (2.95,1.25) circle (1.7pt);
+  \node[font=\tiny,text=ieeeGreen,above right] at (2.82,1.28) {$\rho_k\!=\!0$};
+
+  % --- Panel (b): Make-before-break ---
+  \begin{scope}[xshift=5.15cm]
+  \node[font=\scriptsize\bfseries,anchor=west] at (-0.15,2.68) {(b) Make-before-break leave};
+  % Step 1
+  \node[font=\tiny,anchor=west,text=ieeeGray] at (-0.15,2.32) {1. Articulation robot 2 requests leave:};
+  \coordinate (a1) at (0.45,1.94); \coordinate (a2) at (1.65,1.94); \coordinate (a3) at (2.85,1.94);
+  \draw[line width=0.8pt] (a1)--(a2)--(a3);
+  \node[draw=black,circle,fill=white,inner sep=1.0pt,font=\tiny\bfseries] at (a1) {1};
+  \node[draw=ieeeRed,circle,fill=ieeeRed!12,inner sep=1.0pt,font=\tiny\bfseries,text=ieeeRed] at (a2) {2};
+  \node[draw=black,circle,fill=white,inner sep=1.0pt,font=\tiny\bfseries] at (a3) {3};
+
+  % Step 2
+  \node[font=\tiny,anchor=west,text=ieeeGray] at (-0.15,1.50) {2. Hold 2; shrink bridge $(1,3)$ via~\eqref{eq:rhodot}:};
+  \coordinate (b1) at (0.45,1.12); \coordinate (b2) at (1.65,1.12); \coordinate (b3) at (2.85,1.12);
+  \draw[line width=0.8pt] (b1)--(b2)--(b3);
+  \draw[ieeeOrange,dashed,line width=0.9pt] (b1) to[bend right=19] node[below=0pt,font=\tiny,text=ieeeOrange]{$\rho_k\to 0$} (b3);
+  \node[draw=black,circle,fill=white,inner sep=1.0pt,font=\tiny\bfseries] at (b1) {1};
+  \node[draw=ieeeRed,circle,fill=ieeeRed!12,inner sep=1.0pt,font=\tiny\bfseries,text=ieeeRed] at (b2) {2};
+  \node[draw=black,circle,fill=white,inner sep=1.0pt,font=\tiny\bfseries] at (b3) {3};
+
+  % Step 3
+  \node[font=\tiny,anchor=west,text=ieeeGray] at (-0.15,0.34) {3. $\rho_k=0$: activate $(1,3)$, release 2:};
+  \coordinate (c1) at (0.75,0.00); \coordinate (c3) at (2.55,0.00);
+  \draw[ieeeGreen,line width=1.15pt] (c1)--(c3);
+  \node[draw=black,circle,fill=white,inner sep=1.0pt,font=\tiny\bfseries] at (c1) {1};
+  \node[draw=black,circle,fill=white,inner sep=1.0pt,font=\tiny\bfseries] at (c3) {3};
+  \end{scope}
+\end{tikzpicture}
+\caption{Velocity-free reconfiguration manager: (a) the elastic upper bound $d_{\max}+\rho_k(t)$ contracts to $d_{\max}$ while $\bar v_c-\lambda_\rho s_k$ preserves $s_k(t)>0$ without $\dot d_k$; (b) make-before-break departure preserves connectivity.}\label{fig:reconfig}
+\end{figure}

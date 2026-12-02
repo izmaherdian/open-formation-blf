@@ -1,6 +1,6 @@
 """Skenario 01: Verifikasi BLF, 1 filter pasif orde-1, energi V_0, dan Lema 4.1.
 
-Rujukan derivasi/laporan-derivasi-v1.tex:
+Rujukan derivation/derivation-report-v1.tex:
 - Definisi 2.1, Pers. (2.1)-(2.2): W_k, gradien, Hessian, titik pelana c_bar_k
 - Hukum kontrol 2.1, Pers. (2.3)-(2.5): filter pasif & u_i = -q_i - k_d omega_i
 - Lema 4.1, Pers. (4.4)-(4.6): kappa_under ||q||^2 <= W_t <= kappa_bar ||q||^2, ||H|| <= M_H
@@ -165,9 +165,9 @@ def main() -> None:
     ax1.axhline(p.c_level, color=PALETTE["purple"], ls="-.", lw=0.85, label=rf"$c={p.c_level:.2f}$")
     ax1.axhline(c_bar_k, color=PALETTE["gray"], ls=":", lw=0.85, label=rf"$\bar{{c}}_k={c_bar_k:.2f}$")
     ax1.set_ylim(-0.1, 4.5)
-    ax1.set_xlabel(r"Jarak antar-robot $d_k$ (m)")
-    ax1.set_ylabel(r"Energi BLF $\tilde{W}_k$")
-    ax1.set_title("(a) Profil Weighted Recentered BLF")
+    ax1.set_xlabel(r"Inter-robot distance $d_k$ (m)")
+    ax1.set_ylabel(r"BLF potential $\tilde{W}_k$")
+    ax1.set_title("(a) Weighted Recentered BLF Profile")
     ax1.legend(loc="upper center", ncol=2, frameon=True, framealpha=0.9)
 
     ax2.plot(ds, cs_prof, color=PALETTE["dark"], label=r"$c_k(d_k^2, d_{\max})$")
@@ -177,9 +177,9 @@ def main() -> None:
     ax2.axvline(p.d_min, color=PALETTE["red"], ls="--", lw=0.9)
     ax2.axvline(p.d_max, color=PALETTE["orange"], ls="--", lw=0.9)
     ax2.set_ylim(-15.0, 15.0)
-    ax2.set_xlabel(r"Jarak antar-robot $d_k$ (m)")
-    ax2.set_ylabel(r"Koefisien radial $c_k$")
-    ax2.set_title("(b) Gaya Dinding Radial ($<0$ tolak, $>0$ tarik)")
+    ax2.set_xlabel(r"Inter-robot distance $d_k$ (m)")
+    ax2.set_ylabel(r"Radial coefficient $c_k$")
+    ax2.set_title(r"(b) Radial Barrier Coefficient ($<0$ repel, $>0$ attract)")
     ax2.legend(loc="upper left", frameon=True, framealpha=0.9)
 
     fig1.tight_layout()
@@ -206,47 +206,47 @@ def main() -> None:
     fig2, axes = plt.subplots(2, 2, figsize=(COL2, 4.3))
 
     ax = axes[0, 0]
-    ax.plot(res_nodamp["t"], res_nodamp["dist"], color=PALETTE["red"], ls="--", label=r"Tanpa filter ($k_d=0$)")
-    ax.plot(res_hi["t"], res_hi["dist"], color=PALETTE["blue"], label=r"Filter pasif (awal dekat $d_{\max}$)")
-    ax.plot(res_lo["t"], res_lo["dist"], color=PALETTE["green"], label=r"Filter pasif (awal dekat $d_{\min}$)")
+    ax.plot(res_nodamp["t"], res_nodamp["dist"], color=PALETTE["red"], ls="--", label=r"No filter ($k_d=0$)")
+    ax.plot(res_hi["t"], res_hi["dist"], color=PALETTE["blue"], label=r"Passive filter (start near $d_{\max}$)")
+    ax.plot(res_lo["t"], res_lo["dist"], color=PALETTE["green"], label=r"Passive filter (start near $d_{\min}$)")
     ax.axhline(p.d_max, color=PALETTE["orange"], ls=":", lw=0.9)
     ax.axhline(p.d_min, color=PALETTE["red"], ls=":", lw=0.9)
     ax.axhline(b_len, color=PALETTE["gray"], ls="-.", lw=0.8)
     ax.set_ylabel(r"$d_k(t)$ (m)")
-    ax.set_title("(a) Jarak Antar-Robot")
+    ax.set_title("(a) Inter-Robot Distance")
     ax.legend(loc="best", frameon=True, framealpha=0.9)
 
     ax = axes[0, 1]
-    ax.plot(res_nodamp["t"], res_nodamp["v0"], color=PALETTE["red"], ls="--", label=r"$V_0$ tanpa filter (kekal)")
-    ax.plot(res_hi["t"], res_hi["v0"], color=PALETTE["blue"], label=r"$V_0$ filter (dekat $d_{\max}$)")
-    ax.plot(res_lo["t"], res_lo["v0"], color=PALETTE["green"], label=r"$V_0$ filter (dekat $d_{\min}$)")
-    ax.set_ylabel(r"Energi $V_0(t)$")
-    ax.set_title(r"(b) Energi Mekanik + Filter $V_0$ (Pers. 4.9)")
+    ax.plot(res_nodamp["t"], res_nodamp["v0"], color=PALETTE["red"], ls="--", label=r"$V_0$ without filter (conserved)")
+    ax.plot(res_hi["t"], res_hi["v0"], color=PALETTE["blue"], label=r"$V_0$ with filter (near $d_{\max}$)")
+    ax.plot(res_lo["t"], res_lo["v0"], color=PALETTE["green"], label=r"$V_0$ with filter (near $d_{\min}$)")
+    ax.set_ylabel(r"Energy $V_0(t)$")
+    ax.set_title(r"(b) Mechanical + Filter Energy $V_0$")
     ax.legend(loc="best", frameon=True, framealpha=0.9)
 
     ax = axes[1, 0]
-    ax.plot(res_hi["t"][2:-2], res_hi["v0dot_num"][2:-2], color=PALETTE["blue"], lw=1.4, label=r"$\Delta V_0/\Delta t$ numerik")
+    ax.plot(res_hi["t"][2:-2], res_hi["v0dot_num"][2:-2], color=PALETTE["blue"], lw=1.4, label=r"Numerical $\Delta V_0/\Delta t$")
     ax.plot(
         res_hi["t"][2:-2],
         res_hi["v0dot_an"][2:-2],
         color=PALETTE["orange"],
         ls="--",
         lw=1.1,
-        label=r"$-\frac{k_d\alpha}{\beta}\|\omega\|^2$ (Pers. 4.10)",
+        label=r"$-\frac{k_d\alpha}{\beta}\|\omega\|^2$ (analytical)",
     )
-    ax.set_xlabel(r"Waktu $t$ (s)")
+    ax.set_xlabel(r"Time $t$ (s)")
     ax.set_ylabel(r"$\dot V_0(t)$")
-    ax.set_title(r"(c) Disipasi Energi Pers. (4.10)")
+    ax.set_title(r"(c) Passive Energy Dissipation Rate")
     ax.legend(loc="best", frameon=True, framealpha=0.9)
 
     ax = axes[1, 1]
     mask = res_hi["q2"] > 1e-8
-    ax.semilogy(res_hi["t"][mask], res_hi["w"][mask], color=PALETTE["dark"], label=r"$\tilde{W}_k(t)$ aktual")
+    ax.semilogy(res_hi["t"][mask], res_hi["w"][mask], color=PALETTE["dark"], label=r"Actual $\tilde{W}_k(t)$")
     ax.semilogy(res_hi["t"][mask], local.kappa_bar * res_hi["q2"][mask], color=PALETTE["blue"], ls="--", label=r"$\bar{\kappa}(c)\|q\|^2$")
     ax.semilogy(res_hi["t"][mask], local.kappa_under * res_hi["q2"][mask], color=PALETTE["orange"], ls="--", label=r"$\underline{\kappa}(c)\|q\|^2$")
-    ax.set_xlabel(r"Waktu $t$ (s)")
-    ax.set_ylabel("Energi (skala log)")
-    ax.set_title("(d) Pita Kuadratik Lema 4.1(a)")
+    ax.set_xlabel(r"Time $t$ (s)")
+    ax.set_ylabel("Energy (log scale)")
+    ax.set_title("(d) Local Quadratic Bounds (Lemma 1)")
     ax.legend(loc="best", frameon=True, framealpha=0.9)
 
     fig2.tight_layout()

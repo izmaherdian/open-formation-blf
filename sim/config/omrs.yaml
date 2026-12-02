@@ -1,4 +1,4 @@
-# Parameter simulasi open-formation-blf (mengacu derivasi/laporan-derivasi-v1.tex)
+# Parameter simulasi open-formation-blf (mengacu derivation/derivation-report-v1.tex)
 # Setiap besaran wajib memiliki nominal, source, dan status (verified | design | assumption).
 
 geometry:

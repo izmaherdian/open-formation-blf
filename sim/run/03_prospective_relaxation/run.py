@@ -1,6 +1,6 @@
 """Skenario 03: Verifikasi Hukum Relaksasi Prospective Edge Bebas Kecepatan (Hukum 3.1 & Lema 5.3).
 
-Rujukan derivasi/laporan-derivasi-v1.tex:
+Rujukan derivation/derivation-report-v1.tex:
 - Pers. (3.1): batas laju jarak desain v_bar_c = 2 * sqrt(c)
 - Hukum kontrol 3.1, Pers. (3.2): drho_k/dt = max([-c_rho]^+_{rho_k}, v_bar_c - lambda_rho * s_k)
 - Lema 5.3(a): s_k(t) >= s_k(0) * exp(-lambda_rho * t) > 0 tanpa mengukur d_dot
@@ -162,10 +162,10 @@ def main() -> None:
 
     # Gambar 1: Pagar elastis d_max + rho_k(t) vs d_k(t) dan |d_dot| vs v_bar_c
     fig1, (ax1, ax2) = plt.subplots(2, 1, figsize=(COL2, 4.1), sharex=True)
-    ax1.plot(ts, p.d_max + res_nom["rho"], color=PALETTE["orange"], lw=1.5, label=r"Pagar elastis $d_{\max}+\rho_k(t)$ ($d_0=2.20$ m)")
-    ax1.plot(ts, res_nom["d"], color=PALETTE["blue"], lw=1.35, label=r"Jarak aktual $d_k(t)$ ($d_0=2.20$ m)")
-    ax1.plot(ts, p.d_max + res_far["rho"], color=PALETTE["purple"], ls="--", lw=1.1, label=r"Pagar elastis ($d_0=2.80$ m)")
-    ax1.plot(ts, res_far["d"], color=PALETTE["green"], ls="--", lw=1.1, label=r"Jarak aktual ($d_0=2.80$ m)")
+    ax1.plot(ts, p.d_max + res_nom["rho"], color=PALETTE["orange"], lw=1.5, label=r"Relaxed bound $d_{\max}+\rho_k(t)$ ($d_0=2.20$ m)")
+    ax1.plot(ts, res_nom["d"], color=PALETTE["blue"], lw=1.35, label=r"Distance $d_k(t)$ ($d_0=2.20$ m)")
+    ax1.plot(ts, p.d_max + res_far["rho"], color=PALETTE["purple"], ls="--", lw=1.1, label=r"Relaxed bound ($d_0=2.80$ m)")
+    ax1.plot(ts, res_far["d"], color=PALETTE["green"], ls="--", lw=1.1, label=r"Distance $d_k(t)$ ($d_0=2.80$ m)")
     ax1.axhline(p.d_max, color=PALETTE["red"], ls=":", lw=0.9, label=r"$d_{\max}=1.65$ m")
     ax1.axhline(b_len, color=PALETTE["gray"], ls="-.", lw=0.85, label=r"$b=1.25$ m")
     if np.isfinite(t_act_nom):
@@ -177,16 +177,16 @@ def main() -> None:
             arrowprops={"arrowstyle": "->", "lw": 0.7},
             fontsize=7.5,
         )
-    ax1.set_ylabel("Jarak (m)")
-    ax1.set_title("(a) Penyusutan Pagar Elastis Bebas Kecepatan (Hukum Kontrol 3.1)")
+    ax1.set_ylabel("Distance (m)")
+    ax1.set_title("(a) Velocity-Free Prospective Edge Contraction")
     ax1.legend(loc="upper right", ncol=2, fontsize=6.8, frameon=True, framealpha=0.9)
 
     ax2.plot(ts, res_nom["d_dot_abs"], color=PALETTE["blue"], label=r"$|\dot d_k(t)|$ ($d_0=2.20$ m)")
     ax2.plot(ts, res_far["d_dot_abs"], color=PALETTE["green"], ls="--", label=r"$|\dot d_k(t)|$ ($d_0=2.80$ m)")
-    ax2.axhline(p.v_bar_c, color=PALETTE["red"], ls="--", lw=1.0, label=rf"Batas teori $\bar{{v}}_c = 2\sqrt{{c}} = {p.v_bar_c:.2f}$ m/s")
-    ax2.set_xlabel(r"Waktu $t$ (s)")
+    ax2.axhline(p.v_bar_c, color=PALETTE["red"], ls="--", lw=1.0, label=rf"Theoretical bound $\bar{{v}}_c = 2\sqrt{{c}} = {p.v_bar_c:.2f}$ m/s")
+    ax2.set_xlabel(r"Time $t$ (s)")
     ax2.set_ylabel(r"$|\dot d_k|$ (m/s)")
-    ax2.set_title(r"(b) Verifikasi Batas Kecepatan Relatif Pers. (3.1)")
+    ax2.set_title(r"(b) Relative Distance Rate vs. Energy Bound $\bar{v}_c$")
     ax2.legend(loc="upper right", frameon=True, framealpha=0.9)
 
     fig1.tight_layout()
@@ -198,12 +198,12 @@ def main() -> None:
 
     s0 = float(res_nom["s"][0])
     s_lb = s0 * np.exp(-p.lambda_rho * ts)
-    ax1.plot(ts, res_nom["s"], color=PALETTE["green"], lw=1.4, label=r"Margin aktual $s_k(t)$")
-    ax1.plot(ts, s_lb, color=PALETTE["red"], ls="--", lw=1.1, label=r"Batas bawah $s_k(0)e^{-\lambda_\rho t}$")
+    ax1.plot(ts, res_nom["s"], color=PALETTE["green"], lw=1.4, label=r"Actual margin $s_k(t)$")
+    ax1.plot(ts, s_lb, color=PALETTE["red"], ls="--", lw=1.1, label=r"Lower bound $s_k(0)e^{-\lambda_\rho t}$")
     ax1.axhline(0.0, color=PALETTE["gray"], lw=0.7)
-    ax1.set_xlabel(r"Waktu $t$ (s)")
+    ax1.set_xlabel(r"Time $t$ (s)")
     ax1.set_ylabel(r"Margin $s_k(t)$ (m)")
-    ax1.set_title("(a) Invariansi Margin Lema 5.3(a)")
+    ax1.set_title("(a) Margin Positivity Invariance (Lemma 4)")
     ax1.legend(loc="lower right", frameon=True, framealpha=0.9)
 
     sweep_rows: list[list[str]] = []
@@ -227,7 +227,7 @@ def main() -> None:
         t_a = float(r_l["t_active"][0])
         s_min_val = float(np.min(r_l["s"]))
         lb_ok = bool(np.all(r_l["s"] >= r_l["s"][0] * np.exp(-lam * ts) - 1e-6))
-        ax2.plot(ts, r_l["rho"], color=cols[idx], label=rf"$\lambda_\rho={lam:.2f}$ ($t_{{\mathrm{{aktif}}}}={t_a:.2f}$ s)")
+        ax2.plot(ts, r_l["rho"], color=cols[idx], label=rf"$\lambda_\rho={lam:.2f}$ ($t_{{\mathrm{{act}}}}={t_a:.2f}$ s)")
         sweep_rows.append(
             [
                 f"{lam:.2f}" + (" *" if abs(lam - p.lambda_rho) < 1e-9 else ""),
@@ -238,9 +238,9 @@ def main() -> None:
             ]
         )
 
-    ax2.set_xlabel(r"Waktu $t$ (s)")
-    ax2.set_ylabel(r"Relaksasi $\rho_k(t)$ (m)")
-    ax2.set_title(r"(b) Pengaruh $\lambda_\rho$ terhadap Waktu Aktif")
+    ax2.set_xlabel(r"Time $t$ (s)")
+    ax2.set_ylabel(r"Relaxation $\rho_k(t)$ (m)")
+    ax2.set_title(r"(b) Effect of $\lambda_\rho$ on Activation Time")
     ax2.legend(loc="upper right", fontsize=7.0, frameon=True, framealpha=0.9)
 
     fig2.tight_layout()

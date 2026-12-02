@@ -1,0 +1,44 @@
+% Makro notasi & lingkungan teorema untuk paper IEEE L-CSS (pdflatex-compatible)
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Nset}{\mathcal{N}}
+\newcommand{\Pset}{\mathcal{P}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\W}{\widetilde{W}}
+\newcommand{\Wb}{\overline{W}}
+\newcommand{\Hcal}{\mathcal{H}}
+\newcommand{\norm}[1]{\lvert #1 \rvert}
+\newcommand{\mnorm}[1]{\lVert #1 \rVert_2}
+
+% Palet warna IEEE konsisten dengan gambar simulasi Matplotlib
+\definecolor{ieeeBlue}{RGB}{0,90,170}
+\definecolor{ieeeRed}{RGB}{204,51,17}
+\definecolor{ieeeGreen}{RGB}{0,138,69}
+\definecolor{ieeeOrange}{RGB}{217,95,2}
+\definecolor{ieeeGray}{RGB}{100,100,100}
+
+% Lingkungan teorema standar IEEE
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newtheorem{remark}{Remark}
+
+% Gaya TikZ bersama untuk diagram konseptual
+\tikzset{
+  blk/.style={draw=black!85,line width=0.65pt,fill=white,rounded corners=1.5pt,
+              align=center,inner sep=3pt,font=\scriptsize},
+  blkRed/.style={blk,draw=ieeeRed!90!black,fill=ieeeRed!7},
+  blkBlue/.style={blk,draw=ieeeBlue!90!black,fill=ieeeBlue!7},
+  blkGreen/.style={blk,draw=ieeeGreen!85!black,fill=ieeeGreen!7},
+  blkOrange/.style={blk,draw=ieeeOrange!90!black,fill=ieeeOrange!8},
+  sum/.style={draw=black!85,circle,inner sep=1pt,minimum size=3.4mm,font=\tiny,fill=white},
+  arr/.style={->,>=Stealth,line width=0.65pt},
+  arrRed/.style={arr,draw=ieeeRed!90!black,dashed},
+  arrBlue/.style={arr,draw=ieeeBlue!90!black},
+  pics/agent/.style={code={
+    \draw[line width=0.75pt,fill=white] (0,0) circle (0.14);
+    \fill[#1] (0,0) circle (0.045);}},
+  pics/agent/.default=black
+}

@@ -22,7 +22,7 @@ for _p in (str(SIM_ROOT), str(RUN_ROOT)):
         sys.path.insert(0, _p)
 
 from _common import PALETTE, out_dir, setup_ieee_style  # noqa: E402
-from baseline_kth_adapter import convert_ours_point_mass_to_metrics, run_kth_baseline  # noqa: E402
+from baseline_sekercioglu_adapter import convert_ours_point_mass_to_metrics, run_kth_baseline  # noqa: E402
 from core.params import load_params  # noqa: E402
 from core.world import run_open_formation  # noqa: E402
 
@@ -46,8 +46,8 @@ def render_side_by_side(kth_m, ours_m, folder: Path, fps: int = 20, max_frames: 
         for f_i, k in enumerate(idxs):
             fig = plt.figure(figsize=(9.2, 4.3), dpi=135)
             panels = [
-                (fig.add_subplot(1, 2, 1, projection="3d"), kth_m, "KTH 2026 (v0: v_i, v_j + Hessian)"),
-                (fig.add_subplot(1, 2, 2, projection="3d"), ours_m, "Kita (v1: Posisi Saja + 1 Filter Pasif)"),
+                (fig.add_subplot(1, 2, 1, projection="3d"), kth_m, "Şekercioğlu et al. [1] (v_i, v_j + Hessian)"),
+                (fig.add_subplot(1, 2, 2, projection="3d"), ours_m, "Proposed (Position-Only + Passive Filter)"),
             ]
             for ax, m, subtitle in panels:
                 pk = m.positions[k]
@@ -83,20 +83,20 @@ def render_side_by_side(kth_m, ours_m, folder: Path, fps: int = 20, max_frames: 
                 d_hi = m.max_active_edge_dist[k]
                 ax.set_title(f"{subtitle}\nd_edge: [{d_lo:.2f}, {d_hi:.2f}] m | ||e||={m.formation_error[k]:.3f} m", fontsize=8.0)
 
-            fig.suptitle(f"Perbandingan 7 Robot 3D — t = {ours_m.t[k]:5.2f} s", fontsize=9.5, fontweight="bold")
+            fig.suptitle(f"7-Robot 3D Open-Formation Comparison — t = {ours_m.t[k]:5.2f} s", fontsize=9.5, fontweight="bold")
             fig.tight_layout(rect=[0.0, 0.0, 1.0, 0.94])
             fp = tmp_dir / f"frame_{f_i:04d}.png"
             fig.savefig(fp, dpi=135)
             plt.close(fig)
             pngs.append(fp)
 
-        gif_path = folder / "anim_07_kth_vs_ours.gif"
+        gif_path = folder / "anim_07_sekercioglu_vs_ours.gif"
         imgs = [Image.open(p).convert("P", palette=Image.ADAPTIVE) for p in pngs]
         imgs[0].save(gif_path, save_all=True, append_images=imgs[1:], duration=int(round(1000.0 / fps)), loop=0)
 
         mp4_path: Path | None = None
         if shutil.which("ffmpeg") is not None:
-            mp4_path = folder / "anim_07_kth_vs_ours.mp4"
+            mp4_path = folder / "anim_07_sekercioglu_vs_ours.mp4"
             subprocess.run(
                 [
                     "ffmpeg", "-y", "-framerate", str(fps),

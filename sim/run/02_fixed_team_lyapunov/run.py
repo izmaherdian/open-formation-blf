@@ -1,6 +1,6 @@
 """Skenario 02: Strict Lyapunov Function & Peluruhan Eksponensial pada Tim Tetap 5 Robot 3D.
 
-Rujukan derivasi/laporan-derivasi-v1.tex:
+Rujukan derivation/derivation-report-v1.tex:
 - Bab 4.1, Pers. (4.1)-(4.3): edge-Laplacian L_{e,t} > 0, q = (E_t kron I_3) grad W_bar_t
 - Lema 4.1, Pers. (4.4)-(4.6): batas lokal kappa_under, kappa_bar, M_H pada Omega_{c,phi}
 - Bab 5.1, Lema 5.1, Pers. (5.1)-(5.2): (1 - delta_V) V_0 <= V_phi <= (1 + delta_V) V_0
@@ -193,20 +193,20 @@ def main() -> None:
         ax1.plot(ts, sim["dists"][:, idx], color=colors[idx], label=f"({i},{j})")
     ax1.axhline(p.d_max, color=PALETTE["red"], ls="--", lw=0.85, label=r"$d_{\min}, d_{\max}$")
     ax1.axhline(p.d_min, color=PALETTE["red"], ls="--", lw=0.85)
-    ax1.set_xlabel(r"$t$ (s)")
+    ax1.set_xlabel(r"Time $t$ (s)")
     ax1.set_ylabel(r"$d_k(t)$ (m)")
-    ax1.set_title("(a) Jarak 4 Edge Aktif")
+    ax1.set_title("(a) Active Edge Distances")
     ax1.legend(loc="best", ncol=2, frameon=True, framealpha=0.85)
 
     ax2.semilogy(ts, np.maximum(sim["e_norm"], 1e-8), color=PALETTE["blue"])
-    ax2.set_xlabel(r"$t$ (s)")
+    ax2.set_xlabel(r"Time $t$ (s)")
     ax2.set_ylabel(r"$\|e_x(t)\|$ (m)")
-    ax2.set_title("(b) Error Formasi (skala log)")
+    ax2.set_title("(b) Formation Error (log scale)")
 
     ax3.plot(ts, sim["u_max_t"], color=PALETTE["dark"])
-    ax3.set_xlabel(r"$t$ (s)")
+    ax3.set_xlabel(r"Time $t$ (s)")
     ax3.set_ylabel(r"$\max_i \|u_i(t)\|$ ($\mathrm{m/s^2}$)")
-    ax3.set_title("(c) Puncak Percepatan Kontrol")
+    ax3.set_title("(c) Peak Control Acceleration")
 
     fig1.tight_layout()
     save_figure(fig1, folder, "fig_01_fixed_team_state")
@@ -219,34 +219,34 @@ def main() -> None:
         (1.0 + sc.delta_v) * v0_arr,
         color=PALETTE["blue"],
         alpha=0.16,
-        label=rf"Pita $(1\pm\delta_V)V_0$ ($\delta_V={sc.delta_v:.4f}$)",
+        label=rf"Band $(1\pm\delta_V)V_0$ ($\delta_V={sc.delta_v:.4f}$)",
     )
-    ax1.plot(ts, v0_arr, color=PALETTE["orange"], ls="--", label=r"$V_{0,\phi}(t)$ (punya segmen datar)")
+    ax1.plot(ts, v0_arr, color=PALETTE["orange"], ls="--", label=r"$V_{0,\phi}(t)$ (non-strict energy)")
     ax1.plot(ts, v_arr, color=PALETTE["blue"], lw=1.35, label=r"$V_\phi(t)$ (strict Lyapunov)")
     ax1.set_xlim(0.0, 10.0)
-    ax1.set_xlabel(r"Waktu $t$ (s)")
-    ax1.set_ylabel("Nilai fungsi Lyapunov")
-    ax1.set_title("(a) Kesetaraan Lema 5.1 (Pers. 5.2)")
+    ax1.set_xlabel(r"Time $t$ (s)")
+    ax1.set_ylabel("Lyapunov function value")
+    ax1.set_title("(a) Quadratic Equivalence (Lemma 2)")
     ax1.legend(loc="upper right", frameon=True, framealpha=0.9)
 
-    ax2.semilogy(ts, np.maximum(v_arr, 1e-10), color=PALETTE["green"], lw=1.4, label=r"$V_\phi(t)$ aktual")
+    ax2.semilogy(ts, np.maximum(v_arr, 1e-10), color=PALETTE["green"], lw=1.4, label=r"Actual $V_\phi(t)$")
     ax2.semilogy(
         ts,
         np.maximum(env_exp, 1e-10),
         color=PALETTE["red"],
         ls="--",
-        label=rf"Amplop teori $V_\phi(0)e^{{-\gamma_\phi t}}$ ($\gamma_\phi={sc.gamma_phi:.4f}$)",
+        label=rf"Theoretical bound $V_\phi(0)e^{{-\gamma_\phi t}}$ ($\gamma_\phi={sc.gamma_phi:.4f}$)",
     )
     ax2.semilogy(
         ts,
         np.maximum(v_arr[0] * np.exp(-gamma_emp * ts), 1e-10),
         color=PALETTE["gray"],
         ls=":",
-        label=rf"Fit empiris ($\hat{{\gamma}}={gamma_emp:.2f}\ \mathrm{{s}}^{{-1}}$)",
+        label=rf"Empirical fit ($\hat{{\gamma}}={gamma_emp:.2f}\ \mathrm{{s}}^{{-1}}$)",
     )
-    ax2.set_xlabel(r"Waktu $t$ (s)")
-    ax2.set_ylabel(r"$V_\phi(t)$ (skala log)")
-    ax2.set_title("(b) Peluruhan Eksponensial Lema 5.2 (Pers. 5.4)")
+    ax2.set_xlabel(r"Time $t$ (s)")
+    ax2.set_ylabel(r"$V_\phi(t)$ (log scale)")
+    ax2.set_title("(b) Exponential Decay (Lemma 3)")
     ax2.legend(loc="lower left", frameon=True, framealpha=0.9)
 
     fig2.tight_layout()
@@ -291,13 +291,13 @@ def main() -> None:
             ]
         )
 
-    ax1.set_xlabel(r"$t$ (s)")
+    ax1.set_xlabel(r"Time $t$ (s)")
     ax1.set_ylabel(r"$\|e_x(t)\|$ (m)")
-    ax1.set_title("(a) Sensitivitas Error Formasi")
+    ax1.set_title("(a) Formation Error Sensitivity")
     ax1.legend(loc="lower left", fontsize=6.5, frameon=True, framealpha=0.88)
-    ax2.set_xlabel(r"$t$ (s)")
+    ax2.set_xlabel(r"Time $t$ (s)")
     ax2.set_ylabel(r"$\max_i \|u_i(t)\|$ ($\mathrm{m/s^2}$)")
-    ax2.set_title("(b) Sensitivitas Usaha Kontrol")
+    ax2.set_title("(b) Control Effort Sensitivity")
     fig3.tight_layout()
     save_figure(fig3, folder, "fig_03_param_sweep")
 

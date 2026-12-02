@@ -20,7 +20,7 @@ from constrained_omrs import (  # noqa: E402
     default_open_formation_scenario,
     simulate as kth_simulate,
 )
-from baseline_kth_adapter import (  # noqa: E402
+from baseline_sekercioglu_adapter import (  # noqa: E402
     run_kth_baseline,
     run_ours_on_quadrotor,
 )

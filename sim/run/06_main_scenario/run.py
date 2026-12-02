@@ -1,6 +1,6 @@
 """Skenario 06: Skenario Utama Tim Terbuka 7 Robot 3D (123 s, Teorema 6.1).
 
-Rujukan derivasi/laporan-derivasi-v1.tex:
+Rujukan derivation/derivation-report-v1.tex:
 - Bab 1-3: 5 robot awal -> 2 join (robot 5 di t=8 s, robot 6 di t=25 s, masing-masing 2 edges)
   -> 3 make-before-break leave (robot 2 di t=51 s, robot 1 di t=73 s, robot 3 di t=95 s).
 - Definisi 6.1 & Teorema 6.1, Pers. (6.4)-(6.5): jaminan keselamatan penuh d_min < d_k < d_max,
@@ -125,15 +125,15 @@ def main() -> None:
     fig1, axes = plt.subplots(3, 1, figsize=(COL2, 5.6), sharex=True)
 
     ax = axes[0]
-    ax.plot(ts, res.max_active_edge_dist, color=PALETTE["blue"], lw=1.25, label=r"$\max_k d_k(t)$ edge aktif")
-    ax.plot(ts, res.min_active_edge_dist, color=PALETTE["green"], lw=1.25, label=r"$\min_k d_k(t)$ edge aktif")
+    ax.plot(ts, res.max_active_edge_dist, color=PALETTE["blue"], lw=1.25, label=r"$\max_k d_k(t)$ active edges")
+    ax.plot(ts, res.min_active_edge_dist, color=PALETTE["green"], lw=1.25, label=r"$\min_k d_k(t)$ active edges")
     ax.plot(
         ts,
         res.min_all_controlled_pair_dist,
         color=PALETTE["purple"],
         ls=":",
         lw=1.0,
-        label=r"$\min_{i\ne j} d_{ij}(t)$ seluruh pasangan tim",
+        label=r"$\min_{i\neq j} d_{ij}(t)$ all team pairs",
     )
     ax.axhline(p.d_max, color=PALETTE["red"], ls="--", lw=0.9, label=r"$d_{\min}=0.45, d_{\max}=1.65$ m")
     ax.axhline(p.d_min, color=PALETTE["red"], ls="--", lw=0.9)
@@ -141,8 +141,8 @@ def main() -> None:
         if aud.kind in ("join_activate", "leave_complete"):
             c_ev = PALETTE["orange"] if aud.kind == "join_activate" else PALETTE["gray"]
             ax.axvline(aud.time, color=c_ev, ls="-.", lw=0.75, alpha=0.7)
-    ax.set_ylabel("Jarak (m)")
-    ax.set_title("(a) Jaminan Keselamatan Jarak Sepanjang Misi 7 Robot 3D (123 s)")
+    ax.set_ylabel("Distance (m)")
+    ax.set_title("(a) Distance Safety Guarantees Throughout 7-Robot 3D Mission (123 s)")
     ax.legend(loc="upper right", ncol=2, fontsize=6.8, frameon=True, framealpha=0.9)
 
     ax = axes[1]
@@ -152,7 +152,7 @@ def main() -> None:
             c_ev = PALETTE["orange"] if aud.kind == "join_activate" else PALETTE["gray"]
             ax.axvline(aud.time, color=c_ev, ls="-.", lw=0.75, alpha=0.7)
     ax.set_ylabel(r"$\|e_x(t)\|$ (m)")
-    ax.set_title("(b) Error Formasi (skala log)")
+    ax.set_title("(b) Formation Error (Log Scale)")
 
     ax = axes[2]
     ax.plot(ts, res.v0, color=PALETTE["blue"], lw=1.25, label=r"$V_{0,\sigma(t)}(t)$")
@@ -161,9 +161,9 @@ def main() -> None:
         if aud.kind in ("join_activate", "leave_complete"):
             c_ev = PALETTE["orange"] if aud.kind == "join_activate" else PALETTE["gray"]
             ax.axvline(aud.time, color=c_ev, ls="-.", lw=0.75, alpha=0.7)
-    ax.set_xlabel(r"Waktu $t$ (s)")
-    ax.set_ylabel("Energi")
-    ax.set_title("(c) Evolusi Energi Mekanik & BLF Lintas Mode")
+    ax.set_xlabel(r"Time $t$ (s)")
+    ax.set_ylabel("Energy")
+    ax.set_title("(c) Mechanical and BLF Energy Evolution Across Switching Modes")
     ax.legend(loc="upper right", frameon=True, framealpha=0.9)
 
     fig1.tight_layout()
@@ -172,10 +172,10 @@ def main() -> None:
     # Gambar 2: Potret 4 momen kunci formasi (t=6s, t=22s, t=48s, t=120s) dalam 3D
     snap_times = [6.0, 22.0, 48.0, 120.0]
     snap_titles = [
-        "(a) t = 6 s (5 robot awal)",
-        "(b) t = 22 s (+robot 5 aktif)",
-        "(c) t = 48 s (7 robot penuh)",
-        "(d) t = 120 s (4 robot pasca 3 leave)",
+        "(a) t = 6 s (5 initial robots)",
+        "(b) t = 22 s (+robot 5 active)",
+        "(c) t = 48 s (7 full robots)",
+        "(d) t = 120 s (4 robots post-leaves)",
     ]
     fig2 = plt.figure(figsize=(COL2, 4.5))
     for p_idx, (t_snap, stitle) in enumerate(zip(snap_times, snap_titles)):

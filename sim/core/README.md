@@ -1,8 +1,8 @@
 # `sim/core/` — Mesin Simulasi Inti (`open-formation-blf`)
 
-Seluruh berkas di folder ini murni berisi rumus teori dan integrator numerik (tidak pernah menulis hasil ke disk). Setiap berkas memetakan langsung satu komponen dari `derivasi/laporan-derivasi-v1.tex`:
+Seluruh berkas di folder ini murni berisi rumus teori dan integrator numerik (tidak pernah menulis hasil ke disk). Setiap berkas memetakan langsung satu komponen dari `derivation/derivation-report-v1.tex`:
 
-| Berkas | Isi utama | Rujukan `derivasi/laporan-derivasi-v1.tex` |
+| Berkas | Isi utama | Rujukan `derivation/derivation-report-v1.tex` |
 |---|---|---|
 | `params.py` | Pemuat `config/omrs.yaml` + konstanta turunan ($\bar v_c$, syarat $\lambda_\rho$) | Bab 1–3, Pers. `(3.1)` & Hukum 3.1 |
 | `barrier.py` | *Weighted Recentered BLF* $\tilde W_k$, gradien $\nabla\tilde W_k$, Hessian $H_k$ (analisis saja), level titik pelana $\bar c_k$ | Bab 2.2 (Def. 2.1, Pers. `2.1`–`2.2`), Bab 4.2 (Lema 4.1) |

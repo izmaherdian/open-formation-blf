@@ -1,4 +1,4 @@
-"""Mesin simulasi inti open-formation-blf (mengacu derivasi/laporan-derivasi-v1.tex)."""
+"""Mesin simulasi inti open-formation-blf (mengacu derivation/derivation-report-v1.tex)."""
 
 from .barrier import (
     edge_blf_hessian,

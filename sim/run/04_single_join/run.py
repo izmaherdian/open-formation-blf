@@ -1,6 +1,6 @@
 """Skenario 04: Protokol Join Tunggal (5 -> 6 robot, 100% teori murni v1).
 
-Rujukan derivasi/laporan-derivasi-v1.tex:
+Rujukan derivation/derivation-report-v1.tex:
 - Bab 3.2: inisialisasi filter pendatang theta_r(t_a) = -beta x_r(t_a) => omega_r(t_a) = 0,
   kontinuitas v_i dan omega_i untuk tim bertahan.
 - Bab 6.1, Pers. (6.1)-(6.3): lonjakan energi V_{0,phi}(t_l^+) <= V_{0,hat_phi}(t_l^-) + Theta_0
@@ -147,31 +147,31 @@ def main() -> None:
     for edge in ((0, 1), (1, 2), (2, 3), (3, 4)):
         d_e = np.linalg.norm(res.positions[:, edge[0]] - res.positions[:, edge[1]], axis=1)
         ax1.plot(ts, d_e, color=PALETTE["blue"], alpha=0.72, lw=1.0)
-    ax1.plot([], [], color=PALETTE["blue"], lw=1.1, label="Edge aktif awal (0..4)")
+    ax1.plot([], [], color=PALETTE["blue"], lw=1.1, label="Initial active edges (0..4)")
 
     p_cols = [PALETTE["orange"], PALETTE["green"]]
     for idx, edge in enumerate(join_edges):
         d_e = np.linalg.norm(res.positions[:, edge[0]] - res.positions[:, edge[1]], axis=1)
         rho_e = np.array([h[edge][0] if edge in h else 0.0 for h in res.prospective_edges_history])
         m_on = ts >= j_start.time
-        ax1.plot(ts[m_on], d_e[m_on], color=p_cols[idx], lw=1.4, label=f"Edge join {edge}")
+        ax1.plot(ts[m_on], d_e[m_on], color=p_cols[idx], lw=1.4, label=f"Join edge {edge}")
         ax1.plot(ts[m_on], p.d_max + rho_e[m_on], color=p_cols[idx], ls="--", lw=1.1, label=rf"$d_{{\max}}+\rho_{{{edge}}}$")
 
     ax1.axhline(p.d_max, color=PALETTE["red"], ls=":", lw=0.9, label=r"$d_{\min}, d_{\max}$")
     ax1.axhline(p.d_min, color=PALETTE["red"], ls=":", lw=0.9)
     ax1.axvline(j_start.time, color=PALETTE["gray"], ls="-.", lw=0.85)
     ax1.axvline(j_act.time, color=PALETTE["purple"], ls="-.", lw=0.85)
-    ax1.set_ylabel("Jarak (m)")
-    ax1.set_title("(a) Jarak Edge Aktif dan Pagar Elastis Join Robot 5")
+    ax1.set_ylabel("Distance (m)")
+    ax1.set_title("(a) Active Edge Distances and Prospective Relaxation (Robot 5 Join)")
     ax1.legend(loc="upper right", ncol=2, fontsize=6.8, frameon=True, framealpha=0.9)
 
     ax2.plot(ts, res.v0, color=PALETTE["orange"], ls="--", lw=1.2, label=r"$V_{0,\phi}(t)$")
     ax2.plot(ts, v_str_arr, color=PALETTE["blue"], lw=1.35, label=r"$V_\phi(t)$ (strict Lyapunov)")
-    ax2.axvline(j_start.time, color=PALETTE["gray"], ls="-.", lw=0.85, label=f"Mulai join ($t={j_start.time:.1f}$ s)")
-    ax2.axvline(j_act.time, color=PALETTE["purple"], ls="-.", lw=0.85, label=f"Aktif resmi ($t={j_act.time:.2f}$ s)")
-    ax2.set_xlabel(r"Waktu $t$ (s)")
-    ax2.set_ylabel("Energi Lyapunov")
-    ax2.set_title(r"(b) Profil Energi & Lonjakan Switch Pers. (6.1)-(6.2)")
+    ax2.axvline(j_start.time, color=PALETTE["gray"], ls="-.", lw=0.85, label=f"Join start ($t={j_start.time:.1f}$ s)")
+    ax2.axvline(j_act.time, color=PALETTE["purple"], ls="-.", lw=0.85, label=f"Edge activation ($t={j_act.time:.2f}$ s)")
+    ax2.set_xlabel(r"Time $t$ (s)")
+    ax2.set_ylabel("Lyapunov energy")
+    ax2.set_title("(b) Energy Evolution and Switching Jump")
     ax2.legend(loc="upper right", ncol=2, fontsize=7.0, frameon=True, framealpha=0.9)
 
     fig1.tight_layout()
@@ -179,20 +179,20 @@ def main() -> None:
 
     # Gambar 2: Kontinuitas filter omega & error formasi
     fig2, (ax1, ax2) = plt.subplots(1, 2, figsize=(COL2, 2.45))
-    ax1.plot(ts, np.linalg.norm(res.omega[:, 5], axis=1), color=PALETTE["orange"], lw=1.4, label=r"$\|\omega_5(t)\|$ (pendatang)")
-    ax1.plot(ts, np.linalg.norm(res.omega[:, 4], axis=1), color=PALETTE["blue"], lw=1.1, label=r"$\|\omega_4(t)\|$ (bertahan)")
+    ax1.plot(ts, np.linalg.norm(res.omega[:, 5], axis=1), color=PALETTE["orange"], lw=1.4, label=r"$\|\omega_5(t)\|$ (joining)")
+    ax1.plot(ts, np.linalg.norm(res.omega[:, 4], axis=1), color=PALETTE["blue"], lw=1.1, label=r"$\|\omega_4(t)\|$ (surviving)")
     ax1.axvline(j_start.time, color=PALETTE["gray"], ls="-.", lw=0.85)
-    ax1.set_xlabel(r"$t$ (s)")
+    ax1.set_xlabel(r"Time $t$ (s)")
     ax1.set_ylabel(r"$\|\omega_i(t)\|$")
-    ax1.set_title(r"(a) Inisialisasi $\omega_5(t_a)=0$ & Kontinuitas")
+    ax1.set_title(r"(a) Filter Initialization $\omega_5(t_a)=0$ & Continuity")
     ax1.legend(loc="upper right", frameon=True, framealpha=0.9)
 
     ax2.semilogy(ts, np.maximum(res.formation_error, 1e-7), color=PALETTE["green"], lw=1.3)
     ax2.axvline(j_start.time, color=PALETTE["gray"], ls="-.", lw=0.85)
     ax2.axvline(j_act.time, color=PALETTE["purple"], ls="-.", lw=0.85)
-    ax2.set_xlabel(r"$t$ (s)")
+    ax2.set_xlabel(r"Time $t$ (s)")
     ax2.set_ylabel(r"$\|e_x(t)\|$ (m)")
-    ax2.set_title("(b) Error Formasi 5 -> 6 Robot")
+    ax2.set_title("(b) Formation Error (5 to 6 Robots)")
 
     fig2.tight_layout()
     save_figure(fig2, folder, "fig_02_filter_and_error")

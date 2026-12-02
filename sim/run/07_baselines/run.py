@@ -24,7 +24,7 @@ for _p in (str(SIM_ROOT), str(RUN_ROOT), str(RUN_ROOT / "06_main_scenario")):
         sys.path.insert(0, _p)
 
 from _common import COL2, PALETTE, out_dir, save_figure, setup_ieee_style, write_log  # noqa: E402
-from baseline_kth_adapter import (  # noqa: E402
+from baseline_sekercioglu_adapter import (  # noqa: E402
     build_kth_3d_scenario,
     convert_ours_point_mass_to_metrics,
     run_kth_baseline,
@@ -74,31 +74,31 @@ def main() -> None:
 
     fig1, axes = plt.subplots(3, 1, figsize=(COL2, 5.7), sharex=True)
     ax = axes[0]
-    ax.plot(kth_pm.t, kth_pm.max_active_edge_dist, color=PALETTE["orange"], ls="--", lw=1.15, label=r"KTH v0: $\max d_k$")
-    ax.plot(kth_pm.t, kth_pm.min_active_edge_dist, color=PALETTE["orange"], ls=":", lw=1.05, label=r"KTH v0: $\min d_k$")
-    ax.plot(ours_pm.t, ours_pm.max_active_edge_dist, color=PALETTE["blue"], lw=1.25, label=r"Kita v1: $\max d_k$")
-    ax.plot(ours_pm.t, ours_pm.min_active_edge_dist, color=PALETTE["green"], lw=1.25, label=r"Kita v1: $\min d_k$")
+    ax.plot(kth_pm.t, kth_pm.max_active_edge_dist, color=PALETTE["orange"], ls="--", lw=1.15, label="Şekercioğlu [1]: max d_k")
+    ax.plot(kth_pm.t, kth_pm.min_active_edge_dist, color=PALETTE["orange"], ls=":", lw=1.05, label="Şekercioğlu [1]: min d_k")
+    ax.plot(ours_pm.t, ours_pm.max_active_edge_dist, color=PALETTE["blue"], lw=1.25, label=r"Proposed: $\max d_k$")
+    ax.plot(ours_pm.t, ours_pm.min_active_edge_dist, color=PALETTE["green"], lw=1.25, label=r"Proposed: $\min d_k$")
     ax.axhline(p.d_max, color=PALETTE["red"], ls="--", lw=0.85)
     ax.axhline(p.d_min, color=PALETTE["red"], ls="--", lw=0.85)
-    ax.set_ylabel("Jarak (m)")
-    ax.set_title("(a) Perbandingan Keselamatan Jarak 7 Robot 3D (point_mass, 123 s)")
+    ax.set_ylabel("Distance (m)")
+    ax.set_title("(a) Active-Edge Distance Safety Comparison: 7-Robot 3D Point-Mass (123 s)")
     ax.legend(loc="upper right", ncol=2, fontsize=6.8, frameon=True, framealpha=0.9)
 
     ax = axes[1]
-    ax.semilogy(kth_pm.t, np.maximum(kth_pm.formation_error, 1e-7), color=PALETTE["orange"], ls="--", lw=1.2, label="KTH 2026 (v0, backstepping + v + Hessian)")
-    ax.semilogy(ours_pm.t, np.maximum(ours_pm.formation_error, 1e-7), color=PALETTE["blue"], lw=1.25, label="Kita (v1, posisi saja + 1 filter pasif)")
-    ax.set_ylabel(r"$\|e_x(t)\|$ (m)")
-    ax.set_title("(b) Error Formasi (skala log)")
+    ax.semilogy(kth_pm.t, np.maximum(kth_pm.formation_error, 1e-7), color=PALETTE["orange"], ls="--", lw=1.2, label="Şekercioğlu et al. [1] (backstepping + velocity + Hessian)")
+    ax.semilogy(ours_pm.t, np.maximum(ours_pm.formation_error, 1e-7), color=PALETTE["blue"], lw=1.25, label="Proposed (position-only + passive filter)")
+    ax.set_ylabel(r"$|e_x(t)|$ (m)")
+    ax.set_title("(b) Formation Error (Log Scale)")
     ax.legend(loc="lower left", fontsize=7.0, frameon=True, framealpha=0.9)
 
     ax = axes[2]
     u_kth = np.max(np.linalg.norm(kth_pm.controls, axis=2), axis=1)
     u_ours = np.max(np.linalg.norm(ours_pm.controls, axis=2), axis=1)
-    ax.semilogy(kth_pm.t, np.maximum(u_kth, 1e-4), color=PALETTE["orange"], ls="--", lw=1.15, label=rf"KTH v0 (puncak {kth_pm.max_control_norm:.1f} $\mathrm{{m/s^2}}$)")
-    ax.semilogy(ours_pm.t, np.maximum(u_ours, 1e-4), color=PALETTE["blue"], lw=1.25, label=rf"Kita v1 (puncak {ours_pm.max_control_norm:.1f} $\mathrm{{m/s^2}}$)")
-    ax.set_xlabel(r"Waktu $t$ (s)")
-    ax.set_ylabel(r"$\max_i \|u_i\|$ ($\mathrm{m/s^2}$)")
-    ax.set_title("(c) Puncak Percepatan Kontrol (skala log)")
+    ax.semilogy(kth_pm.t, np.maximum(u_kth, 1e-4), color=PALETTE["orange"], ls="--", lw=1.15, label=f"Şekercioğlu [1] (peak {kth_pm.max_control_norm:.1f} m/s²)")
+    ax.semilogy(ours_pm.t, np.maximum(u_ours, 1e-4), color=PALETTE["blue"], lw=1.25, label=f"Proposed (peak {ours_pm.max_control_norm:.1f} m/s²)")
+    ax.set_xlabel(r"Time $t$ (s)")
+    ax.set_ylabel(r"$\max_i |u_i|$ ($\mathrm{m/s^2}$)")
+    ax.set_title("(c) Peak Control Acceleration (Log Scale)")
     ax.legend(loc="upper right", fontsize=7.0, frameon=True, framealpha=0.9)
 
     fig1.tight_layout()
@@ -118,36 +118,36 @@ def main() -> None:
     )
 
     fig2, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(COL2, 2.55))
-    ax1.plot(kth_q.t, kth_q.max_active_edge_dist, color=PALETTE["orange"], ls="--", lw=1.1, label="KTH v0 (maks/min)")
+    ax1.plot(kth_q.t, kth_q.max_active_edge_dist, color=PALETTE["orange"], ls="--", lw=1.1, label="Şekercioğlu [1] (max/min)")
     ax1.plot(kth_q.t, kth_q.min_active_edge_dist, color=PALETTE["orange"], ls=":", lw=1.0)
-    ax1.plot(ours_q.t, ours_q.max_active_edge_dist, color=PALETTE["blue"], lw=1.2, label="Kita v1 (maks/min)")
+    ax1.plot(ours_q.t, ours_q.max_active_edge_dist, color=PALETTE["blue"], lw=1.2, label="Proposed (max/min)")
     ax1.plot(ours_q.t, ours_q.min_active_edge_dist, color=PALETTE["green"], lw=1.2)
     ax1.axhline(p.d_max, color=PALETTE["red"], ls="--", lw=0.8)
     ax1.axhline(p.d_min, color=PALETTE["red"], ls="--", lw=0.8)
-    ax1.set_xlabel(r"$t$ (s)")
-    ax1.set_ylabel("Jarak (m)")
-    ax1.set_title("(a) 6-DoF: Jarak Edge Aktif")
-    ax1.legend(loc="lower right", fontsize=6.5, frameon=True, framealpha=0.88)
+    ax1.set_xlabel(r"Time $t$ (s)")
+    ax1.set_ylabel("Distance (m)")
+    ax1.set_title("(a) 6-DoF: Active-Edge Distance")
+    ax1.legend(loc="lower right", fontsize=6.2, frameon=True, framealpha=0.88)
 
-    ax2.semilogy(kth_q.t, np.maximum(kth_q.formation_error, 1e-7), color=PALETTE["orange"], ls="--", lw=1.15, label="KTH v0")
-    ax2.semilogy(ours_q.t, np.maximum(ours_q.formation_error, 1e-7), color=PALETTE["blue"], lw=1.2, label="Kita v1")
-    ax2.set_xlabel(r"$t$ (s)")
-    ax2.set_ylabel(r"$\|e_x(t)\|$ (m)")
-    ax2.set_title("(b) 6-DoF: Error Formasi")
-    ax2.legend(loc="lower left", fontsize=6.8, frameon=True, framealpha=0.88)
+    ax2.semilogy(kth_q.t, np.maximum(kth_q.formation_error, 1e-7), color=PALETTE["orange"], ls="--", lw=1.15, label="Şekercioğlu et al. [1]")
+    ax2.semilogy(ours_q.t, np.maximum(ours_q.formation_error, 1e-7), color=PALETTE["blue"], lw=1.2, label="Proposed")
+    ax2.set_xlabel(r"Time $t$ (s)")
+    ax2.set_ylabel(r"$|e_x(t)|$ (m)")
+    ax2.set_title("(b) 6-DoF: Formation Error")
+    ax2.legend(loc="lower left", fontsize=6.4, frameon=True, framealpha=0.88)
 
     # Bar chart efisiensi komputasi & usaha kontrol
-    cats = ["Waktu\n(ms/step)", "Puncak |u|\n(x0.1 m/s²)", "Attitude\n(x0.1 deg)"]
+    cats = ["Compute\n(ms/step)", "Peak |u|\n(x0.1 m/s²)", "Attitude\n(x0.1 deg)"]
     vals_kth = [kth_q.avg_ctrl_step_ms, 0.1 * kth_q.max_control_norm, 0.1 * kth_q.max_attitude_error_deg]
     vals_ours = [ours_q.avg_ctrl_step_ms, 0.1 * ours_q.max_control_norm, 0.1 * ours_q.max_attitude_error_deg]
     x_pos = np.arange(len(cats))
     w_bar = 0.34
-    ax3.bar(x_pos - w_bar / 2, vals_kth, width=w_bar, color=PALETTE["orange"], alpha=0.85, label="KTH v0")
-    ax3.bar(x_pos + w_bar / 2, vals_ours, width=w_bar, color=PALETTE["blue"], alpha=0.88, label="Kita v1")
+    ax3.bar(x_pos - w_bar / 2, vals_kth, width=w_bar, color=PALETTE["orange"], alpha=0.85, label="Şekercioğlu [1]")
+    ax3.bar(x_pos + w_bar / 2, vals_ours, width=w_bar, color=PALETTE["blue"], alpha=0.88, label="Proposed")
     ax3.set_xticks(x_pos)
     ax3.set_xticklabels(cats, fontsize=7.0)
-    ax3.set_title("(c) 6-DoF: Komputasi & Fisik")
-    ax3.legend(loc="upper left", fontsize=6.8, frameon=True, framealpha=0.88)
+    ax3.set_title("(c) 6-DoF: Compute & Physical")
+    ax3.legend(loc="upper left", fontsize=6.4, frameon=True, framealpha=0.88)
 
     fig2.tight_layout()
     save_figure(fig2, folder, "fig_02_quadrotor_6dof")
@@ -182,17 +182,17 @@ def main() -> None:
 
     seeds = np.arange(1, len(init_list) + 1)
     fig3, ax = plt.subplots(figsize=(COL2, 2.55))
-    ax.plot(seeds, sweep_kth_max, "o--", color=PALETTE["orange"], ms=4.5, label=r"KTH v0: $\max d_k$")
-    ax.plot(seeds, sweep_kth_min, "s:", color=PALETTE["orange"], ms=4.0, label=r"KTH v0: $\min d_k$")
-    ax.plot(seeds, sweep_ours_max, "o-", color=PALETTE["blue"], ms=4.5, label=r"Kita v1: $\max d_k$")
-    ax.plot(seeds, sweep_ours_min, "s-", color=PALETTE["green"], ms=4.0, label=r"Kita v1: $\min d_k$")
+    ax.plot(seeds, sweep_kth_max, "o--", color=PALETTE["orange"], ms=4.5, label="Şekercioğlu [1]: max d_k")
+    ax.plot(seeds, sweep_kth_min, "s:", color=PALETTE["orange"], ms=4.0, label="Şekercioğlu [1]: min d_k")
+    ax.plot(seeds, sweep_ours_max, "o-", color=PALETTE["blue"], ms=4.5, label=r"Proposed: $\max d_k$")
+    ax.plot(seeds, sweep_ours_min, "s-", color=PALETTE["green"], ms=4.0, label=r"Proposed: $\min d_k$")
     ax.axhline(p.d_max, color=PALETTE["red"], ls="--", lw=0.9, label=r"$d_{\min}=0.45, d_{\max}=1.65$ m")
     ax.axhline(p.d_min, color=PALETTE["red"], ls="--", lw=0.9)
     ax.set_xticks(seeds)
-    ax.set_xlabel("Indeks kondisi awal deterministik (1..12)")
-    ax.set_ylabel("Jarak edge aktif (m)")
-    ax.set_title("Konsistensi Jaminan Keselamatan Lintas 12 Kondisi Awal (30 s, mencakup Join Robot 5)")
-    ax.legend(loc="center right", ncol=2, fontsize=6.8, frameon=True, framealpha=0.9)
+    ax.set_xlabel("Deterministic initial-condition index (1..12)")
+    ax.set_ylabel("Active-edge distance (m)")
+    ax.set_title("Safety Consistency Across 12 Initial Conditions (30 s, Including Robot 5 Join)")
+    ax.legend(loc="center right", ncol=2, fontsize=6.5, frameon=True, framealpha=0.9)
     fig3.tight_layout()
     save_figure(fig3, folder, "fig_03_init_sweep")
 
@@ -241,7 +241,7 @@ def main() -> None:
         folder=folder,
         title="Skenario 07 — Perbandingan Head-to-Head: Kita (v1, Bebas Kecepatan) vs KTH 2026 (v0)",
         summary_lines=[
-            "Kode asli KTH dijalankan melalui submodule read-only `sim/baselines/sekercioglu` (commit `cb87f91`) via `baseline_kth_adapter.py` (teruji kesetiaan < 1e-9 m).",
+            "Kode asli Şekercioğlu et al. [1] dijalankan melalui submodule read-only `sim/baselines/sekercioglu` (commit `cb87f91`) via `baseline_sekercioglu_adapter.py` (teruji kesetiaan < 1e-9 m).",
             "Pada 6-DoF `quadrotor_rotor`, kedua metode menggunakan model rigid-body + alokasi 4 rotor + motor lag 45 ms yang identik (`quadrotor.py` KTH). Metode kita memakai kp_scale=0.50 (penskalaan potensial BLF untuk kompensasi motor lag 45 ms) dan fase takeoff-approach bebas kecepatan (sejajar `physical_service` KTH).",
         ],
         headers=["Metrik / Properti", "KTH 2026 (v0)", "Kita (v1)", "Catatan"],

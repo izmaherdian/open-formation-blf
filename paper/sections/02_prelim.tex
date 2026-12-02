@@ -1,0 +1,31 @@
+\section{Problem Formulation and Preliminaries}\label{sec:prelim}
+
+Let $\norm{\cdot}$ and $\mnorm{\cdot}$ denote the Euclidean vector norm and induced matrix $2$-norm, $\otimes$ the Kronecker product, and $I_3$ the $3\times 3$ identity. Let $\sigma:\R_{\ge 0}\to\Pset$ be a piecewise-constant right-continuous switching signal over a finite mode set $\Pset$, with switching instants $t_0<t_1<t_2<\dots$ triggered by robot joins, leaves, or edge activations. On each interval $t\in[t_l,t_{l+1})$ with active mode $\phi=\sigma(t)$, the team interacts over an undirected graph $\G_\phi=(\V_\phi,\E_\phi)$ with $N_\phi=\lvert\V_\phi\rvert$ robots, $M_\phi=\lvert\E_\phi\rvert$ established edges, neighbor sets $\Nset_{i,\phi}$, and a set of \emph{prospective edges} $\E_\phi^p$~\cite{sekercioglu2026safe}. Orienting each edge arbitrarily gives the incidence matrix $E_\phi\in\R^{N_\phi\times M_\phi}$~\cite{mesbahi2010graph}; when $\G_\phi$ is connected, partitioning $E_\phi=[E_{t,\phi}\;E_{c,\phi}]$ into a spanning tree $E_{t,\phi}$ and cycle edges $E_{c,\phi}=E_{t,\phi}T_\phi$ yields the symmetric positive definite \emph{spanning-tree edge-Laplacian} $L_{e,t,\phi}\coloneqq E_{t,\phi}^\top E_{t,\phi}>0$~\cite{zelazo2007agreement}.
+
+In mode $\phi$, each active robot $i\in\V_\phi$ obeys 3D double-integrator dynamics
+\begin{equation}\label{eq:plant}
+\dot x_i = v_i, \qquad \dot v_i = u_i, \qquad i\in\V_\phi,
+\end{equation}
+with position $x_i$, velocity $v_i$, and acceleration input $u_i\in\R^3$, stacked as $x_\phi,v_\phi,u_\phi\in\R^{3N_\phi}$.
+
+\begin{definition}[Formation Error and Safe Edge Set]\label{def:safe}
+For each edge $\varepsilon_k=(i,j)\in\E_\phi\cup\E_\phi^p$, define $\delta_k\coloneqq x_i-x_j$, $d_k\coloneqq\norm{\delta_k}$, and $e_{xk,\phi}\coloneqq\delta_k-\delta^d_{k,\phi}$ for desired offset $\delta^d_{k,\phi}\in\R^3$. Given $0<d_{\min}<d_{\max}$, the safe set for $\varepsilon_k\in\E_\phi$ is
+\begin{equation}\label{eq:safe_set}
+I_{k,\phi} \coloneqq \bigl\{\,e_{xk,\phi}\in\R^3 : d_{\min} < \norm{e_{xk,\phi}+\delta^d_{k,\phi}} < d_{\max}\,\bigr\},
+\end{equation}
+and for $\varepsilon_k\in\E_\phi^p$ with relaxation $\rho_k(t)\ge 0$, the upper bound is relaxed to $R_k(t)\coloneqq d_{\max}+\rho_k(t)$.
+\end{definition}
+
+\begin{assumption}[Initial Connectivity and Safety]\label{as:init}
+At $t_0$ ($\phi_0=\sigma(t_0)$), $\G_{\phi_0}$ is undirected and connected, and $e_{xk,\phi_0}(t_0)\in I_{k,\phi_0}$ for all $\varepsilon_k\in\E_{\phi_0}$.
+\end{assumption}
+
+\begin{assumption}[Finite Modes and Feasible Targets]\label{as:modes}
+The mode set $\Pset$ is finite, and $d_{\min}<\norm{\delta^d_{k,\phi}}<d_{\max}$ for all $\phi\in\Pset$ and $\varepsilon_k\in\E_\phi\cup\E_\phi^p$.
+\end{assumption}
+
+\begin{assumption}[Position-Only Sensing and Communication]\label{as:pos_only}
+Each robot $i\in\V_\phi$ knows only its position $x_i(t)$ and relative neighbor positions $\delta_k(t)=x_i(t)-x_j(t)$ ($j\in\Nset_{i,\phi}$). Neither local velocities $v_i(t)$ nor neighbor velocities $v_j(t)$ are measured or communicated.
+\end{assumption}
+
+\textbf{Objective:} Under Assumptions~\ref{as:init}--\ref{as:pos_only}, design a distributed position-only, Hessian-free acceleration law $u_i$ and a velocity-free relaxation law $\dot\rho_k$ ensuring that for all $t\ge t_0$, every established (resp.\ prospective) edge satisfies $d_{\min}<d_k(t)<d_{\max}$ (resp.\ $d_{\max}+\rho_k(t)$) with preserved connectivity, and the closed-loop origin is uniformly practically stable.

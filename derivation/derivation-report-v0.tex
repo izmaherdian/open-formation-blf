@@ -144,7 +144,7 @@
 \end{titlepage}
 
 \section*{Cara membaca laporan ini (Urutan belajar v0 $\to$ v1)}
-Dokumen \textbf{v0} ini membedah secara utuh penurunan teori paper acuan utama \textbf{\c{S}ekercio\u{g}lu, De Carli, \& Dimarogonas (KTH, 2026, \texttt{arXiv:2609.29939})} dari Pers.~(1) sampai Pers.~(43) beserta pemetaannya ke kode asli \texttt{sim/baselines/sekercioglu}. Setelah memahami v0 ini, lanjutkan ke \texttt{laporan-derivasi-v1.pdf} yang memaparkan metode usulan kita (\emph{velocity-free passive BLF}).
+Dokumen \textbf{v0} ini membedah secara utuh penurunan teori paper acuan utama \textbf{\c{S}ekercio\u{g}lu, De Carli, \& Dimarogonas (KTH, 2026, \texttt{arXiv:2609.29939})} dari Pers.~(1) sampai Pers.~(43) beserta pemetaannya ke kode asli \texttt{sim/baselines/sekercioglu}. Setelah memahami v0 ini, lanjutkan ke \texttt{derivation-report-v1.pdf} yang memaparkan metode usulan kita (\emph{velocity-free passive BLF}).
 
 Setiap penurunan memakai format dua kolom: \textbf{kolom kiri} menyusun rumus dengan tanda $=$, $\le$, $\ge$ lurus vertikal dan \emph{underbracket} oranye khusus \textbf{arti fisis}; \textbf{kolom kanan} memuat \textbf{grafik/diagram TikZ} plus catatan teori 2--3 baris. Tag \textbf{Jembatan ke v1} menandai bagian mana dari KTH yang dipertahankan, disederhanakan, atau ditutup celahnya di v1:
 
@@ -156,7 +156,7 @@ Tanda / Label & Artinya\\\midrule
 $\fisis{a}{arti fisis}$ & \emph{underbracket} siku oranye: \textbf{penjelasan fisis} suku tersebut\\
 $a+\coretA{b}-\coretA{b}$ & suku yang dicoret dengan \textbf{warna sama} saling meniadakan\\
 $\ktheq{12}$ & nomor persamaan asli di paper \c{S}ekercio\u{g}lu dkk.\ (2026)\\
-\colorbox{hijau!12}{\scriptsize\color{hijau!75!black}\textbf{DIPERTAHANKAN DI v1}} & kerangka KTH yang kita pakai utuh sebagai fondasi di \texttt{laporan-derivasi-v1}\\
+\colorbox{hijau!12}{\scriptsize\color{hijau!75!black}\textbf{DIPERTAHANKAN DI v1}} & kerangka KTH yang kita pakai utuh sebagai fondasi di \texttt{derivation-report-v1}\\
 \colorbox{oranye!14}{\scriptsize\color{oranye!85!black}\textbf{DIGANTI / DISEDERHANAKAN DI v1}} & bagian KTH yang kita rombak/sederhanakan di v1 (mis.\ backstepping $\to$ 1 filter pasif)\\
 \colorbox{merah!12}{\scriptsize\color{merah!80!black}\textbf{CELAH YANG DITUTUP DI v1}} & ketergantungan/kelemahan KTH yang menjadi motivasi kontribusi baru kita di v1\\
 \bottomrule
@@ -659,7 +659,7 @@ Saat mempelajari kode \texttt{constrained\_omrs}, ada empat tambahan praktis yan
 \small
 \begin{tabularx}{\linewidth}{>{\raggedright}p{3.2cm} >{\raggedright}p{4.8cm} X}
 \toprule
-Komponen & Di v0 (Paper KTH 2026) & Di v1 (\texttt{laporan-derivasi-v1.pdf})\\\midrule
+Komponen & Di v0 (Paper KTH 2026) & Di v1 (\texttt{derivation-report-v1.pdf})\\\midrule
 Plant \& graf dinamis & Double integrator~\eqref{eq:kthplant}, $\G_\phi$ & \textbf{Dipertahankan} utuh\\
 BLF \& \emph{edge-Laplacian} & Weighted recentered BLF~\eqref{eq:kthblf}, $L_{e,t,\phi}>0$ & \textbf{Dipertahankan} utuh\\
 Hukum kontrol & Backstepping ($v_i^*,\tilde v_i,u_i$) + Hessian $H_k$ + $v_i,v_j$ & \textbf{Diganti:} 1 baris $u_i=-q_i-k_d\omega_i$ + 1 filter pasif orde-1 (posisi saja)\\
@@ -671,7 +671,7 @@ Lonjakan \emph{switch} & $\Omega_{\phi,\hat\phi}=2$ (lompatan $v_i^*$) & \textbf
 \end{center}
 
 \begin{fisisbox}
-Dengan tuntasnya v0 ini, seluruh mesin teori dan rincian implementasi KTH (2026) sudah transparan. Langkah baca berikutnya adalah membuka \texttt{laporan-derivasi-v1.pdf} untuk melihat bagaimana seluruh jalur kecepatan dan Hessian pada Gambar~\ref{fig:kthblok} dapat dilepas tanpa mengorbankan jaminan keselamatan BLF maupun kestabilan TDADT.
+Dengan tuntasnya v0 ini, seluruh mesin teori dan rincian implementasi KTH (2026) sudah transparan. Langkah baca berikutnya adalah membuka \texttt{derivation-report-v1.pdf} untuk melihat bagaimana seluruh jalur kecepatan dan Hessian pada Gambar~\ref{fig:kthblok} dapat dilepas tanpa mengorbankan jaminan keselamatan BLF maupun kestabilan TDADT.
 \end{fisisbox}
 
 \end{document}

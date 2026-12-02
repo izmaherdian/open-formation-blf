@@ -1,6 +1,6 @@
 """Skenario 05: Protokol Leave Make-Before-Break (5 -> 4 robot, 100% teori murni v1).
 
-Rujukan derivasi/laporan-derivasi-v1.tex:
+Rujukan derivation/derivation-report-v1.tex:
 - Bab 3.2: robot 2 (articulation vertex) ditahan sementara jembatan (1,3) dibangun via
   Hukum kontrol 3.1 (bebas kecepatan); saat rho_{(1,3)}=0, jembatan diaktifkan & robot 2 dilepas serentak.
 - Akibat 6.1: karena seluruh edge bertahan mempertahankan target relatifnya (minimal rigid translation),
@@ -97,40 +97,40 @@ def main() -> None:
     for edge in ((0, 1), (3, 4)):
         d_e = np.linalg.norm(res.positions[:, edge[0]] - res.positions[:, edge[1]], axis=1)
         ax1.plot(ts, d_e, color=PALETTE["blue"], lw=1.05, alpha=0.8)
-    ax1.plot([], [], color=PALETTE["blue"], lw=1.1, label="Edge bertahan (0,1), (3,4)")
+    ax1.plot([], [], color=PALETTE["blue"], lw=1.1, label="Surviving edges (0,1), (3,4)")
 
     m_pre = ts <= lv_done.time
     for edge in ((1, 2), (2, 3)):
         d_e = np.linalg.norm(res.positions[:, edge[0]] - res.positions[:, edge[1]], axis=1)
         ax1.plot(ts[m_pre], d_e[m_pre], color=PALETTE["red"], ls=":", lw=1.1, alpha=0.8)
-    ax1.plot([], [], color=PALETTE["red"], ls=":", lw=1.1, label="Edge lama robot 2 (dilepas)")
+    ax1.plot([], [], color=PALETTE["red"], ls=":", lw=1.1, label="Departing robot 2 edges (released)")
 
     d_br = np.linalg.norm(res.positions[:, bridge_edge[0]] - res.positions[:, bridge_edge[1]], axis=1)
     rho_br = np.array([h[bridge_edge][0] if bridge_edge in h else 0.0 for h in res.prospective_edges_history])
     m_br = ts >= br_start.time
-    ax1.plot(ts[m_br], d_br[m_br], color=PALETTE["green"], lw=1.5, label=f"Jembatan {bridge_edge}")
+    ax1.plot(ts[m_br], d_br[m_br], color=PALETTE["green"], lw=1.5, label=f"Bridge {bridge_edge}")
     ax1.plot(ts[m_br], p.d_max + rho_br[m_br], color=PALETTE["orange"], ls="--", lw=1.2, label=rf"$d_{{\max}}+\rho_{{{bridge_edge}}}$")
     ax1.axhline(p.d_max, color=PALETTE["gray"], ls="--", lw=0.85, label=r"$d_{\min}, d_{\max}$")
     ax1.axhline(p.d_min, color=PALETTE["gray"], ls="--", lw=0.85)
     ax1.axvline(br_start.time, color=PALETTE["orange"], ls="-.", lw=0.85)
     ax1.axvline(lv_done.time, color=PALETTE["purple"], ls="-.", lw=0.85)
-    ax1.set_ylabel("Jarak (m)")
-    ax1.set_title("(a) Make-Before-Break: Jembatan (1,3) Aktif Sebelum Robot 2 Dilepas")
+    ax1.set_ylabel("Distance (m)")
+    ax1.set_title("(a) Make-Before-Break: Bridge (1,3) Activated Prior to Robot 2 Departure")
     ax1.legend(loc="upper right", ncol=2, fontsize=6.8, frameon=True, framealpha=0.9)
 
-    ax2.plot(ts, res.v0, color=PALETTE["blue"], lw=1.35, label=r"$V_{0,\phi}(t)$ (energi mekanik + filter)")
-    ax2.axvline(br_start.time, color=PALETTE["orange"], ls="-.", lw=0.85, label=f"Mulai jembatan ($t={br_start.time:.1f}$ s)")
-    ax2.axvline(lv_done.time, color=PALETTE["purple"], ls="-.", lw=0.85, label=f"Lepas robot 2 ($t={lv_done.time:.2f}$ s)")
+    ax2.plot(ts, res.v0, color=PALETTE["blue"], lw=1.35, label=r"$V_{0,\phi}(t)$ (mechanical + filter energy)")
+    ax2.axvline(br_start.time, color=PALETTE["orange"], ls="-.", lw=0.85, label=f"Bridge start ($t={br_start.time:.1f}$ s)")
+    ax2.axvline(lv_done.time, color=PALETTE["purple"], ls="-.", lw=0.85, label=f"Robot 2 leaves ($t={lv_done.time:.2f}$ s)")
     ax2.annotate(
-        rf"Akibat 6.1: $\Delta V_0 = {lv_done.v0_after - lv_done.v0_before:.4f} \leq 0$",
+        rf"Corollary 1: $\Delta V_0 = {lv_done.v0_after - lv_done.v0_before:.4f} \leq 0$",
         xy=(lv_done.time, lv_done.v0_after),
         xytext=(lv_done.time + 1.2, max(lv_done.v0_before + 0.12, 0.25)),
         arrowprops={"arrowstyle": "->", "lw": 0.75},
         fontsize=7.5,
     )
-    ax2.set_xlabel(r"Waktu $t$ (s)")
-    ax2.set_ylabel(r"Energi $V_{0,\phi}(t)$")
-    ax2.set_title(r"(b) Verifikasi Akibat 6.1: $V_{0,\phi}(t_l^+) \leq V_{0,\hat{\phi}}(t_l^-)$")
+    ax2.set_xlabel(r"Time $t$ (s)")
+    ax2.set_ylabel(r"Energy $V_{0,\phi}(t)$")
+    ax2.set_title(r"(b) Verification of Corollary 1: $V_{0,\phi}(t_l^+) \leq V_{0,\hat{\phi}}(t_l^-)$")
     ax2.legend(loc="upper right", frameon=True, framealpha=0.9)
 
     fig1.tight_layout()
@@ -141,16 +141,16 @@ def main() -> None:
     ax1.semilogy(ts, np.maximum(res.formation_error, 1e-7), color=PALETTE["blue"], lw=1.3)
     ax1.axvline(br_start.time, color=PALETTE["orange"], ls="-.", lw=0.85)
     ax1.axvline(lv_done.time, color=PALETTE["purple"], ls="-.", lw=0.85)
-    ax1.set_xlabel(r"$t$ (s)")
+    ax1.set_xlabel(r"Time $t$ (s)")
     ax1.set_ylabel(r"$\|e_x(t)\|$ (m)")
-    ax1.set_title("(a) Error Formasi 5 -> 4 Robot")
+    ax1.set_title(r"(a) Formation Error ($5 \to 4$ Robots)")
 
     n_active_t = np.sum(res.active_mask, axis=1)
-    ax2.step(ts, n_active_t, where="post", color=PALETTE["green"], lw=1.5, label="Jumlah robot aktif")
+    ax2.step(ts, n_active_t, where="post", color=PALETTE["green"], lw=1.5, label="Active robot count")
     ax2.set_ylim(0, 6)
-    ax2.set_xlabel(r"$t$ (s)")
-    ax2.set_ylabel("Jumlah robot aktif")
-    ax2.set_title(f"(b) Konektivitas 100% Terjaga (l_min={lmin_post:.3f})")
+    ax2.set_xlabel(r"Time $t$ (s)")
+    ax2.set_ylabel("Active robots")
+    ax2.set_title(rf"(b) 100% Connectivity Preserved ($\lambda_{{\min}}={lmin_post:.3f}$)")
     ax2.legend(loc="lower left", frameon=True, framealpha=0.9)
 
     fig2.tight_layout()
