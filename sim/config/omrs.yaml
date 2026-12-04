@@ -1,4 +1,4 @@
-# Parameter simulasi open-formation-blf (mengacu derivation/derivation-report-v1.tex)
+# Parameter simulasi open-formation-blf (mengacu derivation/derivation-report-v2.tex)
 # Setiap besaran wajib memiliki nominal, source, dan status (verified | design | assumption).
 
 geometry:
@@ -23,19 +23,19 @@ controller:
   #   dtheta/dt = -alpha * (theta + beta * x),  omega = theta + beta * x
   #   u_i = -q_i - k_d * omega_i
   alpha:
-    nominal: 8.0
+    nominal: 32.5
     unit: "1/s"
-    source: "Tuning nol-overshoot v1 (phase lag filter kecil; 0.00 cm overshoot di 01 & 02)"
+    source: "Tuning run/06_gain_tuning (keputusan user 4 Des 2026: overshoot <= 10 %, secepat mungkin): optimum (32.50, 9.54, 12.95) dibulatkan dengan margin; zig-zag target seragam b=1.0 m, t95 4.62 s, overshoot 9.1 % normal / 1.8 % mepet dinding"
     status: design
   beta:
-    nominal: 8.0
+    nominal: 9.5
     unit: "1/s"
-    source: "Tuning nol-overshoot v1 (gain kecepatan DC beta/alpha = 1.0)"
+    source: "Tuning run/06_gain_tuning (keputusan user 4 Des 2026: overshoot <= 10 %, secepat mungkin): optimum (32.50, 9.54, 12.95) dibulatkan dengan margin; zig-zag target seragam b=1.0 m, t95 4.62 s, overshoot 9.1 % normal / 1.8 % mepet dinding"
     status: design
   k_d:
-    nominal: 2.8
+    nominal: 13.5
     unit: "1/s"
-    source: "Tuning nol-overshoot v1 dengan rumus asli k_p=1 (0.00 cm di 01/02, 0.29 cm di 04)"
+    source: "Tuning run/06_gain_tuning (keputusan user 4 Des 2026: overshoot <= 10 %, secepat mungkin): optimum (32.50, 9.54, 12.95) dibulatkan dengan margin; zig-zag target seragam b=1.0 m, t95 4.62 s, overshoot 9.1 % normal / 1.8 % mepet dinding"
     status: design
 
 reconfiguration:
@@ -43,9 +43,9 @@ reconfiguration:
   #   v_bar_c = 2 * sqrt(c_level)
   #   drho/dt = max([-c_rho]^+_{rho}, v_bar_c - lambda_rho * s_k)
   c_level:
-    nominal: 1.50
+    nominal: 0.05
     unit: "J"
-    source: "Level desain aman c < c_bar (titik pelana ~3.3 J untuk b~1.29 m)"
+    source: "derivation-report-v2: level tangki energi; c=0,05 memberi interval aman eksak [0,78; 1,24] m untuk b=1,0 (Lema 1c). Nilai v1 = 1,50 dipakai sebagai kondisi jelek."
     status: design
   c_rho:
     nominal: 0.25
@@ -63,10 +63,10 @@ reconfiguration:
     source: "Margin awal prospective edge (selaras rho_initial_margin KTH 3D)"
     status: verified
   min_switch_dwell_time:
-    nominal: 1.0
+    nominal: 0.0
     unit: s
-    source: "Sekercioglu2026 scenario.py 3D"
-    status: verified
+    source: "v2 Teorema 1: tanpa dwell time (anggaran aditif). Nilai KTH 1,0 s (Sekercioglu2026 scenario.py 3D) hanya untuk pembanding/uji lama"
+    status: design
   # Saklar teori murni v1 vs tambahan praktis KTH
   non_edge_collision:
     nominal: false
@@ -78,6 +78,54 @@ reconfiguration:
     unit: bool
     source: "Teori murni v1 (Bab 3.2) tanpa staging asimetris"
     status: assumption
+
+v2_design:
+  # Parameter desain derivation-report-v2 (Asumsi A4-A5, Teorema 1)
+  b_chain:
+    nominal: 1.0
+    unit: m
+    source: "derivation-report-v2: jarak target rantai di tengah anulus (d_min, d_max)"
+    status: design
+  b_bridge_fence:
+    nominal: 1.48
+    unit: m
+    source: "derivation-report-v2: target jembatan dekat d_max sehingga rho_k(t_a)=0,01>0 (pagar aktif)"
+    status: design
+  admission:
+    nominal: true
+    unit: bool
+    source: "derivation-report-v2 Asumsi A4 (admisi join); false = kondisi jelek v1"
+    status: design
+  w_eps:
+    nominal: 0.002
+    unit: "J"
+    source: "derivation-report-v2 Asumsi A4: batas W_k(t_a) per edge saat admisi"
+    status: design
+  v_join:
+    nominal: 0.05
+    unit: "m/s"
+    source: "derivation-report-v2 Asumsi A4: batas kecepatan robot pendatang saat admisi"
+    status: design
+  bridge_target_mode:
+    nominal: formation
+    unit: "-"
+    source: "derivation-report-v2 Asumsi A5: target jembatan dari x^d (formation); 'projected' = cara v1/KTH"
+    status: design
+  staging_speed:
+    nominal: 0.6
+    unit: "m/s"
+    source: "Pengendali lokal fase staging (di luar jaminan teorema), kecepatan jelajah maksimum"
+    status: design
+  budget_gate:
+    nominal: true
+    unit: bool
+    source: "derivation-report-v2 Teorema 1: event (join/jembatan) hanya jalan bila B + Theta_l < c; termasuk admisi jembatan (W_k <= w_eps)"
+    status: design
+  parallel_joins:
+    nominal: true
+    unit: bool
+    source: "Desain v2: banyak pendatang boleh staging & diadmisi bersamaan (anggaran aditif, tanpa dwell time)"
+    status: design
 
 lyapunov:
   delta_v_target:

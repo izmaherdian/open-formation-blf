@@ -1,0 +1,800 @@
+% !TEX program = xelatex
+% Presentasi Minimalis v2 (16:9): Lato + Fira Math
+% Dek 16 slide: masalah, model, BLF, kontrol, bukti, manajer formasi, Teorema 1, tanpa dwell time
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% --- 1 keluarga font sans-serif minimalis: Lato (teks) + Fira Math (rumus) ---
+\usefonttheme{professionalfonts}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb,mathtools,cancel}
+\usepackage[math-style=ISO,bold-style=ISO]{unicode-math}
+\setsansfont[
+  BoldFont={Lato Bold},
+  ItalicFont={Lato Italic},
+  BoldItalicFont={Lato Bold Italic}
+]{Lato}
+\setmainfont[
+  BoldFont={Lato Bold},
+  ItalicFont={Lato Italic},
+  BoldItalicFont={Lato Bold Italic}
+]{Lato}
+\setmonofont[Scale=0.84]{DejaVu Sans Mono}
+\setmathfont[Scale=0.98]{STIX Two Math}
+
+\usepackage{booktabs,array}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+
+% --- Margin lapang (160mm x 90mm -> textwidth = 142mm) ---
+\setbeamersize{text margin left=9mm, text margin right=9mm}
+\setbeamertemplate{navigation symbols}{}
+
+% --- Palet tenang: putih polos + tinta arang + abu tipis + 1 aksen biru tua ---
+\definecolor{ink}{HTML}{1A1A1A}
+\definecolor{muted}{HTML}{5F6368}
+\definecolor{rulegray}{HTML}{D4D7DC}
+\definecolor{accent}{HTML}{1B4965}
+\definecolor{softtint}{HTML}{F6F8FA}
+\definecolor{danger}{HTML}{8B2635}
+% warna & simbol robot dari derivation-report-v2 (dipakai Gambar 1.1 di slide 2)
+\definecolor{merah}{RGB}{185,35,35}
+\definecolor{biru}{RGB}{25,85,165}
+\definecolor{hijau}{RGB}{20,120,55}
+\definecolor{ungu}{RGB}{115,40,155}
+
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{itemize item}{fg=accent}
+\setbeamercolor{itemize subitem}{fg=muted}
+\setbeamertemplate{itemize items}[circle]
+\setlength{\leftmargini}{1.15em}
+
+% --- Status penulisan paper halus di pojok kanan atas ---
+\newcommand{\slidestatus}{}
+\newcommand{\setstatus}[1]{\gdef\slidestatus{#1}}
+
+% --- Frametitle minimalis 1 baris + garis tipis ---
+\setbeamertemplate{frametitle}{%
+  \vspace*{3.2mm}%
+  \begin{minipage}{\textwidth}
+    \noindent
+    {\fontsize{11.5}{13.5}\selectfont\bfseries\color{ink}\insertframetitle}%
+    \hfill
+    \mbox{\scriptsize\itshape\color{muted}\slidestatus}\\[-2pt]
+    {\color{rulegray}\rule{\textwidth}{0.45pt}}
+  \end{minipage}
+  \vspace*{1.2mm}%
+  \gdef\slidestatus{}%
+}
+
+% --- Footline tipis ---
+\setbeamertemplate{footline}{%
+  \ifnum\insertframenumber>1
+    \hspace*{9mm}%
+    {\scriptsize\color{muted}Velocity-Free Safe Formation Control of OMRS}%
+    \hfill
+    {\scriptsize\color{muted}\insertframenumber\,/\,\inserttotalframenumber}%
+    \hspace*{9mm}%
+    \vspace*{2.8mm}%
+  \fi
+}
+
+% --- Makro matematika selaras paper/macros.tex ---
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\Pset}{\mathcal{P}}
+\newcommand{\Nset}{\mathcal{N}}
+\newcommand{\W}{\widetilde{W}}
+\newcommand{\Wb}{\overline{W}}
+\newcommand{\Hcal}{\mathcal{H}}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\newcommand{\mnorm}[1]{\lVert #1 \rVert_2}
+\newcommand{\cA}[1]{{\color{merah}\cancel{\color{ink}#1}}}
+\newcommand{\cB}[1]{{\color{biru}\cancel{\color{ink}#1}}}
+\newcommand{\Seker}{\c{S}ekercio\u{g}lu \emph{et al.}}
+
+% --- Baris tipis parameter desain / simulasi (tanpa kotak norak) ---
+\newcommand{\paramline}[1]{%
+  \par\vspace{3pt}%
+  {\color{rulegray}\rule{\linewidth}{0.35pt}}\\[-1pt]%
+  {\fontsize{7.2}{9.2}\selectfont\color{muted}#1}%
+}
+
+% --- Gaya TikZ garis minimalis ---
+\tikzset{
+  arr/.style={->,>=Stealth,line width=0.75pt,draw=ink},
+  arrA/.style={->,>=Stealth,line width=0.95pt,draw=accent},
+  arrD/.style={->,>=Stealth,line width=0.85pt,draw=danger},
+  box/.style={draw=ink,rounded corners=1.5pt,fill=white,line width=0.6pt,align=center,font=\scriptsize,inner sep=4pt},
+  boxA/.style={draw=accent,rounded corners=1.5pt,fill=softtint,line width=0.8pt,align=center,font=\scriptsize,inner sep=4pt},
+  rnode/.style={draw=ink,circle,fill=white,inner sep=1.7pt,font=\scriptsize\bfseries,line width=0.8pt},
+  rnodeA/.style={draw=accent,circle,fill=softtint,inner sep=1.7pt,font=\scriptsize\bfseries,text=accent,line width=0.9pt},
+  sum/.style={draw=ink,circle,fill=white,inner sep=1.2pt,font=\scriptsize\bfseries,line width=0.65pt},
+  pics/agen/.style={code={
+    \draw[line width=0.85pt,fill=white] (0,0) circle (0.19);
+    \fill[#1] (0,0) circle (0.055);}},
+  pics/agen/.default=black
+}
+
+
+\begin{document}
+
+% ==============================================================================
+% DEK UTAMA (16 slide)
+% ==============================================================================
+
+% ------------------------------------------------------------------ 1. SAMPUL
+\begin{frame}[plain]
+  \vspace*{16mm}
+  {\fontsize{19}{24}\selectfont\bfseries\color{ink} Velocity-Free Safe Formation Control of\\[2pt]
+  Open Multi-Robot Systems}\\[5pt]
+  {\normalsize\color{muted} Dwell-Time-Free Safety via an Additive Energy Budget}\\[10pt]
+  {\color{rulegray}\rule{0.92\textwidth}{0.5pt}}\\[12pt]
+  {\normalsize\color{ink} Izma Alhazmi Herdian,\; A.\ A.\ Rafid Raihan,\; Muhammad Zhafran,\; Augie Widyotriatmo}\\[4pt]
+  {\small\color{muted} Institut Teknologi Bandung \,$\cdot$\, 4 Desember 2026}
+\end{frame}
+
+% ------------------------------------------------------------------ 2. MASALAH
+\begin{frame}{Masalahnya}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \begin{itemize}\small\setlength{\itemsep}{4pt}
+        \item Robot terbang dalam \textbf{formasi}; ada yang \textbf{bergabung} (\emph{join}) dan \textbf{keluar} (\emph{leave}).
+        \item Robot \textbf{hanya tahu posisi}, tanpa sensor kecepatan.
+      \end{itemize}
+      \vspace{6pt}
+      \fcolorbox{accent}{softtint}{%
+      \begin{minipage}{0.94\linewidth}
+        {\footnotesize\bfseries\color{accent}Definisi 1.1 (Error formasi \& himpunan aman \emph{edge})}\\[2pt]
+        {\scriptsize Untuk \emph{edge} $k=(i,j)$: $\delta_k=x_i-x_j$, target $\delta^d_k$, error $e_k=\delta_k-\delta^d_k$. Himpunan aman:}
+        \[
+          I_k(R)=\bigl\{e_k:\ d_{\min}<\norm{e_k+\delta^d_k}<R\bigr\}
+        \]
+        {\scriptsize $R=d_{\max}$ (\emph{edge} aktif) atau $d_{\max}+\rho_k$ (\emph{edge} baru). $d_{\min}$ mencegah \textbf{tabrakan}; $d_{\max}$ menjaga tetangga tetap \textbf{dalam jangkauan sensor}.}
+      \end{minipage}}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \centering
+  \begin{tikzpicture}[>=Stealth,font=\small,scale=0.60,transform shape]
+    \coordinate (r1) at (0,0);
+    \coordinate (r2) at (2.8,1.1);
+    \coordinate (r3) at (5.4,-0.1);
+    \coordinate (r4) at (7.9,1.2);
+    \coordinate (rn) at (10.3,-0.6);
+    \draw[merah!75,dashed,thick] (r2) circle (0.6);
+    \draw[biru!70,dotted,thick] (r2) circle (3.1);
+    \node[merah!80,font=\scriptsize] at ($(r2)+(0,-0.82)$) {$d_{\min}$};
+    \node[biru!80,font=\scriptsize] at ($(r2)+(0,3.3)$) {$d_{\max}$};
+    \draw[thick] (r1) -- node[above,sloped,font=\scriptsize]{$\delta_1=x_1-x_2$} (r2);
+    \draw[thick] (r2) -- node[above,sloped,font=\scriptsize]{$\delta_2=x_2-x_3$} (r3);
+    \draw[thick] (r3) -- node[above,sloped,font=\scriptsize]{$\delta_3=x_3-x_4$} (r4);
+    \draw[hijau!65!black,thick,dashed] (r4) -- node[above,sloped,font=\scriptsize,pos=0.55]{setelah admisi} (rn);
+    \foreach \p/\lbl in {r1/1,r3/3,r4/4}{\pic at (\p) {agen}; \node[below=2.5mm,font=\scriptsize\bfseries] at (\p) {robot \lbl};}
+    \pic at (r2) {agen}; \node[above=6.5mm,font=\scriptsize\bfseries] at (r2) {robot 2};
+    \pic at (rn) {agen=hijau!65!black}; \node[below=2.5mm,font=\scriptsize,text=hijau!65!black] at (rn) {pendatang $r$};
+    \draw[ungu,->,thick,shorten <=3mm,shorten >=3mm] (r1) to[bend right=25] node[below,font=\scriptsize]{kirim $x_1$ saja (tanpa $v_1$)} (r2);
+  \end{tikzpicture}\\[6pt]
+      \fcolorbox{accent}{softtint}{\begin{minipage}{0.92\linewidth}\centering\footnotesize\color{accent}\textbf{Nilai} (sama dengan \Seker\ 2026):\\ $d_{\min}=0{,}45$~m,\quad $d_{\max}=1{,}65$~m,\quad target $\norm{\delta^d_k}=1{,}0$~m\end{minipage}}\\[6pt]
+      {\scriptsize\color{muted}Metode acuan (\Seker\ 2026) butuh sensor kecepatan dan \textbf{harus menunggu jeda} (\emph{dwell time}) antar-kejadian.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------ 2b. MODEL ROBOT
+\begin{frame}{Model Robot: Satu Robot = Titik Bermassa}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      {\small Kita memberi perintah \textbf{percepatan} $u_i$; kecepatan $v_i$ dan posisi $x_i$ menyusul sendiri:}
+      \[
+        \dot x_i = v_i,\qquad \dot v_i = u_i
+      \]
+      {\small Dalam bentuk \emph{state space} (state $=$ posisi + kecepatan):}
+      \[
+        \frac{d}{dt}\begin{bmatrix} x_i\\ v_i\end{bmatrix}
+        =\begin{bmatrix} 0 & I\\ 0 & 0\end{bmatrix}\begin{bmatrix} x_i\\ v_i\end{bmatrix}
+        +\begin{bmatrix} 0\\ I\end{bmatrix}u_i
+      \]
+      \begin{itemize}\small\setlength{\itemsep}{3pt}
+        \item $x_i, v_i, u_i\in\R^3$: posisi, kecepatan, percepatan (3D).
+        \item Yang diukur hanya $x_i$; $v_i$ \textbf{tidak} diukur.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering
+      \begin{tikzpicture}[>=Stealth]
+        % robot sebagai titik bermassa dengan panah kecepatan dan percepatan
+        \draw[->,muted] (-0.3,0) -- (5.4,0) node[right,font=\scriptsize,text=muted]{$x$};
+        \fill[biru!20,draw=biru,line width=0.8pt] (1.6,0.35) circle (0.35);
+        \draw[->,line width=1.1pt,hijau!70!black] (2.0,0.35) -- (3.4,0.35) node[right,font=\small]{$v_i$};
+        \draw[->,line width=1.1pt,merah] (1.6,1.05) -- (2.7,1.05) node[right,font=\small]{$u_i$};
+        \draw (1.6,-0.08) -- (1.6,0.08); \node[below,font=\small] at (1.6,-0.08) {$x_i$};
+        % diagram blok: u -> integral -> v -> integral -> x
+        \node[box,minimum width=0.9cm,minimum height=0.7cm,font=\small] (i1) at (1.6,-1.9) {$\int$};
+        \node[box,minimum width=0.9cm,minimum height=0.7cm,font=\small] (i2) at (3.5,-1.9) {$\int$};
+        \draw[arrA] (0.0,-1.9) -- node[above,font=\small,text=merah]{$u_i$} (i1);
+        \draw[arrA] (i1) -- node[above,font=\small,text=hijau!70!black]{$v_i$} (i2);
+        \draw[arrA] (i2) -- node[above,font=\small,text=biru]{$x_i$} (5.1,-1.9);
+      \end{tikzpicture}\\[6pt]
+      {\scriptsize\color{muted}Dua integrator $=$ momentum: robot tidak bisa berhenti seketika, jadi keselamatan tidak cukup dinilai dari posisi saja.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------ 3. IDE 1: PEGAS BERDINDING
+\begin{frame}{Pegas Berdinding (\emph{Weighted Recentered} BLF)}
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
+  \vspace*{-4pt}
+  {\small Misalkan $s=d_k^2=\norm{\delta_k}^2$ dan $b=\norm{\delta^d_k}$. Pada $I_k(R)$, $d_{\min}<b<R$:}
+  \[
+    \W_k(e_k;R)=
+      \underbrace{\tfrac12\norm{e_k}^2}_{\text{\scriptsize\color{accent}tarikan pegas}}
+      +\underbrace{f(s;R)}_{\text{\scriptsize\color{ungu}dua dinding}},
+  \]
+  \vspace*{-6pt}
+  \[
+    f(s;R)=
+      \underbrace{\kappa_u\ln\frac{R^2-b^2}{R^2-s}}_{\text{\scriptsize\color{biru}dinding atas (putus)}}
+      +\underbrace{\kappa_l\ln\Bigl(\frac{s}{s-d_{\min}^2}\cdot\frac{b^2-d_{\min}^2}{b^2}\Bigr)}_{\text{\scriptsize\color{merah}dinding bawah (tabrakan)}}
+  \]
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      {\small Bobot:\quad $\kappa_u=\dfrac{d_{\min}^2}{2b^2(b^2-d_{\min}^2)},\quad
+        \kappa_l=\dfrac{1}{2(R^2-b^2)}$}
+      \vspace{3pt}
+      {\small Energi pegas seluruh tim: $\displaystyle\Wb=\sum_{k\in\E}\W_k(e_k;R_k)$}
+      \vspace{2pt}
+      \begin{itemize}\small\setlength{\itemsep}{1pt}
+        \item Dinding naik ke $\infty$ di $d_{\min}$ dan $R$; lembah tetap di $d_k=b$.
+        \item $\W_k$ terbatas $\Rightarrow$ jarak \textbf{pasti} di antara kedua dinding.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}[>=Stealth,scale=0.72]
+        \draw[->] (0,0) -- (6.2,0) node[right,font=\scriptsize]{$d_k$};
+        \draw[->] (0,0) -- (0,3.2) node[above,font=\scriptsize]{$\W_k$};
+        \draw[merah,dashed,thick] (0.9,0) -- (0.9,3.0);
+        \draw[biru,dashed,thick] (5.3,0) -- (5.3,3.0);
+        \node[below,font=\scriptsize,text=merah] at (0.9,0) {$d_{\min}$};
+        \node[below,font=\scriptsize,text=biru] at (5.3,0) {$R$};
+        \node[below,font=\scriptsize,text=hijau!70!black] at (3.1,0) {$b$};
+        \draw[thick,ink,domain=1.08:5.12,samples=60]
+          plot (\x, {0.22*(\x-3.1)^2 + 0.16/((\x-0.9)*(\x-0.9)+0.035) + 0.16/((5.3-\x)*(5.3-\x)+0.035) - 0.066});
+        \fill[hijau!70!black] (3.1,0.02) circle (2pt);
+        \draw[->,merah,thick] (1.35,1.8) -- (2.1,1.8) node[right,font=\tiny]{tolak};
+        \draw[->,biru,thick] (4.85,1.8) -- (4.1,1.8) node[left,font=\tiny]{tarik};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------ 3b. GAYA PEGAS q_i
+\begin{frame}{Gaya Pegas pada Robot $i$: $q_i$}
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      {\small Jumlah gaya dari \textbf{semua edge} di robot $i$:}
+      \[
+        q_i=\frac{\partial\Wb}{\partial x_i}=\sum_{k\ni i}\pm\nabla\W_k(e_k;R_k)
+      \]
+      {\scriptsize\color{muted}$+$ bila $k=(i,j)$, $-$ bila $k=(j,i)$, karena $\delta_k=x_i-x_j$.}
+      \[
+        \nabla\W_k=\underbrace{e_k}_{\text{\scriptsize\color{accent}tarikan ke target}}
+        +\underbrace{2f'(s)\,\delta_k}_{\text{\scriptsize\color{merah}gaya dinding (radial)}}
+      \]
+      {\small dengan (aturan rantai, $s=\norm{e_k+\delta^d_k}^2$):}
+      \[
+        f'(s)=\frac{\partial f}{\partial s}={\color{biru}\frac{\kappa_u}{R^2-s}}-{\color{merah}\frac{\kappa_l\,d_{\min}^2}{s(s-d_{\min}^2)}}
+      \]
+      {\scriptsize {\color{biru}dinding atas}, {\color{merah}dinding bawah}. $f'(b^2)=0$: di target gaya dinding nol; $f'>0$ (terlalu jauh) menarik, $f'<0$ (terlalu dekat) menolak.}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering
+      \begin{tikzpicture}[>=Stealth,scale=1.0]
+        \coordinate (i) at (2.4,0.9);
+        \coordinate (j1) at (1.0,0.9);
+        \coordinate (j2) at (3.2,3.7);
+        % edge
+        \draw[thick] (j1) -- node[above=1mm,pos=0.4,font=\scriptsize]{terlalu dekat} (i);
+        \draw[thick] (i) -- node[below,sloped,pos=0.65,font=\scriptsize]{terlalu jauh} (j2);
+        % gaya per edge (arah -grad)
+        \draw[->,merah,thick] (i) -- ++(1.1,0) coordinate (f1);
+        \node[merah,font=\scriptsize,below] at ($(f1)+(0.1,-0.05)$) {tolak dari $j_1$};
+        \draw[->,biru,thick] (i) -- ++(0.31,1.06) coordinate (f2);
+        \node[biru,font=\scriptsize,left] at ($(f2)+(-0.05,0.05)$) {tarik ke $j_2$};
+        % jajaran genjang + resultan
+        \draw[muted,densely dotted] (f1) -- ++(0.31,1.06) coordinate (fr) -- (f2);
+        \draw[->,ungu,line width=1.6pt] (i) -- (fr);
+        \node[ungu,font=\small\bfseries,right] at (fr) {$-q_i$};
+        % robot
+        \pic at (i) {agen}; \node[font=\scriptsize\bfseries,below=2.5mm] at (i) {robot $i$};
+        \pic at (j1) {agen}; \node[font=\scriptsize\bfseries,below=2.5mm] at (j1) {$j_1$};
+        \pic at (j2) {agen}; \node[font=\scriptsize\bfseries,above=2.5mm] at (j2) {$j_2$};
+      \end{tikzpicture}\\[4pt]
+      {\scriptsize Gaya tiap edge dijumlahkan; gaya pegas total pada robot $i$ adalah $-q_i$.}
+    \end{column}
+  \end{columns}
+  \vspace{2pt}
+  {\small\color{accent}\textbf{Tapi:} dengan gaya pegas saja ($u_i=-q_i$), energi tidak pernah berkurang $\Rightarrow$ robot \textbf{berayun terus}. Perlu \textbf{peredam}.}
+\end{frame}
+
+% ------------------------------------------------------------------ 3c. PEREDAM: SPEEDOMETER BUATAN
+\begin{frame}{Peredam Tanpa Sensor Kecepatan: Speedometer Buatan $\omega_i$}
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.54\textwidth}
+      \begin{itemize}\small\setlength{\itemsep}{2pt}
+        \item Hanya $u_i=-q_i$: $\ \frac{d}{dt}\bigl(\Wb+\tfrac12\textstyle\sum_i\norm{v_i}^2\bigr)=0$ $\Rightarrow$ berayun terus.
+        \item Peredam biasa $-k_d v_i$ butuh $v_i$, padahal $v_i$ \textbf{tidak diukur}.
+        \item Solusi: tiap robot menjalankan \textbf{filter} dari posisinya sendiri:
+      \end{itemize}
+      \[
+        \dot\vartheta_i=-\alpha(\vartheta_i+\beta x_i),\qquad \omega_i=\vartheta_i+\beta x_i
+      \]
+      \[
+        \Rightarrow\ \dot\omega_i=-\alpha\,\omega_i+\beta\,v_i,\qquad
+        \omega_i(s)={\color{biru}\frac{\beta s}{s+\alpha}}\,x_i(s)
+      \]
+      {\scriptsize {\color{biru}Turunan yang dihaluskan.} Mulai $\vartheta_i(t_0)=-\beta x_i(t_0)\Rightarrow\omega_i(t_0)=0$; robot diam $\Rightarrow\omega_i\to0$.}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \centering
+      \begin{tikzpicture}[>=Stealth,font=\scriptsize]
+        \node (x) at (0,0) {$x_i$};
+        \node[draw,fill=softtint,align=center,font=\small] (f) at (2.2,0) {filter\\$\dfrac{\beta s}{s+\alpha}$};
+        \node (w) at (4.4,0) {$\omega_i$};
+        \draw[->,thick] (x) -- (f); \draw[->,thick] (f) -- (w);
+        \begin{scope}[shift={(0.1,-2.6)}]
+          \draw[->] (0,0) -- (4.6,0) node[right]{$t$};
+          \draw[->] (0,0) -- (0,1.8);
+          \draw[hijau!70!black,thick] (0,0) .. controls (0.8,1.4) and (1.6,1.3) .. (2.4,0.8) .. controls (3.2,0.3) .. (4.4,0.05);
+          \draw[biru,thick,dashed] (0,0) .. controls (1.0,0.9) and (1.8,0.9) .. (2.6,0.55) .. controls (3.4,0.2) .. (4.4,0.03);
+          \node[hijau!70!black] at (1.2,1.55) {$v_i$ (tidak diukur)};
+          \node[biru] at (3.1,0.8) {$\omega_i$};
+        \end{scope}
+      \end{tikzpicture}\\[4pt]
+      {\scriptsize $\omega_i$ mengikuti $v_i$, sedikit terlambat dan lebih halus.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------ 3d. HUKUM KONTROL
+\begin{frame}{Hukum Kontrol: Pegas Berdinding + Peredam dari Posisi}
+  \setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{4pt}
+  \[
+    u_i=-\underbrace{q_i}_{\text{\scriptsize\color{merah}pegas berdinding}}
+        -\underbrace{k_d\,\omega_i}_{\text{\scriptsize\color{biru}peredam dari posisi}},
+    \qquad
+    q_i=\frac{\partial\Wb}{\partial x_i},\qquad
+    \dot\vartheta_i=-\alpha(\vartheta_i+\beta x_i),\ \ \omega_i=\vartheta_i+\beta x_i
+  \]
+  \centering
+  \begin{tikzpicture}[>=Stealth,font=\footnotesize,
+    blk/.style={draw,thick,fill=white,align=center,minimum height=0.95cm,inner sep=4.5pt}]
+    \node (ref) {$\delta^d_k$};
+    \node[draw,circle,inner sep=1.5pt,right=6mm of ref] (sum1) {\scriptsize $+$};
+    \node[blk,draw=merah,right=7mm of sum1] (blf) {Gradien BLF\\$q_i=\sum_{k\ni i}\pm\nabla\W_k$};
+    \node[draw,circle,inner sep=1.5pt,right=9mm of blf] (sum2) {\scriptsize $-$};
+    \node[blk,right=8mm of sum2] (plant) {Robot $i$\\$\dot x_i=v_i,\ \dot v_i=u_i$};
+    \node[blk,draw=biru,below=8mm of sum2] (filt) {Filter orde-1\\$\dot\vartheta_i=-\alpha(\vartheta_i+\beta x_i)$\\$\omega_i=\vartheta_i+\beta x_i$};
+    \draw[->,thick] (ref)--(sum1);
+    \draw[->,thick] (sum1)-- node[above]{$e_k$} (blf);
+    \draw[->,thick] (blf)-- node[above]{$q_i$} (sum2);
+    \draw[->,thick] (sum2)-- node[above]{$u_i$} (plant);
+    \draw[->,thick] (plant.east) -- ++(0.7,0) coordinate (out) node[right]{$x_i$};
+    \draw[->,thick] (out) |- (filt.east);
+    \draw[->,thick] (filt.north) -- node[right]{$k_d\omega_i$} (sum2.south);
+    \coordinate (bot) at ($(filt.south)+(0,-0.5)$);
+    \draw[->,thick] (out) |- (bot) -| node[pos=0.25,below]{hanya posisi $x_i,x_j$ (tanpa $v_i,v_j$)} node[pos=0.93,left]{\scriptsize $-$} (sum1.south);
+  \end{tikzpicture}\\[4pt]
+  {\small Satu-satunya state tambahan per robot: $\vartheta_i\in\R^3$. Tidak perlu sensor kecepatan.}
+\end{frame}
+
+% ------------------------------------------------------------------ 3e. MEMBANGUN FUNGSI LYAPUNOV
+\begin{frame}{Membangun Fungsi Lyapunov $V_0$ (Tim Tetap)}
+  \setlength{\abovedisplayskip}{1pt}\setlength{\belowdisplayskip}{1pt}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.60\textwidth}
+      {\small\bfseries\color{accent}Langkah 1: energi mekanik = pegas + gerak}
+      \begin{align*}
+        \tfrac{d}{dt}\Wb&=\textstyle\sum_i\bigl(\tfrac{\partial\Wb}{\partial x_i}\bigr)^{\!\top}\dot x_i=\sum_i{\color{merah}q_i^\top v_i}\\
+        \tfrac{d}{dt}\tfrac12\norm{v_i}^2&=v_i^\top\dot v_i=v_i^\top(-q_i-k_d\omega_i)=-{\color{merah}v_i^\top q_i}-{\color{biru}k_d\,v_i^\top\omega_i}
+      \end{align*}
+      {\small Jumlahnya: $\tfrac{d}{dt}\bigl(\Wb+\tfrac12\sum\norm{v_i}^2\bigr)=-{\color{biru}k_d\,v^\top\omega}$ \ \textbf{tanda tak pasti} ($\omega$ terlambat dari $v$).}
+      \vspace{5pt}
+
+      {\small\bfseries\color{accent}Langkah 2: tambah energi filter dengan bobot $\gamma$}
+      \begin{align*}
+        \tfrac{d}{dt}\tfrac{\gamma}{2}\norm{\omega_i}^2&=\gamma\,\omega_i^\top\dot\omega_i=\gamma\,\omega_i^\top(-\alpha\omega_i+\beta v_i)\\
+        &=-\gamma\alpha\norm{\omega_i}^2+{\color{biru}\gamma\beta\,\omega_i^\top v_i}
+      \end{align*}
+      {\small Pilih $\gamma\beta=k_d$, yaitu $\boxed{\gamma=k_d/\beta}$, agar suku {\color{biru}biru} saling hapus.}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \centering
+      \begin{tikzpicture}[>=Stealth,font=\footnotesize,scale=0.92,transform shape]
+        \node[draw,fill=softtint,minimum width=1.3cm,align=center] (p) at (0,2.6) {pegas\\$\Wb$};
+        \node[draw,fill=softtint,minimum width=1.3cm,align=center] (g) at (0,1.0) {gerak\\$\tfrac12\norm{v}^2$};
+        \node[draw,fill=softtint,minimum width=1.3cm,align=center] (f) at (0,-0.6) {filter\\$\tfrac{k_d}{2\beta}\norm{\omega}^2$};
+        \draw[<->,thick,merah] (p) -- node[right]{$q^\top v$\ (langkah 1)} (g);
+        \draw[<->,thick,biru] (g) -- node[right]{$k_d v^\top\omega$\ (langkah 2)} (f);
+        \draw[->,thick,hijau!60!black] (f) -- ++(0,-1.3) node[below,align=center]{dibuang\\$\frac{k_d\alpha}{\beta}\norm{\omega}^2$};
+      \end{tikzpicture}\\[2pt]
+      {\scriptsize Energi hanya berpindah antar-tangki; satu-satunya jalan keluar adalah peluruhan filter ($-\alpha\omega$).}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------ 3f. KESTABILAN TIM TETAP
+\begin{frame}{Kestabilan Tim Tetap: Energi Tim Hanya Bisa Turun}
+  \setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}
+  {\small Hasil dua langkah tadi, tanpa \emph{join/leave}:}
+  \[
+    V_0=\underbrace{\Wb}_{\text{\scriptsize pegas + dinding}}
+       +\underbrace{\tfrac12\textstyle\sum_i\norm{v_i}^2}_{\text{\scriptsize gerak}}
+       +\underbrace{\tfrac{k_d}{2\beta}\textstyle\sum_i\norm{\omega_i}^2}_{\text{\scriptsize isi filter}}\ \ge0
+  \]
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.58\textwidth}
+      {\small Jumlahkan turunan ketiga suku:}
+      \[
+        \dot V_0=\cA{q^\top v}-\cA{v^\top q}-\cB{k_d v^\top\omega}+\cB{k_d\,\omega^\top v}-\tfrac{k_d\alpha}{\beta}\norm{\omega}^2
+      \]
+      \[
+        \boxed{\dot V_0=-\tfrac{k_d\alpha}{\beta}\textstyle\sum_i\norm{\omega_i}^2\le0}
+      \]
+      \begin{itemize}\small\setlength{\itemsep}{2pt}
+        \item Berlaku untuk \textbf{berapa pun} $\alpha,\beta,k_d>0$.
+        \item \textbf{Aman:} $\W_k\le V_0(t)\le V_0(t_0)<c$ $\Rightarrow$ tak menyentuh dinding.
+        \item \textbf{Formasi tercapai} (LaSalle): $\omega\equiv0\Rightarrow v\equiv0\Rightarrow q\equiv0\Rightarrow e_k=0$.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \centering
+      \begin{tikzpicture}[>=Stealth,font=\scriptsize]
+        \draw[->] (0,0) -- (4.2,0) node[right]{$t$};
+        \draw[->] (0,0) -- (0,2.2) node[above]{$V_0$};
+        \draw[accent,dashed] (0,1.8) -- (4.0,1.8) node[above left]{$c$};
+        \draw[thick] (0.1,1.45) .. controls (0.6,1.4) and (0.8,1.0) .. (1.3,0.95) -- (1.8,0.95) .. controls (2.3,0.9) and (2.5,0.45) .. (3.0,0.38) .. controls (3.5,0.3) .. (4.0,0.27);
+        \node[font=\tiny,text=muted,align=center] at (1.55,1.3) {datar saat\\$\omega\approx0$};
+      \end{tikzpicture}\\[2pt]
+      {\scriptsize $V_0$ bisa datar sesaat, tetapi tidak pernah naik.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------ 3g. EVENT: PENGARUH KE V0
+\begin{frame}{Saat Ada \emph{Join}/\emph{Leave}: Energi Tim Bisa Melonjak}
+  \setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      {\small Ingat (slide 4), dinding $f\to\infty$ di $d_{\min}$ dan $R$:}
+      \[
+        \W_k(e_k;R)=\tfrac12\norm{e_k}^2+f(s;R),\qquad s=\norm{x_i-x_j}^2=d_k^2
+      \]
+      {\small Saat kejadian $t_l$, graf berubah dan $V_0$ melompat \textbf{seketika}:}
+      \[
+        \Delta V_0(t_l)=V_0(t_l^+)-V_0(t_l^-)
+      \]
+      {\footnotesize
+      \renewcommand{\arraystretch}{1.15}
+      \begin{tabular}{@{}p{0.17\linewidth}p{0.77\linewidth}@{}}
+        \toprule
+        \textbf{Kejadian} & \textbf{Pengaruh ke $V_0$}\\
+        \midrule
+        \emph{Join} $r$ & ${\color{merah}+\W_k}$ edge baru, ${\color{merah}+\tfrac12\norm{v_r}^2}$, ${\color{merah}+\tfrac{k_d}{2\beta}\norm{\omega_r}^2}$\\
+        \emph{Leave} $r$ & ${\color{hijau!60!black}-}$ semua suku milik $r$, tetapi ${\color{merah}+\W_k}$ edge jembatan\\
+        \bottomrule
+      \end{tabular}}
+      \vspace{3pt}
+      \begin{itemize}\small\setlength{\itemsep}{1pt}
+        \item Tanpa aturan: edge baru bisa lahir \textbf{di luar dinding} ($d_k>d_{\max}$, BLF tak terdefinisi) atau lonjakan $>c$.
+        \item \Seker: lonjakan \textbf{dikali} $\Omega$ $\Rightarrow$ harus menunggu \emph{dwell time}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[>=Stealth,font=\scriptsize]
+        \draw[->] (0,0) -- (4.6,0) node[right]{$t$};
+        \draw[->] (0,0) -- (0,3.0) node[above]{$V_0$};
+        \draw[danger,dashed,thick] (0,2.4) -- (4.4,2.4) node[above left]{$c$};
+        % kurva turun di antara event, dengan lonjakan
+        \draw[thick] (0.1,1.0) .. controls (0.5,0.9) .. (1.2,0.75);
+        \draw[thick,merah,->] (1.2,0.75) -- (1.2,1.3);
+        \draw[thick] (1.2,1.3) .. controls (1.8,1.15) .. (2.5,0.85);
+        \draw[thick,hijau!60!black,->] (2.5,0.85) -- (2.5,0.35);
+        \draw[thick,merah,->] (2.62,0.35) -- (2.62,0.6);
+        \draw[thick,hijau!60!black] (2.5,0.35) -- (2.62,0.35);
+        \draw[thick] (2.62,0.6) .. controls (3.3,0.5) .. (4.3,0.4);
+        \node[font=\tiny,hijau!60!black,left] at (2.5,0.5) {$-r$};
+        \node[font=\tiny,merah,right] at (2.62,0.75) {$+$jembatan};
+        \node[below,font=\tiny] at (1.2,0) {\emph{join}};
+        \node[below,font=\tiny] at (2.5,0) {\emph{leave}};
+        \draw[densely dotted,muted] (1.2,0) -- (1.2,0.75); \draw[densely dotted,muted] (2.5,0) -- (2.5,0.35);
+        % lonjakan berbahaya
+        \draw[danger,thick,dashed,->] (1.05,0.78) -- (1.05,2.8);
+        \node[danger,font=\tiny,right,align=left] at (1.1,2.75) {tanpa aturan:\\lewat $c$};
+      \end{tikzpicture}\\[2pt]
+      {\scriptsize Di antara kejadian $V_0$ turun (slide 9); di kejadian $V_0$ melompat.}
+    \end{column}
+  \end{columns}
+  \vspace{6pt}
+  {\small\color{accent}\textbf{Tugas \emph{Formation Manager}:} buat setiap lonjakan $\Delta V_0(t_l)\le\Theta_l$ yang \textbf{kecil} dan \textbf{diketahui sebelum kejadian}.}
+\end{frame}
+
+% ------------------------------------------------------------------ 3h2. PAGAR ELASTIS
+\begin{frame}{Pagar Elastis $\rho_k$: Untuk Setiap Edge Baru (\emph{Join} \& Jembatan \emph{Leave})}
+  \setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      {\small Setiap edge baru (edge \emph{join} atau jembatan \emph{leave}) bisa lahir dengan $d_k\ge d_{\max}$, sehingga $\W_k(\cdot;d_{\max})$ tak terdefinisi. Maka dinding atasnya dibuat \textbf{sementara} $R_k=d_{\max}+\rho_k$:}
+      \begin{align*}
+        \rho_k(t_a)&=\max\{0,\ d_k(t_a)-d_{\max}+\epsilon_\rho\}&&\text{\scriptsize\color{muted}lebar awal}\\
+        s_k&=d_{\max}+\rho_k-d_k&&\text{\scriptsize\color{muted}jarak ke pagar}\\
+        \dot\rho_k&=\max\{-c_\rho,\ \bar v_c-\lambda_\rho s_k\}&&\text{\scriptsize\color{muted}susut / rem}
+      \end{align*}
+      \begin{itemize}\small\setlength{\itemsep}{1pt}
+        \item $\bar v_c=2\sqrt c$: batas laju menjauh \textbf{dari energi}, tanpa sensor $\dot d_k$.
+        \item $\lambda_\rho>\bar v_c/\underline s(c)$ $\Rightarrow$ rem tak pernah aktif, $\rho$ turun monoton, habis dalam $T_\rho\le\rho_k(t_a)/c_\rho$.
+        \item Kerja pagar ke tangki terbatas: $\le M_\rho\,\rho_k(t_a)$ $\Rightarrow$ masuk ke $\Theta_l$.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[>=Stealth,scale=0.95]
+        \draw[->] (0,0) -- (5.0,0) node[right,font=\scriptsize]{$t$};
+        \draw[->] (0,0) -- (0,2.9) node[above,font=\scriptsize]{jarak};
+        \draw[biru,dotted,thick] (0,1.6) -- (4.7,1.6) node[above,font=\scriptsize,text=biru]{$d_{\max}$};
+        \draw[orange!85!black,line width=1.2pt] (0.2,2.4) -- (1.9,1.6) -- (4.7,1.6);
+        \draw[ink,line width=1.0pt] (0.2,1.95) .. controls (1.2,1.6) and (2.2,1.25) .. (4.7,1.15);
+        \draw[<->,merah] (0.9,1.80) -- (0.9,2.08);
+        \node[font=\scriptsize,text=merah,right] at (0.95,2.05) {$s_k$};
+        \node[font=\scriptsize,text=orange!85!black,above] at (0.75,2.4) {$d_{\max}+\rho_k$};
+        \node[font=\scriptsize,below] at (3.6,1.15) {$d_k(t)$};
+        \draw[dashed,muted] (1.9,0) -- (1.9,1.6); \node[below,font=\scriptsize] at (1.9,0) {$\rho_k=0$};
+      \end{tikzpicture}\\[4pt]
+      {\scriptsize Pagar menyusut lebih cepat daripada robot bisa menjauh, lalu menempel di $d_{\max}$.}\\[4pt]
+      {\scriptsize\color{muted}Misi kita: edge \emph{join} $d_k\approx1{,}0$ m, jembatan $1{,}20$ m $\Rightarrow d_k-d_{\max}+\epsilon_\rho<0\Rightarrow\rho_k=0$ (pagar tak aktif).}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------ 3h. JOIN: ADMISI
+\begin{frame}{\emph{Join}: Robot Baru Masuk Hanya Saat Dekat dan Pelan}
+  \setlength{\abovedisplayskip}{1pt}\setlength{\belowdisplayskip}{1pt}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \begin{enumerate}\small\setlength{\itemsep}{2pt}
+        \item \textbf{Pra-admisi:} robot $r$ dibawa ke slotnya; tim \textbf{belum} merasakan $r$.
+        \item \textbf{Admisi:} edge baru disambung hanya bila
+          \[
+            \W_k\le\bar W_\epsilon\ \ (\text{dekat slot}),\qquad \norm{v_r}\le\bar v_{\rm join}\ \ (\text{pelan})
+          \]
+        \item \textbf{Reset filter:} $\vartheta_r=-\beta x_r\Rightarrow\omega_r=0$.
+      \end{enumerate}
+      \vspace{2pt}
+      {\small Lonjakan energi saat masuk (tabel slide 10):}
+      \begin{align*}
+        \Delta V_0^{\rm join}&=\underbrace{\W_k}_{\le\bar W_\epsilon}+\underbrace{\tfrac12\norm{v_r}^2}_{\le\frac12\bar v_{\rm join}^2}+\underbrace{\tfrac{k_d}{2\beta}\norm{\omega_r}^2}_{=0}\\
+        &\le\boxed{\Theta_{\rm join}=\bar W_\epsilon+\tfrac12\bar v_{\rm join}^2}
+      \end{align*}
+      {\scriptsize\color{muted}Contoh: $\bar W_\epsilon=0{,}002$, $\bar v_{\rm join}=0{,}05$ m/s $\Rightarrow\Theta_{\rm join}=0{,}00325\ll c=0{,}05$.}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[>=Stealth,font=\scriptsize]
+        \fill[hijau!10] (3.0,0.6) circle (0.55);
+        \draw[hijau!60!black,dashed] (3.0,0.6) circle (0.55);
+        \node[hijau!50!black,font=\tiny] at (3.0,-0.2) {zona admisi};
+        \pic at (1.4,0.6) {agen}; \pic at (4.6,0.6) {agen};
+        \node[below=2.5mm,font=\tiny] at (1.4,0.6) {tim}; \node[below=2.5mm,font=\tiny] at (4.6,0.6) {tim};
+        \draw[thick] (1.4,0.6) -- (4.6,0.6);
+        \pic at (0.3,2.6) {agen=black!40};
+        \draw[->,thick,muted,dashed] (0.5,2.45) .. controls (1.8,2.0) .. (2.85,0.9);
+        \node[text=muted,align=center,font=\scriptsize] at (0.9,3.2) {pendatang $r$\\(pra-admisi)};
+        \pic at (3.0,0.6) {agen=hijau!60!black};
+        \node[align=center,font=\scriptsize] at (4.2,1.65) {masuk bila\\$\W_k\le\bar W_\epsilon$,\ $\norm{v_r}\le\bar v_{\rm join}$};
+      \end{tikzpicture}\\[4pt]
+      {\scriptsize Edge baru memakai dinding atas $R_k=d_{\max}+\rho_k$ (pagar elastis, slide 11).}
+    \end{column}
+  \end{columns}
+  {\small\color{accent}\textbf{Hasil:} tagihan energi \emph{join} \textbf{diketahui sebelum} robot masuk.}
+\end{frame}
+
+% ------------------------------------------------------------------ 3i. LEAVE: JEMBATAN
+\begin{frame}{\emph{Leave}: Sambung Dulu, Baru Lepas (\emph{Make-Before-Break})}
+  \setlength{\abovedisplayskip}{1pt}\setlength{\belowdisplayskip}{1pt}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \begin{enumerate}\small\setlength{\itemsep}{2pt}
+        \item \textbf{Pasang jembatan} $k=(i,j)$ antara dua tetangga $r$, dengan target dari formasi $\delta^d_{\rm br}=x^d_i-x^d_j$.
+        \item \textbf{Admisi jembatan:} dipasang hanya saat tim \textbf{tenang}, $\W_{\rm br}(\cdot;d_{\max}+\rho_k)\le\bar W_\epsilon$ (pagar elastis, slide 11):
+          \[
+            \Delta V_0^{\rm bridge}\le\boxed{\Theta_{\rm bridge}=\bar W_\epsilon+M_\rho\,\rho_k(t_a)}
+          \]
+        \item \textbf{Lepas $r$:} semua suku milik $r$ ikut pergi:
+          \[
+            \Delta V_0^{\rm leave}=-\Bigl(\textstyle\sum_{k\ni r}\W_k+\tfrac12\norm{v_r}^2+\tfrac{k_d}{2\beta}\norm{\omega_r}^2\Bigr)\le0
+          \]
+      \end{enumerate}
+      \vspace{2pt}
+      {\scriptsize\color{muted}Target edge yang bertahan tidak diubah: celah yang ditinggalkan $r$ adalah bentuk formasi yang sah (jembatan 1{,}20 m).}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[>=Stealth,font=\scriptsize]
+        % tahap 1: sebelum
+        \begin{scope}[shift={(0,3.9)}]
+          \coordinate (a) at (0,0); \coordinate (r) at (1.1,0.6); \coordinate (b) at (2.2,0);
+          \draw[thick] (a) -- (r) -- (b);
+          \pic at (a) {agen}; \pic at (b) {agen}; \pic at (r) {agen=black!45};
+          \node[above=2.5mm] at (r) {$r$};
+          \node[right,font=\scriptsize,text=muted] at (2.5,0.3) {0.\ sebelum};
+        \end{scope}
+        % tahap 2: jembatan dipasang
+        \begin{scope}[shift={(0,2.0)}]
+          \coordinate (a) at (0,0); \coordinate (r) at (1.1,0.6); \coordinate (b) at (2.2,0);
+          \draw[thick] (a) -- (r) -- (b);
+          \draw[merah,thick,dashed] (a) -- node[below]{jembatan} (b);
+          \pic at (a) {agen}; \pic at (b) {agen}; \pic at (r) {agen=black!45};
+          \node[right,font=\scriptsize,merah] at (2.5,0.3) {1--2.\ $+\Theta_{\rm bridge}$};
+        \end{scope}
+        % tahap 3: r pergi
+        \begin{scope}[shift={(0,0)}]
+          \coordinate (a) at (0,0); \coordinate (r) at (1.1,0.6); \coordinate (b) at (2.2,0);
+          \draw[thick] (a) -- (b);
+          \pic at (a) {agen}; \pic at (b) {agen}; \pic at (r) {agen=black!25};
+          \draw[->,thick,hijau!60!black] (r) -- ++(0.8,0.35) node[right,font=\scriptsize]{pergi};
+          \node[right,font=\scriptsize,hijau!60!black] at (2.5,-0.1) {3.\ $\Delta V_0\le0$};
+        \end{scope}
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \vspace{2pt}
+  {\small\color{accent}\textbf{Hasil:} \emph{leave} hanya menagih $\Theta_{\rm bridge}$ ($=\bar W_\epsilon$ bila $\rho_k=0$), dan diketahui \textbf{sebelum} kejadian. Rantai tidak pernah putus.}
+\end{frame}
+
+% ------------------------------------------------------------------ 4. TANGKI ENERGI (TEOREMA 1)
+\begin{frame}{Tangki Energi: Aman Sepanjang Misi (Teorema 1)}
+  \setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.57\textwidth}
+      {\small Gabungkan dua fakta:}
+      \begin{itemize}\small\setlength{\itemsep}{1pt}
+        \item di antara kejadian: $\dot V_0\le0$ \hfill{\scriptsize\color{muted}(slide 9)}
+        \item di kejadian $l$: $\Delta V_0\le\Theta_l$ \hfill{\scriptsize\color{muted}(slide 11--12)}
+      \end{itemize}
+      \[
+        \Rightarrow\ V_0(t)\le V_0(t_0)+\sum_{t_l\le t}\Theta_l\ \le\ \boxed{B\coloneqq V_0(t_0)+\sum_l\Theta_l}
+      \]
+      \vspace{2pt}
+      \fcolorbox{accent}{softtint}{%
+      \begin{minipage}{0.95\linewidth}
+        {\small\bfseries\color{accent}Teorema 1.} {\small Jika $B<c$, maka sepanjang misi:}
+        \begin{itemize}\small\setlength{\itemsep}{0pt}
+          \item jarak aman: $\W_k\le B$ $\Rightarrow$ $d_k\in[0{,}79;\,1{,}22]$ m $\subset(d_{\min},d_{\max})$;
+          \item kecepatan terbatas: $\tfrac12\norm{v_i}^2\le B\Rightarrow\norm{v_i}\le\sqrt{2B}$;
+          \item setelah kejadian terakhir: formasi tercapai (LaSalle).
+        \end{itemize}
+      \end{minipage}}
+      \vspace{3pt}
+
+      {\scriptsize Misi kita: $V_0(t_0)=0{,}0345$, tagihan 2 \emph{join} + 2 jembatan $=0{,}0105$ $\Rightarrow B=0{,}045<c=0{,}05$.}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \centering
+      \begin{tikzpicture}[>=Stealth,font=\scriptsize]
+        \draw[->] (0,0) -- (4.4,0) node[right]{$t$};
+        \draw[->] (0,0) -- (0,3.0) node[above]{$V_0$};
+        \draw[danger,dashed,thick] (0,2.6) -- (4.2,2.6) node[above left]{$c$};
+        \draw[accent,densely dotted,thick] (0,2.2) -- (4.2,2.2) node[below left]{$B$};
+        % isi awal
+        \draw[decorate,decoration={brace,amplitude=3pt,mirror},muted] (-0.12,0) -- (-0.12,1.6) node[midway,left=3pt,align=right]{isi\\awal};
+        % kurva bertangga: turun lalu lonjakan
+        \draw[thick] (0.05,1.6) .. controls (0.4,1.45) .. (0.8,1.35);
+        \draw[merah,thick,->] (0.8,1.35) -- (0.8,1.75);
+        \draw[thick] (0.8,1.75) .. controls (1.2,1.55) .. (1.6,1.45);
+        \draw[merah,thick,->] (1.6,1.45) -- (1.6,1.85);
+        \draw[thick] (1.6,1.85) .. controls (2.1,1.6) .. (2.6,1.45);
+        \draw[merah,thick,->] (2.6,1.45) -- (2.6,1.65);
+        \draw[thick] (2.6,1.65) .. controls (3.0,1.5) .. (3.4,1.4);
+        \draw[merah,thick,->] (3.4,1.4) -- (3.4,1.6);
+        \draw[thick] (3.4,1.6) .. controls (3.8,1.3) .. (4.2,1.1);
+        \node[merah,font=\tiny,below] at (1.2,1.3) {$+\Theta_{\rm join}$};
+        \node[merah,font=\tiny,below] at (3.0,1.35) {$+\Theta_{\rm bridge}$};
+        \foreach \x in {0.8,1.6,2.6,3.4}{\draw[densely dotted,muted] (\x,0) -- (\x,0.15);}
+        \node[font=\tiny,text=muted,align=center] at (2.1,0.45) {kejadian boleh berdekatan};
+      \end{tikzpicture}\\[2pt]
+      {\scriptsize Isi awal + semua tuangan $<c$: tangki \textbf{tidak pernah meluap}, apa pun jarak waktu antar-kejadian.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------ 4b. PARAMETER DESAIN (LANGKAH)
+\begin{frame}{Memilih Parameter Desain: Langkah demi Langkah}
+  \centering
+  {\footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}c >{\raggedright\arraybackslash}p{0.20\textwidth} >{\raggedright\arraybackslash}p{0.42\textwidth} >{\raggedright\arraybackslash}p{0.27\textwidth}@{}}
+    \toprule
+    & \textbf{Tentukan} & \textbf{Aturan / syarat} & \textbf{Nilai}\\
+    \midrule
+    {\color{accent}\textbf{1}} & Geometri (diberikan) & $d_{\min}<b<d_{\max}$ & $d_{\min}=0{,}45$, $d_{\max}=1{,}65$, $b=1{,}0$ m\\
+    {\color{accent}\textbf{2}} & Garis aman $c$ & pita $\{\W_k\le c\}\subset(d_{\min},d_{\max})$ dan $c<\bar c_k=1{,}41$ (pelana) & $c=0{,}05$\\
+    {\color{accent}\textbf{3}} & Admisi $\bar W_\epsilon$, $\bar v_{\rm join}$ & tagihan $\Theta_{\rm join}=\bar W_\epsilon+\tfrac12\bar v_{\rm join}^2$, $\Theta_{\rm bridge}=\bar W_\epsilon$, keduanya $\ll c$ & $0{,}002$;\ $0{,}05$ m/s\newline $\Rightarrow\Theta_{\rm join}=0{,}00325$\\
+    {\color{accent}\textbf{4}} & Anggaran misi & $B=V_0(t_0)+\sum_l\Theta_l<c$ (berapa kejadian muat) & 2 \emph{join} + 2 jembatan $=0{,}0105$; $V_0(t_0)\le0{,}0345$\\
+    {\color{accent}\textbf{5}} & Pagar elastis & $\bar v_c=2\sqrt c$, rem $\lambda_\rho>\bar v_c/\underline s(c)=29{,}6$ & $\lambda_\rho=50$, $c_\rho=0{,}25$ m/s, $\epsilon_\rho=0{,}18$ m\\
+    {\color{accent}\textbf{6}} & Gain $\alpha,\beta,k_d$ & bebas ($>0$); \emph{tuning}: $t_{95}$ minimum, \emph{overshoot} $\le10\%$ & $(32{,}5;\ 9{,}5;\ 13{,}5)$, $t_{95}=4{,}6$ s\\
+    \bottomrule
+  \end{tabular}}
+
+  \vspace{4pt}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      {\small\color{accent}\textbf{Langkah 1--5 = keselamatan.}}\\
+      {\scriptsize $B=0{,}045<c\Rightarrow d_k\in[0{,}79;\,1{,}22]$ m, $\norm{v_i}\le0{,}30$ m/s.}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      {\small\color{accent}\textbf{Langkah 6 = kecepatan.}}\\
+      {\scriptsize Gain tidak masuk ke syarat keselamatan ($\dot V_0\le0$ untuk semua gain positif), jadi boleh di-\emph{tuning} agresif.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------ 5. KENAPA TANPA DWELL TIME
+\begin{frame}{Kenapa Tidak Perlu \emph{Dwell Time}?}
+  \setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      {\small\bfseries\color{danger}\Seker: lonjakan dikali}
+      \[
+        V^+\le\Omega\,V^-\ (\Omega>1),\qquad V(t)\le\Omega^{N}e^{-\gamma(t-t_0)}V(t_0)
+      \]
+      {\scriptsize Agar tidak meledak, tiap jeda harus cukup untuk menguras lonjakan: $\tau\ge\ln\Omega/\gamma$ (\emph{dwell time}).}
+      \vspace{5pt}
+
+      {\small\bfseries\color{accent}Kita: lonjakan ditambah}
+      \[
+        V_0^+\le V_0^-+\Theta_l,\qquad V_0(t)\le V_0(t_0)+\textstyle\sum_l\Theta_l=B
+      \]
+      {\scriptsize Jarak waktu antar-kejadian \textbf{tidak muncul} di rumus $\Rightarrow$ jeda boleh $0$, kejadian boleh serentak.}
+      \vspace{5pt}
+
+      {\small\bfseries\color{accent}Gerbang anggaran} {\small (harga yang dibayar):}
+      \begin{itemize}\scriptsize\setlength{\itemsep}{1pt}
+        \item Kejadian berikutnya \textbf{ditahan} bila $\hat B+\Theta_{\rm next}\ge c$; filter menguras energi dulu, lalu kejadian jalan.
+        \item Yang dibatasi adalah \textbf{jumlah total} tagihan, bukan \textbf{jarak waktu}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[>=Stealth,font=\scriptsize]
+        % atas: dikali
+        \begin{scope}[shift={(0,3.0)}]
+          \draw[->] (0,0) -- (4.3,0) node[right]{$t$};
+          \draw[->] (0,0) -- (0,1.9) node[above]{$V$};
+          \draw[danger,dashed] (0,1.6) -- (4.1,1.6) node[above left,font=\tiny]{batas};
+          \draw[thick] (0.1,0.5) -- (0.1,0.9) .. controls (0.6,0.6) and (1.0,0.45) .. (1.6,0.42) -- (1.6,0.8) .. controls (2.1,0.55) and (2.5,0.42) .. (3.1,0.4) -- (3.1,0.78) .. controls (3.5,0.6) .. (4.0,0.5);
+          \draw[<->,muted] (0.1,-0.25) -- node[below,font=\tiny]{$\tau\ge\ln\Omega/\gamma$} (1.6,-0.25);
+          \node[danger,font=\tiny,anchor=west] at (0.2,1.85) {dikali: harus menunggu};
+        \end{scope}
+        % bawah: ditambah
+        \begin{scope}[shift={(0,0)}]
+          \draw[->] (0,0) -- (4.3,0) node[right]{$t$};
+          \draw[->] (0,0) -- (0,1.9) node[above]{$V_0$};
+          \draw[danger,dashed] (0,1.6) -- (4.1,1.6) node[above left,font=\tiny]{$c$};
+          \draw[accent,densely dotted] (0,1.35) -- (4.1,1.35) node[below left,font=\tiny]{$B$};
+          \draw[thick] (0.1,0.5) -- (0.1,0.7) -- (0.25,0.7) -- (0.25,0.9) -- (0.4,0.9) -- (0.4,1.1) .. controls (1.2,0.8) and (2.0,0.55) .. (2.6,0.5) -- (2.6,0.7) .. controls (3.2,0.55) .. (4.0,0.45);
+          \node[accent,font=\tiny,anchor=west] at (0.5,1.85) {ditambah: boleh beruntun};
+        \end{scope}
+      \end{tikzpicture}\\[2pt]
+      {\scriptsize Atas: tiap lonjakan harus dikuras dulu. Bawah: tiga kejadian serentak tetap di bawah $B<c$.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}

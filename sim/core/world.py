@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import time
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace as dc_replace
 
 import numpy as np
 
 from .barrier import edge_blf_value_grad
 from .controller import PassiveVelocityFreeController, passive_filter_rhs
 from .graph import Edge, canonical_edge
-from .lyapunov import mechanical_energy
+from .lyapunov import edge_budget_constants, edge_dW_dR, mechanical_energy
 from .params import OMRSParams
 from .reconfiguration import (
     InteractionSpec,
@@ -60,6 +60,19 @@ class SwitchAudit:
     connected_after: bool
 
 
+@dataclass(frozen=True)
+class BudgetEvent:
+    """Pembukuan satu event untuk anggaran B (derivation-report-v2, Lema 2(c), Teorema 1(a))."""
+
+    time: float
+    kind: str
+    robot: int
+    jump_actual: float
+    theta_bound: float
+    fence_term: float
+    assumption_ok: bool
+
+
 @dataclass
 class SimulationResult:
     """Rekaman lengkap simulasi tim terbuka untuk analisis, tabel log.md, dan animasi."""
@@ -87,6 +100,14 @@ class SimulationResult:
     avg_ctrl_step_ms: float
     d_min: float
     d_max: float
+    # Tambahan v2: anggaran energi & suku dV0/dt
+    budget: np.ndarray | None = None
+    p_diss: np.ndarray | None = None
+    p_fence: np.ndarray | None = None
+    waiting_mask: np.ndarray | None = None
+    max_speed: np.ndarray | None = None
+    budget_events: list[BudgetEvent] | None = None
+    c_level: float = 0.0
 
 
 def _non_edge_repulsion(
@@ -167,11 +188,16 @@ def _departed_return_accel(
     pad: np.ndarray,
     max_speed: float = 1.1,
     max_accel: float = 3.0,
+    deadband: float = 0.03,
 ) -> np.ndarray:
-    """Kontroler penarik lembut untuk memarkir robot yang SUDAH lepas ke charging pad (di luar tim)."""
+    """Kontroler penarik lembut (parkir ke pad / staging ke slot), di luar tim dan di luar jaminan teorema.
+
+    deadband: radius berhenti. Parkir cukup 3 cm; staging perlu jauh lebih kecil karena admisi menuntut
+    W_k <= W_eps (pada sisi pendek 0,6 m, selisih 3 cm sudah memberi W_k ~ 0,006 > W_eps = 0,002).
+    """
     err = pad - pos
     dist = float(np.linalg.norm(err))
-    if dist < 0.03 and float(np.linalg.norm(vel)) < 0.05:
+    if dist < deadband and float(np.linalg.norm(vel)) < 0.05:
         return -4.0 * vel
     v_des = err * min(1.2, max_speed / max(dist, 1e-6))
     acc = 2.5 * (v_des - vel)
@@ -190,6 +216,16 @@ def run_open_formation(
     c_rho_override: float | None = None,
     lambda_rho_override: float | None = None,
     eps_rho_override: float | None = None,
+    admission: bool | None = None,
+    bridge_target_mode: str | None = None,
+    k_d_override: float | None = None,
+    alpha_override: float | None = None,
+    beta_override: float | None = None,
+    c_level_override: float | None = None,
+    budget_tracking: bool = True,
+    budget_gate: bool | None = None,
+    parallel_joins: bool | None = None,
+    on_step=None,
 ) -> SimulationResult:
     """Jalankan simulasi tim terbuka dengan RK4 serentak pada (x, v, theta, rho)."""
     use_non_edge = params.non_edge_collision if non_edge_collision is None else non_edge_collision
@@ -206,6 +242,15 @@ def run_open_formation(
     c_rho = params.c_rho if c_rho_override is None else c_rho_override
     lambda_rho = params.lambda_rho if lambda_rho_override is None else lambda_rho_override
     eps_rho = params.eps_rho if eps_rho_override is None else eps_rho_override
+    use_adm = params.admission if admission is None else admission
+    use_bridge = params.bridge_target_mode if bridge_target_mode is None else bridge_target_mode
+    alpha = params.alpha if alpha_override is None else alpha_override
+    beta = params.beta if beta_override is None else beta_override
+    k_d = params.k_d if k_d_override is None else k_d_override
+    c_level = params.c_level if c_level_override is None else c_level_override
+    use_gate = params.budget_gate if budget_gate is None else budget_gate
+    use_par = params.parallel_joins if parallel_joins is None else parallel_joins
+    v_bar_c = float(2.0 * np.sqrt(c_level))
 
     dt = float(scenario.dt)
     n_steps = int(round(scenario.duration / dt))
@@ -216,9 +261,9 @@ def run_open_formation(
     vel = np.asarray(scenario.initial_velocities, dtype=float).copy()
 
     ctrl = PassiveVelocityFreeController(
-        alpha=params.alpha,
-        beta=params.beta,
-        k_d=params.k_d,
+        alpha=alpha,
+        beta=beta,
+        k_d=k_d,
         d_min=scenario.d_min,
         d_max=scenario.d_max,
     )
@@ -233,11 +278,19 @@ def run_open_formation(
         d_min=scenario.d_min,
         d_max=scenario.d_max,
         c_rho=c_rho,
-        v_bar_c=params.v_bar_c,
+        v_bar_c=v_bar_c,
         lambda_rho=lambda_rho,
         eps_rho=eps_rho,
         min_switch_dwell_time=dwell,
         asymmetric_join_staging=use_asym,
+        admission=use_adm,
+        w_eps=params.w_eps,
+        v_join=params.v_join,
+        bridge_target_mode=use_bridge,
+        budget_gate=use_gate,
+        c_level=c_level,
+        parallel_joins=use_par,
+        omega_ratio=(params.beta / params.alpha) if use_adm else None,
     )
 
     # Robot yang sudah selesai leave (untuk opsional kembali ke charging pad)
@@ -263,6 +316,13 @@ def run_open_formation(
     est_hist: list[tuple[Edge, ...]] = []
     prosp_hist: list[dict[Edge, tuple[float, str]]] = []
     switch_audits: list[SwitchAudit] = []
+    budget_h = np.zeros(n_steps + 1)
+    pdiss_h = np.zeros(n_steps + 1)
+    pfence_h = np.zeros(n_steps + 1)
+    wait_h = np.zeros((n_steps + 1, n_robots), dtype=bool)
+    vmax_h = np.zeros(n_steps + 1)
+    budget_events: list[BudgetEvent] = []
+    budget_val = 0.0
 
     def _eval_energy_and_u(
         cur_pos: np.ndarray,
@@ -271,7 +331,7 @@ def run_open_formation(
         rhos_ovr: dict[Edge, float] | None = None,
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray, float, float]:
         ctrl_mask = mgr.controlled_mask
-        om, th_dot = passive_filter_rhs(cur_pos, cur_th, params.alpha, params.beta)
+        om, th_dot = passive_filter_rhs(cur_pos, cur_th, alpha, beta)
         specs = mgr.active_interactions(rhos_ovr)
         w_val, q_nod = evaluate_interactions(
             cur_pos, specs, scenario.d_min, ctrl_mask, use_non_edge
@@ -279,14 +339,23 @@ def run_open_formation(
         u_cmd = np.zeros((n_robots, dim), dtype=float)
         th_dot_eff = np.zeros((n_robots, dim), dtype=float)
         # Hanya robot controlled yang memakai hukum kontrol formasi
-        u_cmd[ctrl_mask] = -q_nod[ctrl_mask] - params.k_d * om[ctrl_mask]
+        u_cmd[ctrl_mask] = -q_nod[ctrl_mask] - k_d * om[ctrl_mask]
         th_dot_eff[ctrl_mask] = th_dot[ctrl_mask]
+        # Filter robot staging tetap berjalan (dipakai syarat admisi bebas kecepatan)
+        wmask = mgr.waiting_mask
+        th_dot_eff[wmask] = th_dot[wmask]
         # Robot yang sudah keluar opsional kembali lembut ke pad (tidak mempengaruhi tim)
         if scenario.return_pads is not None:
             for r in departed_robots:
                 u_cmd[r] = _departed_return_accel(cur_pos[r], cur_vel[r], scenario.return_pads[r])
+        # Robot pendatang yang menunggu admisi: pengendali lokal staging ke slotnya (di luar tim)
+        for r in mgr.waiting:
+            u_cmd[r] = _departed_return_accel(
+                cur_pos[r], cur_vel[r], mgr.staging_target(r, cur_pos), max_speed=params.staging_speed,
+                deadband=0.002,
+            )
         v0_val = mechanical_energy(
-            w_val, cur_vel[ctrl_mask], om[ctrl_mask], params.k_d, params.beta
+            w_val, cur_vel[ctrl_mask], om[ctrl_mask], k_d, beta
         )
         return u_cmd, th_dot_eff, om, w_val, v0_val
 
@@ -301,9 +370,21 @@ def run_open_formation(
         _, _, om_pre, w_pre, v0_pre = _eval_energy_and_u(pos, vel, theta)
         vel_pre = vel.copy()
 
-        events: list[ManagerEvent] = mgr.process_events(t_now, pos, dt)
+        if k == 0:
+            budget_val = v0_pre
+            # Penghitung anggaran manajer mulai dari isi awal V0(t0)
+            mgr.budget_used = v0_pre
+        if on_step is not None:
+            # Hook opsional (mis. eksperimen target bergerak di luar Teorema 1); dipanggil sebelum event
+            on_step(t_now, mgr, pos)
+        events: list[ManagerEvent] = mgr.process_events(t_now, pos, dt, om_pre)
+        # Acuan awal langkah: bila >1 event jatuh di langkah yang sama, manajer sudah menerapkan SEMUA
+        # perubahan sebelum energi dievaluasi, jadi lonjakan dibandingkan dengan jumlah batas langkah ini.
+        step_v0_start = v0_pre
+        step_budget_start = budget_val
+        step_ev_start = len(budget_events)
         for ev in events:
-            if ev.kind == "join_start":
+            if ev.kind in ("join_start", "join_admit"):
                 # Inisialisasi filter robot pendatang (Bab 3.2): theta_r(t_a) = -beta * x_r(t_a)
                 theta[ev.robot] = ctrl.init_robot_filter(pos[ev.robot])
             elif ev.kind == "leave_complete":
@@ -346,11 +427,61 @@ def run_open_formation(
                     connected_after=mgr.is_active_graph_connected(),
                 )
             )
+            # Pembukuan anggaran B (v2): batas desain Theta_l vs lonjakan aktual
+            if budget_tracking:
+                jump = v0_post - v0_pre
+                fence = 0.0
+                for e in ev.edges_added:
+                    if e in mgr.prospective:
+                        st = mgr.prospective[e]
+                        rho0 = float(st.rho)
+                        if rho0 > 0.0:
+                            b_len = float(np.linalg.norm(st.desired_relative))
+                            try:
+                                fence += edge_budget_constants(
+                                    b_len, scenario.d_min, scenario.d_max, c_level, rho_max=rho0, n_r=41, n_d=1201
+                                ).m_rho * rho0
+                            except ValueError:
+                                # Sublevel {W<=c} menyentuh dinding: M_rho tak terbatas (tidak ada jaminan)
+                                fence = float("inf")
+                if ev.kind == "join_admit":
+                    bound = len(ev.edges_added) * params.w_eps + 0.5 * params.v_join**2
+                elif ev.kind == "bridge_start":
+                    bound = len(ev.edges_added) * params.w_eps
+                else:
+                    bound = 0.0
+                ok = (jump <= bound + 1e-9) and np.isfinite(fence)
+                budget_val += max(jump, bound) + fence
+                budget_events.append(
+                    BudgetEvent(
+                        time=ev.time,
+                        kind=ev.kind,
+                        robot=ev.robot,
+                        jump_actual=float(jump),
+                        theta_bound=float(bound),
+                        fence_term=float(fence),
+                        assumption_ok=bool(ok),
+                    )
+                )
             # Perbarui acuan pra-event jika terjadi >1 event pada langkah yang sama
             w_pre, v0_pre = w_post, v0_post
             om_pre = om_post.copy()
             vel_pre = vel.copy()
             prev_ctrl_mask = mgr.controlled_mask.copy()
+
+        step_evs = budget_events[step_ev_start:]
+        if budget_tracking and len(step_evs) > 1:
+            # Gabungkan pembukuan langkah ini: lonjakan total vs jumlah batas Theta (+ kerja pagar)
+            total = v0_pre - step_v0_start
+            sum_bound = sum(b.theta_bound for b in step_evs)
+            sum_fence = sum(b.fence_term for b in step_evs)
+            ok_step = (total <= sum_bound + 1e-9) and np.isfinite(sum_fence)
+            budget_val = step_budget_start + max(total, sum_bound) + sum_fence
+            for idx in range(step_ev_start, len(budget_events)):
+                last = idx == len(budget_events) - 1
+                budget_events[idx] = dc_replace(
+                    budget_events[idx], jump_actual=float(total if last else 0.0), assumption_ok=bool(ok_step)
+                )
 
         # Rekam metrik pada t_now
         t_c0 = time.perf_counter()
@@ -364,7 +495,21 @@ def run_open_formation(
         om_h[k] = om_now
         u_h[k] = u_now
         act_h[k] = mgr.active
-        stg_h[k] = mgr.staging
+        stg_h[k] = mgr.staging | mgr.waiting_mask
+        wait_h[k] = mgr.waiting_mask
+        budget_h[k] = budget_val
+        cm = mgr.controlled_mask
+        pdiss_h[k] = -(k_d * alpha / beta) * float(np.sum(om_now[cm] ** 2))
+        vmax_h[k] = float(np.max(np.linalg.norm(vel[cm], axis=1))) if np.any(cm) else 0.0
+        if mgr.prospective:
+            rd_now = mgr.compute_rho_dots(pos, {e: st.rho for e, st in mgr.prospective.items()})
+            pf = 0.0
+            for e, st in mgr.prospective.items():
+                i, j = e
+                d_k = float(np.linalg.norm(pos[i] - pos[j]))
+                b_len = float(np.linalg.norm(st.desired_relative))
+                pf += float(edge_dW_dR(d_k, b_len, scenario.d_min, scenario.d_max + st.rho)) * rd_now[e]
+            pfence_h[k] = pf
         w_h[k] = w_now
         v0_h[k] = v0_now
         conn_h[k] = mgr.is_active_graph_connected()
@@ -407,7 +552,7 @@ def run_open_formation(
         prosp_edges = sorted(mgr.prospective.keys())
         rho_vec = np.array([mgr.prospective[e].rho for e in prosp_edges], dtype=float)
         ctrl_mask = mgr.controlled_mask.copy()
-        move_mask = ctrl_mask.copy()
+        move_mask = ctrl_mask.copy() | mgr.waiting_mask
         if scenario.return_pads is not None:
             for r in departed_robots:
                 move_mask[r] = True
@@ -482,4 +627,11 @@ def run_open_formation(
         avg_ctrl_step_ms=1000.0 * ctrl_time_accum / max(ctrl_eval_count, 1),
         d_min=scenario.d_min,
         d_max=scenario.d_max,
+        budget=budget_h,
+        p_diss=pdiss_h,
+        p_fence=pfence_h,
+        waiting_mask=wait_h,
+        max_speed=vmax_h,
+        budget_events=budget_events,
+        c_level=c_level,
     )

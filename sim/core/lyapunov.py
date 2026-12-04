@@ -286,3 +286,183 @@ def compute_strict_constants(
         omega_jump=omega_jump,
         tau_tdadt_bound=tau_tdadt,
     )
+
+
+# ==============================================================================
+# v2: Pembuktian keselamatan via ANGGARAN ENERGI (derivation-report-v2, Lema 1-2 & Teorema 1)
+# ==============================================================================
+# Semua fungsi di bawah ini murni analisis offline (tidak dipanggil kontroler).
+# Kunci rigor: untuk |delta| = d tetap, suku pegas 1/2|e|^2 minimum saat delta sejajar delta^d,
+# sehingga W_k(e) >= W_rad(d) := 1/2 (d - b)^2 + f(d^2). Maka himpunan {W_k <= c} memproyeksikan
+# jarak tepat ke interval {d : W_rad(d) <= c} (masalah 1D eksak, tanpa sapuan lintasan).
+
+
+def edge_radial_energy(d: float | np.ndarray, b: float, d_min: float, r_upper: float):
+    """W_rad(d) = min_{|delta|=d} W_k = 1/2 (d-b)^2 + f(d^2) (v2 Lema 1)."""
+    d = np.asarray(d, dtype=float)
+    s = d * d
+    b2 = b * b
+    d2 = d_min * d_min
+    r2 = r_upper * r_upper
+    ku = 0.5 * d2 / (b2 * (b2 - d2))
+    kl = 0.5 / (r2 - b2)
+    f = ku * np.log((r2 - b2) / (r2 - s)) + kl * np.log((s / (s - d2)) * ((b2 - d2) / b2))
+    return 0.5 * (d - b) ** 2 + f
+
+
+def edge_dW_dR(d: float | np.ndarray, b: float, d_min: float, r_upper: float):
+    """Turunan parsial dW_k/dR (= dW^rho_k/drho_k) — hanya bergantung pada d (v2 Lema 1(d)).
+
+    dW/dR = 2 R kappa_u (b^2 - s) / ((R^2 - b^2)(R^2 - s)) - R / (R^2 - b^2)^2 * L(s),
+    L(s) = ln( s (b^2 - d_min^2) / ((s - d_min^2) b^2) ).
+    """
+    d = np.asarray(d, dtype=float)
+    s = d * d
+    b2 = b * b
+    d2 = d_min * d_min
+    r = r_upper
+    r2 = r * r
+    ku = 0.5 * d2 / (b2 * (b2 - d2))
+    log_l = np.log((s * (b2 - d2)) / ((s - d2) * b2))
+    return 2.0 * r * ku * (b2 - s) / ((r2 - b2) * (r2 - s)) - r / (r2 - b2) ** 2 * log_l
+
+
+def edge_sublevel_interval(b: float, d_min: float, r_upper: float, c: float) -> tuple[float, float]:
+    """Interval jarak eksak {d : W_rad(d) <= c} = [d_lo, d_hi] (v2 Lema 1(c)).
+
+    W_rad turun ketat di (d_min, b) dan naik ketat di (b, R) (turunan kedua suku sejalan tanda),
+    jadi sublevel adalah satu interval dan ujungnya dicari dengan brentq.
+    """
+    from scipy.optimize import brentq
+
+    if c <= 0.0:
+        raise ValueError("c harus positif.")
+    if not (d_min < b < r_upper):
+        raise ValueError("Wajib d_min < b < R.")
+    eps_lo = 1e-12 * (b - d_min)
+    eps_hi = 1e-12 * (r_upper - b)
+
+    def _g(d: float) -> float:
+        return float(edge_radial_energy(d, b, d_min, r_upper)) - c
+
+    d_lo = float(brentq(_g, d_min + eps_lo, b, xtol=1e-14, rtol=1e-14))
+    d_hi = float(brentq(_g, b, r_upper - eps_hi, xtol=1e-14, rtol=1e-14))
+    return d_lo, d_hi
+
+
+@dataclass(frozen=True)
+class EdgeBudgetConstants:
+    """Konstanta per-edge untuk anggaran energi (v2 Lema 1)."""
+
+    b: float
+    c_level: float
+    d_lo: float
+    d_hi: float
+    margin_lo: float  # d_lo - d_min (pada R = d_max)
+    margin_hi: float  # s_bar(c) = min_R (R - d_hi(R)) atas R di [d_max, d_max + rho_max]
+    m_rho: float  # sup |dW/dR| pada sublevel atas R di [d_max, d_max + rho_max]
+    c_bar_k: float  # level pelana anti-tabrakan
+    lambda_rho_min: float  # v_bar_c / s_bar(c)
+
+
+def edge_budget_constants(
+    b: float,
+    d_min: float,
+    d_max: float,
+    c: float,
+    rho_max: float = 0.0,
+    n_r: int = 201,
+    n_d: int = 4001,
+) -> EdgeBudgetConstants:
+    """Hitung (d_lo, d_hi, s_bar, M_rho, c_bar_k, lambda_rho_min) untuk satu edge (v2 Lema 1-2).
+
+    s_bar dan M_rho diambil terburuk atas R di [d_max, d_max + rho_max] (grid n_r titik);
+    M_rho memakai grid d padat pada interval sublevel tiap R.
+    """
+    r_grid = np.linspace(d_max, d_max + max(rho_max, 0.0), n_r if rho_max > 0.0 else 1)
+    s_bar = np.inf
+    m_rho = 0.0
+    for r_up in r_grid:
+        lo, hi = edge_sublevel_interval(b, d_min, float(r_up), c)
+        s_bar = min(s_bar, float(r_up) - hi)
+        ds = np.linspace(lo, hi, n_d)
+        m_rho = max(m_rho, float(np.max(np.abs(edge_dW_dR(ds, b, d_min, float(r_up))))))
+    d_lo, d_hi = edge_sublevel_interval(b, d_min, d_max, c)
+    delta_d = np.array([b, 0.0, 0.0])
+    c_bar_k, _ = edge_saddle_level(delta_d, d_min, d_max)
+    v_bar_c = 2.0 * np.sqrt(c)
+    return EdgeBudgetConstants(
+        b=float(b),
+        c_level=float(c),
+        d_lo=d_lo,
+        d_hi=d_hi,
+        margin_lo=float(d_lo - d_min),
+        margin_hi=float(s_bar),
+        m_rho=float(m_rho),
+        c_bar_k=float(c_bar_k),
+        lambda_rho_min=float(v_bar_c / s_bar),
+    )
+
+
+@dataclass(frozen=True)
+class EnergyEvent:
+    """Satu event rekonfigurasi dengan tambahan energi Theta (v2 Lema 2(c))."""
+
+    label: str
+    theta: float
+
+
+def join_admission_energy(w_eps: float, n_edges: int, v_join: float) -> float:
+    """Tambahan energi join beradmisi: n * W_eps + 1/2 v_join^2 (omega_r = 0) (v2 Lema 2(c))."""
+    return float(n_edges * w_eps + 0.5 * v_join * v_join)
+
+
+def bridge_start_energy(
+    w_start: float,
+    rho0: float,
+    m_rho: float,
+) -> tuple[float, float]:
+    """Tambahan energi mulai jembatan (W^rho_k(t_a)) dan suntikan pagar Theta_rho = M_rho * rho0."""
+    return float(w_start), float(m_rho * rho0)
+
+
+def energy_budget(v0_initial: float, events: Sequence[EnergyEvent]) -> tuple[float, list[float]]:
+    """Anggaran kumulatif B = V_0(t_0) + sum Theta_l (v2 Teorema 1(a)); kembalikan (B, daftar kumulatif)."""
+    total = float(v0_initial)
+    cum = [total]
+    for ev in events:
+        if ev.theta < 0.0:
+            raise ValueError("Theta event harus >= 0 (leave dicatat 0 karena hanya mengurangi energi).")
+        total += float(ev.theta)
+        cum.append(total)
+    return total, cum
+
+
+def drain_time(
+    alpha: float,
+    beta: float,
+    k_d: float,
+    local: LocalBLFConstants,
+    fraction: float = 0.5,
+    n_eps: int = 4000,
+) -> tuple[float, float, float, float, float]:
+    """Waktu pengurasan terbukti (v2 Remark 1): V_0(t+tau) <= Omega e^{-gamma tau} V_0(t) <= fraction V_0(t).
+
+    eps2 dipilih meminimalkan tau = ln(Omega/fraction)/gamma pada (0, eps2_max] (syarat Lema 3 v1).
+    Kembalikan (tau, eps2, delta_V, Omega, gamma).
+    """
+    m_h = local.m_hessian
+    sigma1 = 1.0 + (beta * k_d) / (2.0 * m_h)
+    eps2_max = (k_d * alpha) / (2.0 * (k_d * beta + m_h * sigma1**2 + alpha * alpha))
+    best = (np.inf, 0.0, 0.0, 0.0, 0.0)
+    for eps2 in np.linspace(eps2_max / n_eps, eps2_max, n_eps):
+        eps1 = beta * eps2 / (2.0 * m_h)
+        delta_v = eps1 / np.sqrt(local.kappa_under) + eps2 * np.sqrt(beta / k_d)
+        if delta_v >= 1.0:
+            continue
+        gamma = min(eps1 / (2.0 * local.kappa_bar), 0.5 * eps2 * beta, alpha) / (1.0 + delta_v)
+        omega = (1.0 + delta_v) / (1.0 - delta_v)
+        tau = np.log(omega / fraction) / gamma
+        if tau < best[0]:
+            best = (float(tau), float(eps2), float(delta_v), float(omega), float(gamma))
+    return best

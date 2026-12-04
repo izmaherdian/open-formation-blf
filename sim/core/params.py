@@ -36,6 +36,17 @@ class OMRSParams:
     # Target analisis Lyapunov ketat (Bab 5-6)
     delta_v_target: float
 
+    # Parameter desain v2 (Asumsi A4-A5)
+    b_chain: float
+    b_bridge_fence: float
+    admission: bool
+    w_eps: float
+    v_join: float
+    bridge_target_mode: str
+    staging_speed: float
+    budget_gate: bool
+    parallel_joins: bool
+
     # Parameter pembanding KTH asli (verifikasi & Fase 3)
     kth_k1: float
     kth_k2: float
@@ -87,6 +98,7 @@ def load_params(path: str | Path | None = None) -> OMRSParams:
     c = raw["controller"]
     r = raw["reconfiguration"]
     ly = raw["lyapunov"]
+    v2 = raw["v2_design"]
     kth = raw["kth_baseline"]
     s = raw["sim"]
 
@@ -105,6 +117,15 @@ def load_params(path: str | Path | None = None) -> OMRSParams:
         non_edge_collision=bool(_nom(r, "non_edge_collision")),
         asymmetric_join_staging=bool(_nom(r, "asymmetric_join_staging")),
         delta_v_target=float(_nom(ly, "delta_v_target")),
+        b_chain=float(_nom(v2, "b_chain")),
+        b_bridge_fence=float(_nom(v2, "b_bridge_fence")),
+        admission=bool(_nom(v2, "admission")),
+        w_eps=float(_nom(v2, "w_eps")),
+        v_join=float(_nom(v2, "v_join")),
+        bridge_target_mode=str(_nom(v2, "bridge_target_mode")),
+        staging_speed=float(_nom(v2, "staging_speed")),
+        budget_gate=bool(_nom(v2, "budget_gate")),
+        parallel_joins=bool(_nom(v2, "parallel_joins")),
         kth_k1=float(_nom(kth, "k1")),
         kth_k2=float(_nom(kth, "k2")),
         kth_k3=float(_nom(kth, "k3")),

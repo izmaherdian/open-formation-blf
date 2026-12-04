@@ -1,0 +1,1054 @@
+\documentclass[11pt,a4paper,openany]{report}
+\usepackage[a4paper,margin=1.9cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{newtxmath}
+\usepackage[no-math]{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{array,booktabs,tabularx,enumitem}
+\usepackage{needspace}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{cancel}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing,decorations.pathmorphing,patterns,shapes.geometric,fit}
+\usepackage[most]{tcolorbox}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[indonesian]{babel}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\numberwithin{equation}{chapter}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\renewcommand{\arraystretch}{1.18}
+\allowdisplaybreaks
+
+% ---------------- warna aksen terukur ----------------
+\definecolor{merah}{RGB}{185,35,35}
+\definecolor{biru}{RGB}{25,85,165}
+\definecolor{hijau}{RGB}{20,120,55}
+\definecolor{oranye}{RGB}{195,95,0}
+\definecolor{ungu}{RGB}{115,40,155}
+\definecolor{abu}{RGB}{90,90,90}
+
+% ---------------- notasi ----------------
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Nset}{\mathcal{N}}
+\newcommand{\Pset}{\mathcal{P}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\W}{\widetilde{W}}
+\newcommand{\Wb}{\overline{W}}
+\newcommand{\Hcal}{\mathcal{H}}
+\newcommand{\Ean}{\mathfrak{E}}
+\newcommand{\norm}[1]{\lvert #1 \rvert}
+\newcommand{\mnorm}[1]{\lVert #1 \rVert_2}
+
+% ---------------- alat kotretan ----------------
+\newcommand{\fisis}[2]{\underbracket[0.55pt][2.2pt]{#1}_{\text{\scriptsize\color{oranye}\begin{tabular}{@{}c@{}}#2\end{tabular}}}}
+\newcommand{\coretA}[1]{{\color{merah}\cancel{\color{black}#1}}}
+\newcommand{\coretB}[1]{{\color{biru}\cancel{\color{black}#1}}}
+\newcommand{\coretC}[1]{{\color{hijau}\cancel{\color{black}#1}}}
+\newcommand{\hasil}[1]{\boxed{#1}}
+\newcommand{\catatan}[1]{\par{\small\textbf{Catatan.} #1}\par}
+\newcommand{\teori}[1]{{\color{biru}\textbf{Kunci teori:}} #1}
+\newcommand{\desain}{{\scriptsize\color{abu}(parameter desain)}}
+\newcommand{\hitung}{{\scriptsize\color{abu}(dihitung dari parameter desain)}}
+
+% tag status penulisan di paper 6 halaman IEEE L-CSS
+\newcommand{\paperpenuh}[1]{%
+  \par\vspace{2pt}{\footnotesize\colorbox{hijau!12}{\color{hijau!75!black}\textbf{PAPER: TULIS PENUH}}\hspace{5pt}#1}\par}
+\newcommand{\paperringkas}[1]{%
+  \par\vspace{2pt}{\footnotesize\colorbox{biru!12}{\color{biru!80!black}\textbf{PAPER: RINGKAS + SITASI}}\hspace{5pt}#1}\par}
+\newcommand{\paperrujuk}[1]{%
+  \par\vspace{2pt}{\footnotesize\colorbox{black!8}{\color{black!75}\textbf{DERIVASI SAJA / MERUJUK}}\hspace{5pt}#1}\par}
+
+% nomor persamaan inline di kolom penurunan
+\newcommand{\eqtag}[1]{\refstepcounter{equation}\label{#1}\text{\scriptsize\color{abu}\ (\theequation)}}
+
+% blok penurunan dua kolom: kiri aligned (= lurus + underbracket fisis), kanan TikZ + catatan ringkas
+\newcommand{\blokturunan}[3]{%
+  \par\vspace{2pt}
+  \noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.555\linewidth}@{\hspace{0.025\linewidth}}>{\raggedright\arraybackslash}p{0.42\linewidth}@{}}
+  \toprule
+  \textbf{Penurunan} {\scriptsize\color{abu}(tanda $=,\le$ lurus; \emph{underbracket} = arti fisis)} &
+  \textbf{Skema TikZ \& kunci teori}\\\midrule
+  \vspace{-6pt}{\small\ensuremath{\begin{aligned}#1\end{aligned}}} &
+  \vspace{-4pt}\begin{center}#2\end{center}\vspace{-6pt}{\footnotesize #3}\\
+  \bottomrule
+  \end{tabular}\par\vspace{2pt}}
+
+% ---------------- kotak monokrom ----------------
+\tcbset{kotakdasar/.style={enhanced,sharp corners,colback=white,colframe=black!75,boxrule=0.5pt,
+  colbacktitle=black!6,coltitle=black,titlerule=0.4pt,fonttitle=\bfseries,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,separator sign={.},description delimiters={(}{)}}}
+\newtcbtheorem[number within=chapter]{hukum}{Hukum kontrol}{kotakdasar}{huk}
+\newtcbtheorem[number within=chapter]{definisi}{Definisi}{kotakdasar}{def}
+\newtcbtheorem[number freestyle={A\noexpand\arabic{\tcbcounter}}]{asumsi}{Asumsi}{kotakdasar}{as}
+\newtcbtheorem[number within=chapter]{lema}{Lema}{kotakdasar,breakable,boxrule=0.8pt,colframe=black}{lem}
+\newtcbtheorem[number within=chapter]{teorema}{Teorema}{kotakdasar,breakable,boxrule=1.1pt,colframe=black}{thm}
+\newtcbtheorem[number within=chapter]{akibat}{Akibat}{kotakdasar}{cor}
+\newtcbtheorem[number within=chapter]{catatanremark}{Remark}{kotakdasar}{rem}
+\newtcolorbox{fisisbox}{enhanced,breakable,sharp corners,frame hidden,colback=black!3,
+  borderline west={1.5pt}{0pt}{black!60},left=8pt,right=6pt,top=4pt,bottom=4pt,
+  before upper={\textbf{Arti fisis.}\ }}
+\newtcolorbox{intibox}{enhanced,sharp corners,colback=white,colframe=black!75,boxrule=0.5pt,
+  left=6pt,right=6pt,top=3pt,bottom=3pt,before upper={\textbf{Pegangan.}\ }}
+\newcommand{\tanya}[1]{\par\noindent{\color{biru}\textbf{Pertanyaan:}} \emph{#1}\par}
+
+\tikzset{panah/.style={->,>=Stealth,thick},
+  pics/agen/.style={code={
+    \draw[line width=0.85pt,fill=white] (0,0) circle (0.19);
+    \fill[#1] (0,0) circle (0.055);}},
+  pics/agen/.default=black}
+
+\begin{document}
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay,>=Stealth]
+\coordinate (TL) at ([xshift=2.4cm,yshift=-2.4cm]current page.north west);
+\coordinate (TR) at ([xshift=-2.4cm,yshift=-2.4cm]current page.north east);
+\draw[line width=1.2pt] (TL) -- (TR);
+\draw[line width=0.4pt] ([yshift=-1.5mm]TL) -- ([yshift=-1.5mm]TR);
+\node[anchor=north west,font=\small,inner sep=0pt] at ([yshift=-0.8cm]TL) {D\,E\,R\,I\,V\,A\,T\,I\,O\,N\quad R\,E\,P\,O\,R\,T};
+\node[anchor=north west,font=\fontsize{25}{31}\selectfont\bfseries,align=left,text width=16cm,inner sep=0pt]
+  at ([yshift=-2.3cm]TL) {Velocity-Free Safe Formation Control\\of Open Multi-Robot Systems};
+\node[anchor=north west,font=\Large,align=left,text width=16cm,inner sep=0pt]
+  at ([yshift=-5.1cm]TL) {Dwell-Time-Free Safety via an Additive Energy Budget};
+\draw[line width=0.4pt] ([yshift=-6.3cm]TL) -- ([yshift=-6.3cm]TR);
+\node[anchor=north west,font=\normalsize\itshape,align=left,text width=16cm,inner sep=0pt,text=black!75]
+  at ([yshift=-6.7cm]TL) {Position-only BLF control \,$\cdot$\, additive energy jumps (no dwell time) \,$\cdot$\, admission-based join and formation-consistent bridges};
+\begin{scope}[shift={([yshift=-15.3cm]current page.north)},scale=1.05]
+  \coordinate (r1) at (-3.2,-0.6);
+  \coordinate (r2) at (-1.1, 0.9);
+  \coordinate (r3) at ( 1.0,-0.4);
+  \coordinate (r4) at ( 3.1, 0.8);
+  \coordinate (rn) at ( 5.1,-1.5);
+  \coordinate (rl) at (-4.9, 1.5);
+  \draw[merah!55,dashed] (r2) circle (0.65);
+  \draw[biru!55,dotted,thick] (r2) circle (2.65);
+  \node[font=\scriptsize,text=merah!75] at ($(r2)+(0.0,-0.92)$) {$d_{\min}$};
+  \node[font=\scriptsize,text=biru!75] at ($(r2)+(0.0,2.85)$) {$d_{\max}$};
+  \draw[line width=1.1pt] (r1)--(r2)--(r3)--(r4);
+  \draw[black!65,dashed,thick] (r1) to[bend right=25] node[below,font=\scriptsize\itshape]{bridge from $x^d$ ($d_{\max}+\rho_k$)} (r3);
+  \draw[hijau!70!black,dash dot,thick] (r4) -- node[right=2pt,font=\scriptsize\itshape,align=left]{admitted join\\$+\Theta_{\mathrm{join}}$} (rn);
+  \foreach \p/\lbl in {r1/1,r2/2,r3/3,r4/4}{\pic at (\p) {agen}; \node[above=3mm,font=\footnotesize\bfseries] at (\p) {\lbl};}
+  \pic at (rn) {agen=hijau!70!black}; \node[below=3mm,font=\footnotesize\itshape] at (rn) {join ($r$)};
+  \draw[black!65,->,thick,dashed,shorten <=3mm,shorten >=3mm] (r2) to[bend right=15] (rl);
+  \pic at (rl) {agen=black!40}; \node[above=3mm,font=\footnotesize\itshape] at (rl) {leave};
+  \node[draw=black!50,fill=black!3,font=\scriptsize,align=center,inner sep=4pt] at (-0.1,2.2)
+    {hanya posisi $x_i,x_j$ (tanpa $v_i,v_j$)\\$u_i=-q_i-k_d\omega_i$,\quad $V_0^+\le V_0^-+\Theta_l$};
+\end{scope}
+\coordinate (BL) at ([xshift=2.4cm,yshift=7.4cm]current page.south west);
+\draw[line width=0.4pt] (BL) -- ([xshift=-2.4cm,yshift=7.4cm]current page.south east);
+\foreach \x/\judul/\isi in {
+  0/{Position-only controller}/{one-line law $u_i=-q_i-k_d\omega_i$ with a single 1st-order filter; no $v_i$, no $v_j$, no Hessian, unchanged from v1},
+  5.5/{Additive energy tank}/{every event only \emph{adds} a computable $\Theta_l$ to $V_0$ (factor 1), so safety holds without any dwell time},
+  11.0/{Admission \& consistent bridges}/{a joining robot enters only near its slot and slow; bridge targets come from $x^d$, so each $\Theta_l$ is known in advance}}{
+  \node[anchor=north west,text width=5.0cm,align=left,inner sep=0pt,font=\small]
+    at ([xshift=\x cm,yshift=-0.4cm]BL) {\textbf{\judul}\\[3pt]{\footnotesize\isi}};}
+\coordinate (BB) at ([xshift=2.4cm,yshift=3.2cm]current page.south west);
+\draw[line width=0.4pt] ([yshift=1.5mm]BB) -- ([xshift=-2.4cm,yshift=3.35cm]current page.south east);
+\draw[line width=1.2pt] (BB) -- ([xshift=-2.4cm,yshift=3.2cm]current page.south east);
+\node[anchor=north west,align=left,inner sep=0pt] at ([yshift=-0.4cm]BB)
+  {\textbf{Izma Alhazmi Herdian}\\[2pt]\small Version 2 \,$\cdot$\, 4 Desember 2026};
+\node[anchor=north east,align=right,inner sep=0pt,font=\small] at ([xshift=-2.4cm,yshift=2.8cm]current page.south east)
+  {Target venue: IEEE L-CSS + CDC 2027\\[2pt]same controller as v1; proof rebuilt as an energy budget};
+\end{tikzpicture}
+\end{titlepage}
+
+\section*{Cara membaca laporan ini}
+Versi~2 \textbf{tidak mengubah kontroler} v1 (hukum kontrol satu baris, filter pasif orde-1, dan pagar elastis $\dot\rho_k$). Yang diganti adalah \textbf{cara membuktikan keselamatannya}: bukti v1 memakai \emph{dwell time} (TDADT), sedangkan v2 memakai \textbf{tangki energi}. Energi tim hanya boleh \emph{ditambah} sejumlah tertentu oleh setiap event, tidak pernah \emph{dikalikan}. Akibatnya jarak aman terjamin tanpa syarat menunggu antar-event.
+
+Susunan \textbf{7 bab} mengikuti alur v1 (desain dulu, baru bukti): \textbf{Bab~1--3} berisi desain yang dikoding (model, kontroler, \emph{Formation Manager}), \textbf{Bab~4--6} berisi bukti (peta klaim, Lema~1, S1--S2, A1--A3, S3, dan dwell time), dan \textbf{Bab~7} berisi ringkasan satu halaman, perbandingan, peta paper, dan agenda.
+
+Setiap bagian ditulis seperti diskusi: \textbf{Pertanyaan} $\to$ penurunan langkah kecil $\to$ kotak \textbf{Pegangan} $\to$ blok \textbf{Arti fisis} di akhir bab. Penurunan disusun dua kolom: \textbf{kolom kiri} berisi rumus berbaris lurus dengan \emph{underbracket} oranye untuk arti fisis, \textbf{kolom kanan} berisi \textbf{skema TikZ} (ilustrasi bentuk, bukan data simulasi) dan catatan kunci teori.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+Tanda / Label & Artinya\\\midrule
+$\fisis{a}{arti fisis}$ & \emph{underbracket} siku oranye: \textbf{penjelasan fisis} suku tersebut\\
+$a+\coretA{b}-\coretA{b}$ & suku yang dicoret dengan \textbf{warna sama} saling meniadakan\\
+$\hasil{\ \cdot\ }$ & hasil utama yang dipakai kembali di bab berikutnya\\
+\desain\ / \hitung & angka adalah pilihan desain, atau hasil hitung dari pilihan desain itu (bukan data simulasi)\\
+\colorbox{hijau!12}{\scriptsize\color{hijau!75!black}\textbf{PAPER: TULIS PENUH}} & \textbf{inti kontribusi baru}: ditulis lengkap di paper 6 halaman\\
+\colorbox{biru!12}{\scriptsize\color{biru!80!black}\textbf{PAPER: RINGKAS + SITASI}} & ditulis padat (2--5 baris) lalu merujuk sumber aslinya\\
+\colorbox{black!8}{\scriptsize\color{black!75}\textbf{DERIVASI SAJA / MERUJUK}} & tidak diulang panjang di paper\\
+kotak bergaris tipis / tebal & tipis: definisi, asumsi, hukum kontrol; tebal: lema dan teorema\\
+kotak \textbf{Pegangan} & satu kalimat yang harus diingat dari langkah tersebut\\
+blok abu bergaris kiri & ringkasan \textbf{Arti fisis} penutup setiap bab\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Apa yang berubah dari v1 ke v2.} (1) Bukti TDADT dan \emph{strict Lyapunov} diganti \textbf{anggaran energi aditif} (Bab~\ref{bab:s1s2}). (2) Ditambah dua aturan manajer: \textbf{admisi} \emph{join} dan \textbf{target jembatan dari formasi} (Bab~\ref{bab:manager}). (3) Level energi $c$ diperkecil dari $1{,}5$ menjadi $0{,}05$ agar interval jarak terjamin benar-benar jauh dari dinding (Bab~\ref{bab:lema1}). (4) Klaim lama v1 yang membandingkan faktor lonjakan $\Omega$ dengan KTH dibuang. Perbandingan dengan KTH ditulis jujur, termasuk kelemahan kita (Bab~\ref{bab:sisa}). (5) Manajer memegang \textbf{gerbang anggaran}: \emph{join} ditahan dan jembatan \emph{leave} ditunda bila tagihannya belum muat atau jembatan belum tenang; dwell time minimum antar-event $=0$.
+
+{\hypersetup{linkcolor=black}\setlength{\parskip}{1.2pt}\tableofcontents}
+
+%======================================================================
+\chapter{Masalah, Model, dan Asumsi}\label{bab:model}
+
+\tanya{Apa yang ingin kita kendalikan, dan apa arti ``aman'' di sini?}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,font=\small,scale=1.08]
+\coordinate (r1) at (0,0);
+\coordinate (r2) at (2.8,1.1);
+\coordinate (r3) at (5.4,-0.1);
+\coordinate (r4) at (7.9,1.2);
+\coordinate (rn) at (10.3,-0.6);
+\draw[merah!75,dashed,thick] (r2) circle (0.6);
+\draw[biru!70,dotted,thick] (r2) circle (3.1);
+\node[merah!80,font=\scriptsize] at ($(r2)+(0,-0.82)$) {$d_{\min}$};
+\node[biru!80,font=\scriptsize] at ($(r2)+(0,3.3)$) {$d_{\max}$};
+\draw[thick] (r1) -- node[above,sloped,font=\scriptsize]{$\delta_1=x_1-x_2$} (r2);
+\draw[thick] (r2) -- node[above,sloped,font=\scriptsize]{$\delta_2=x_2-x_3$} (r3);
+\draw[thick] (r3) -- node[above,sloped,font=\scriptsize]{$\delta_3=x_3-x_4$} (r4);
+\draw[hijau!65!black,thick,dashed] (r4) -- node[above,sloped,font=\scriptsize]{baru masuk setelah admisi} (rn);
+\foreach \p/\lbl in {r1/1,r2/2,r3/3,r4/4}{\pic at (\p) {agen}; \node[below=2.5mm,font=\scriptsize\bfseries] at (\p) {robot \lbl};}
+\pic at (rn) {agen=hijau!65!black}; \node[below=2.5mm,font=\scriptsize,text=hijau!65!black] at (rn) {pendatang $r$};
+\draw[ungu,->,thick,shorten <=3mm,shorten >=3mm] (r1) to[bend right=25] node[below,font=\scriptsize]{kirim $x_1$ saja (tanpa $v_1$)} (r2);
+\end{tikzpicture}
+\caption{Masalah formasi terbuka berbasis posisi. Setiap pasangan tetangga menjaga $d_{\min}<d_k<d_{\max}$ hanya dari informasi posisi, sementara robot bisa masuk (\emph{join}) dan keluar (\emph{leave}).}\label{fig:masalah}
+\end{figure}
+
+\section{Satu robot: posisi, kecepatan, percepatan}
+\paperringkas{Bagian~II.A paper: cukup satu persamaan~\eqref{eq:plant} dengan sitasi KTH (2026).}
+
+Robot dianggap titik bermassa 1. Perintah yang kita berikan adalah \textbf{percepatan} $u_i$; kecepatan $v_i$ dan posisi $x_i$ menyusul sendiri. Pada mode aktif $\phi=\sigma(t)$ (graf yang sedang berlaku), robot $i\in\V_\phi$ mengikuti \emph{double integrator} 3D:
+\begin{equation}\label{eq:plant}
+\dot x_i=v_i,\qquad \dot v_i=u_i,\qquad x_i,v_i,u_i\in\R^3 .
+\end{equation}
+
+\blokturunan{
+u_i&\ \xrightarrow{\ \int\ }\ v_i\ \xrightarrow{\ \int\ }\ x_i\\[4pt]
+\fisis{x_i(t+h)}{posisi\\berikutnya}&\approx x_i(t)+\fisis{h\,v_i(t)}{ikut momentum}+\tfrac12h^2u_i(t)
+}{
+\begin{tikzpicture}[>=Stealth]
+  \draw[->] (-0.3,0) -- (5.6,0) node[right,font=\scriptsize]{$x$};
+  \fill[biru!20,draw=biru] (1.6,0.25) circle (0.25);
+  \draw[->,thick,hijau!70!black] (1.9,0.25) -- (3.0,0.25) node[right,font=\scriptsize]{$v$};
+  \draw[->,thick,merah] (1.6,0.68) -- (2.5,0.68) node[right,font=\scriptsize]{$u$};
+  \draw (1.6,-0.08) -- (1.6,0.08); \node[below,font=\scriptsize] at (1.6,-0.08) {$x$};
+\end{tikzpicture}
+}{
+\teori{Dua integrator = momentum.} $u$ mengubah $v$, lalu $v$ mengubah $x$. Rem yang terlambat membuat robot kebablasan, sehingga keselamatan tidak bisa dinilai dari posisi sesaat saja.
+}
+
+\section{Notasi}
+\paperrujuk{Di paper setiap simbol dikenalkan saat pertama muncul; tabel ini hanya untuk laporan.}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+Simbol & Arti\\\midrule
+$\sigma(t)$, $\phi=\sigma(t)$ & sinyal mode; berganti hanya pada waktu event $t_l$ (\emph{join}, mulai jembatan, \emph{leave})\\
+$\G_\phi=(\V_\phi,\E_\phi)$, $\E^p_\phi$ & graf aktif dan himpunan \emph{prospective edges} (edge baru yang pagarnya belum menutup)\\
+$\delta_k=x_i-x_j$, $d_k=\norm{\delta_k}$ & vektor relatif dan jarak pada \emph{edge} $k=(i,j)$\\
+$x_i^d$, $\delta^d_k=x^d_i-x^d_j$, $b_k=\norm{\delta^d_k}$ & posisi target, vektor target, dan jarak target \emph{edge} $k$\\
+$e_k=\delta_k-\delta^d_k$ & error formasi \emph{edge} $k$\\
+$\W_k(e_k;R)$, $q_i$ & pegas berdinding (BLF) dengan dinding atas $R$, dan total gayanya pada robot $i$\\
+$\vartheta_i,\ \omega_i$ & state filter dan ``speedometer buatan'' robot $i$\\
+$\rho_k$, $R_k=d_{\max}+\rho_k$ & lebar pagar elastis dan dinding atas sementara \emph{edge} prospektif\\
+$V_0$, $c$, $B$, $\Theta_l$ & energi tim, level aman, anggaran total, dan tambahan energi event ke-$l$\\
+$W_{\mathrm{rad}}$, $[d_{\mathrm{lo}},d_{\mathrm{hi}}]$ & profil energi radial dan interval jarak terjamin\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Batasan jarak dan himpunan aman}
+\paperringkas{Bagian~II.B paper: Definisi~\ref{def:aman} dalam 2 baris.}
+
+\begin{definisi}{Error formasi dan himpunan aman \emph{edge}}{aman}
+Untuk \emph{edge} $k=(i,j)$ dengan dinding atas $R$ ($R=d_{\max}$ untuk \emph{edge} aktif, $R=d_{\max}+\rho_k$ untuk \emph{edge} prospektif), himpunan aman adalah
+\[
+I_k(R)\coloneqq\bigl\{e_k\in\R^3:\ d_{\min}<\norm{e_k+\delta^d_k}<R\bigr\}.
+\]
+$d_{\min}$ mencegah tabrakan; $d_{\max}$ menjaga tetangga tetap dalam jangkauan sensor.
+\end{definisi}
+
+\section{Kenapa pegas biasa tidak cukup}
+\tanya{Bagaimana dua robot menjaga jarak $b$ satu sama lain?}
+
+Cara paling sederhana adalah memasang pegas imajiner $W(d)=\tfrac12(d-b)^2$ dengan gaya $-W'(d)$ pada robot~1 dan $+W'(d)$ pada robot~2.
+
+\blokturunan{
+W(d)&=\tfrac12(d-b)^2\\[3pt]
+W(d_{\min})&=\tfrac12(b-d_{\min})^2=\fisis{0{,}15}{$b=1{,}0$, $d_{\min}=0{,}45$\\\desain}<\infty\\[3pt]
+&\Rightarrow\ \text{energi }0{,}15\text{ cukup untuk menyentuh }d_{\min}
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.85]
+  \draw[->] (0,0) -- (5.6,0) node[right,font=\scriptsize]{$d$};
+  \draw[->] (0,0) -- (0,2.4) node[above,font=\scriptsize]{$W$};
+  \draw[merah,dashed] (0.7,0) -- (0.7,2.2) node[above,font=\tiny,text=merah]{$d_{\min}$};
+  \draw[merah,dashed] (5.0,0) -- (5.0,2.2) node[above,font=\tiny,text=merah]{$d_{\max}$};
+  \draw[abu,thick,domain=0.2:5.4,samples=40] plot (\x,{0.2*(\x-2.6)^2});
+  \node[below,font=\scriptsize] at (2.6,0) {$b$};
+  \fill[merah] (0.7,0.72) circle (1.5pt);
+  \node[font=\tiny,text=merah,right] at (0.75,0.95) {energi berhingga};
+\end{tikzpicture}
+}{
+\teori{Pegas tanpa dinding.} Kurva tetap berhingga di $d_{\min}$ dan $d_{\max}$. Robot yang melaju cukup cepat bisa menembus keduanya.
+}
+
+\begin{intibox}
+Pegas biasa menarik ke jarak $b$, tetapi \textbf{tidak menjamin} keselamatan. Kita butuh pegas yang energinya \emph{tak hingga} di dinding (Bab~\ref{bab:kontrol}).
+\end{intibox}
+
+\section{Asumsi}
+\paperpenuh{A4--A6 baru di v2 dan wajib tertulis eksplisit di Bagian~II paper.}
+
+\begin{asumsi}{Kondisi awal}{grafawal}
+Pada $t_0$ graf $\G_{\phi_0}$ tak berarah dan terhubung, semua \emph{edge} aktif berada di daerah aman, dan $V_0(t_0)$ terbatas (mis.\ robot diam dekat formasi).
+\end{asumsi}
+\begin{asumsi}{Mode berhingga dan target \emph{realizable}}{mode}
+Himpunan mode $\Pset$ berhingga. Ada posisi target $x^d_i$ sehingga $\delta^d_k=x^d_i-x^d_j$ untuk semua \emph{edge} (termasuk jembatan), dengan $d_{\min}<b_k<d_{\max}$.
+\end{asumsi}
+\begin{asumsi}{Posisi saja}{sensor}
+Robot $i$ hanya mengetahui $x_i$ dan $\delta_k$ untuk tetangganya. $v_i$, $v_j$, dan $\dot d_k$ tidak tersedia.
+\end{asumsi}
+\begin{asumsi}{Admisi \emph{join}}{admisi}
+Robot pendatang $r$ lebih dulu didekatkan ke slotnya oleh pengendali lokal (\emph{staging}). Tim tidak merasakan robot $r$, dan fase ini berada \textbf{di luar} jaminan. Edge baru $\E_r$ resmi masuk pada $t_a$ hanya bila
+\[
+\W_k(e_k(t_a);d_{\max})\le\bar W_\epsilon\ (k\in\E_r),\qquad \norm{v_r(t_a)}\le\bar v_{\mathrm{join}},\qquad \omega_r(t_a)=0 .
+\]
+\end{asumsi}
+\begin{asumsi}{Jembatan konsisten dengan formasi}{jembatan}
+Target jembatan diambil dari $x^d$ (Asumsi~\ref{as:mode}) dan $\W_k(e_k(t_a);d_{\max}+\rho_k(t_a))\le\bar W^b_\epsilon$ saat jembatan dipasang. Target \emph{edge} yang bertahan tidak diubah oleh event.
+\end{asumsi}
+\begin{asumsi}{Event berhingga}{event}
+Banyaknya event berhingga: $L<\infty$. \textbf{Tidak ada syarat jeda antar-event.}
+\end{asumsi}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+Asumsi & Kenapa dibutuhkan (dibahas di bab)\\\midrule
+A\ref{as:grafawal} & tangki harus mulai dengan isi yang diketahui (Bab~\ref{bab:s1s2})\\
+A\ref{as:mode} & target harus bisa dicapai bersamaan; dipakai di LaSalle untuk graf bersiklus (Bab~\ref{bab:sisa})\\
+A\ref{as:sensor} & inilah pembeda utama dari KTH: tanpa kecepatan, tanpa Hessian (Bab~\ref{bab:kontrol})\\
+A\ref{as:admisi} & membuat lonjakan \emph{join} kecil dan bisa dihitung di muka (Bab~\ref{bab:manager}, \ref{bab:s1s2})\\
+A\ref{as:jembatan} & membuat lonjakan jembatan kecil; \emph{leave} tidak menaikkan energi (Bab~\ref{bab:manager}, \ref{bab:s1s2})\\
+A\ref{as:event} & anggaran aditif harus berhingga; event tanpa henti dibahas di Remark~\ref{rem:takhingga}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Tujuan kontrol:} rancang $u_i$ dan $\dot\rho_k$ berbasis posisi saja sehingga (1) \textbf{jaminan keselamatan} $d_{\min}<d_k(t)<d_{\max}$ (atau $<d_{\max}+\rho_k$) berlaku untuk semua $t\ge t_0$ \emph{tanpa dwell time}, dan (2) formasi tercapai setelah event terakhir.
+
+\begin{fisisbox}
+Panggungnya sama dengan v1 dan KTH: robot bermomentum, jarak harus dijaga di antara dua dinding, dan robot bisa datang serta pergi. Bedanya ada pada aturan main: robot hanya melihat posisi, pendatang harus pelan dan dekat slotnya sebelum diterima, dan tidak ada aturan ``harus menunggu sekian detik''.
+\end{fisisbox}
+
+%======================================================================
+\chapter{Pegas Berdinding, Filter, dan Hukum Kontrol}\label{bab:kontrol}
+
+\tanya{Bagaimana membuat pegas yang tidak mungkin ditembus, dan bagaimana meredamnya tanpa sensor kecepatan?}
+
+\section{Pegas berdinding $\W_k$ (BLF)}
+\paperringkas{Bagian~II.C paper: rumus $\W_k$ padat dengan sitasi Feller--Ebenbauer (2015) dan KTH (2026).}
+
+Misalkan $s\coloneqq d_k^2=\norm{\delta_k}^2$ dan $b\coloneqq\norm{\delta^d_k}$. Tambahkan ke pegas biasa suku dinding $f$ yang bernilai tak hingga di $d_{\min}$ dan $R$:
+
+\begin{definisi}{Pegas berdinding (\emph{weighted recentered} BLF)}{blf}
+Pada $I_k(R)$, untuk $d_{\min}<b<R$,
+\begin{equation}\label{eq:blf}
+\W_k(e_k;R)\coloneqq
+  \fisis{\tfrac12\norm{e_k}^2}{tarikan pegas\\ke formasi}
+  +\fisis{\kappa_u\ln\frac{R^2-b^2}{R^2-s}}{dinding atas\\(mencegah putus)}
+  +\fisis{\kappa_l(R)\ln\Bigl(\frac{s}{s-d_{\min}^2}\cdot\frac{b^2-d_{\min}^2}{b^2}\Bigr)}{dinding bawah\\(mencegah tabrakan)},
+\end{equation}
+dengan bobot $\kappa_u=\dfrac{d_{\min}^2}{2b^2(b^2-d_{\min}^2)}$ dan $\kappa_l(R)=\dfrac{1}{2(R^2-b^2)}$. Dua suku dinding ditulis singkat $f(s;R)$.
+\end{definisi}
+
+\blokturunan{
+\nabla\W_k&=e_k+\fisis{2f'(s)}{gaya dinding radial}\,\delta_k \eqtag{eq:grad}\\[3pt]
+f'(s)&=\frac{\kappa_u}{R^2-s}-\frac{\kappa_l d_{\min}^2}{s(s-d_{\min}^2)}\\[5pt]
+f'(b^2)&=\coretA{\frac{d_{\min}^2}{2b^2(b^2-d_{\min}^2)(R^2-b^2)}}-\coretA{\frac{d_{\min}^2}{2(R^2-b^2)b^2(b^2-d_{\min}^2)}}\\[3pt]
+&=\hasil{0}\ \Rightarrow\ \nabla\W_k(0)=0,\quad \W_k(0)=0
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.88]
+  \draw[->] (0,0) -- (6.2,0) node[right,font=\scriptsize]{$d_k$};
+  \draw[->] (0,0) -- (0,3.2) node[above,font=\scriptsize]{$\W_k$};
+  \draw[merah,dashed,thick] (0.9,0) -- (0.9,3.0);
+  \draw[biru,dashed,thick] (5.3,0) -- (5.3,3.0);
+  \node[below,font=\scriptsize,text=merah] at (0.9,0) {$d_{\min}$};
+  \node[below,font=\scriptsize,text=biru] at (5.3,0) {$R$};
+  \node[below,font=\scriptsize,text=hijau!70!black] at (3.1,0) {$b$};
+  \draw[abu,thin,domain=0.9:5.3,samples=30] plot (\x,{0.12*(\x-3.1)^2});
+  \draw[thick,black,domain=1.08:5.12,samples=60]
+    plot (\x, {0.22*(\x-3.1)^2 + 0.16/((\x-0.9)*(\x-0.9)+0.035) + 0.16/((5.3-\x)*(5.3-\x)+0.035) - 0.066});
+  \fill[hijau!70!black] (3.1,0.02) circle (2pt);
+  \draw[->,merah,thick] (1.35,1.8) -- (2.1,1.8) node[right,font=\tiny]{tolak};
+  \draw[->,biru,thick] (4.85,1.8) -- (4.1,1.8) node[left,font=\tiny]{tarik};
+  \node[font=\tiny,abu] at (4.5,0.5) {pegas biasa};
+\end{tikzpicture}
+}{
+\teori{Bobot dipilih agar dasar tidak bergeser.} Kedua suku dinding saling meniadakan di $s=b^2$ (coret merah), sehingga lembah tetap tepat di $d_k=b$. Dinding naik ke $\infty$ di $d_{\min}$ dan $R$.
+}
+
+\begin{intibox}
+Selama energi $\W_k$ \emph{terbatas}, jarak $d_k$ pasti berada di antara kedua dinding. Jadi tugas bukti berubah menjadi: \textbf{tunjukkan energinya tidak pernah meledak.}
+\end{intibox}
+
+\section{Speedometer buatan: filter $\omega_i$}
+\tanya{Robot hanya tahu posisi. Bagaimana membuat peredam tanpa mengukur $v_i$?}
+
+Setiap robot menjalankan satu state tambahan $\vartheta_i$ yang hanya diberi masukan posisi:
+
+\blokturunan{
+\dot\vartheta_i&=-\alpha(\vartheta_i+\beta x_i),\qquad \omega_i\coloneqq\vartheta_i+\beta x_i \eqtag{eq:filterdef}\\[3pt]
+\dot\omega_i&=\dot\vartheta_i+\beta\dot x_i=\hasil{-\alpha\omega_i+\beta v_i} \eqtag{eq:omegadot}\\[3pt]
+\omega_i(s)&=\fisis{\frac{\beta s}{s+\alpha}}{turunan yang\\dihaluskan}x_i(s)\\[3pt]
+\text{gerak lambat: }\omega_i&\approx\fisis{\tfrac{\beta}{\alpha}}{$\approx0{,}52$\\\desain}v_i,\qquad \text{robot diam: }\omega_i\to 0\\[3pt]
+\vartheta_i(t_0)&=-\beta x_i(t_0)\ \Rightarrow\ \omega_i(t_0)=0
+}{
+\begin{tikzpicture}[>=Stealth,font=\scriptsize]
+  \node (x) at (0,0) {$x_i$};
+  \node[draw,fill=black!4,align=center] (f) at (2.4,0) {filter\\$\frac{\beta s}{s+\alpha}$};
+  \node (w) at (4.6,0) {$\omega_i$};
+  \draw[->,thick] (x) -- (f); \draw[->,thick] (f) -- (w);
+  \begin{scope}[shift={(0.2,-2.4)}]
+    \draw[->] (0,0) -- (4.6,0) node[right]{$t$};
+    \draw[->] (0,0) -- (0,1.7);
+    \draw[hijau!70!black,thick] (0,0) .. controls (0.8,1.4) and (1.6,1.3) .. (2.4,0.8) .. controls (3.2,0.3) .. (4.4,0.05);
+    \draw[biru,thick,dashed] (0,0) .. controls (1.0,0.9) and (1.8,0.9) .. (2.6,0.55) .. controls (3.4,0.2) .. (4.4,0.03);
+    \node[hijau!70!black] at (1.2,1.55) {$v_i$};
+    \node[biru] at (3.0,0.75) {$\omega_i$};
+  \end{scope}
+\end{tikzpicture}
+}{
+\teori{Turunan kotor dari posisi.} $\omega_i$ adalah kecepatan yang dihaluskan dan sedikit terlambat. Nilainya hilang saat robot diam, jadi peredam tidak melawan robot yang sudah sampai.
+}
+
+\section{Hukum kontrol}
+\paperpenuh{Inti Bagian~III.A paper: tulis penuh~\eqref{eq:filter}--\eqref{eq:rho}; kontras dengan Pers.~10--12 KTH (2026).}
+
+\begin{hukum}{Kontroler posisi-saja dan pagar elastis (sama dengan v1)}{pasif}
+Untuk robot $i$ dan \emph{edge} prospektif $k$, dengan parameter desain $\alpha,\beta,k_d,c_\rho,\lambda_\rho,\epsilon_\rho,c>0$:
+\begin{align}
+q_i&=\textstyle\sum_{k\ni i}\pm\nabla\W_k(e_k;R_k)=\partial\Wb/\partial x_i, \label{eq:qi}\\
+\dot\vartheta_i&=-\alpha(\vartheta_i+\beta x_i),\qquad \omega_i=\vartheta_i+\beta x_i,\qquad \vartheta_i(t_0)=-\beta x_i(t_0), \label{eq:filter}\\
+u_i&=-\fisis{q_i}{gaya pegas\\berdinding}-\fisis{k_d\,\omega_i}{redaman dari\\posisi tersaring}, \label{eq:kontrol}\\
+\dot\rho_k&=\max\bigl\{[-c_\rho]^+_{\rho_k},\ \bar v_c-\lambda_\rho s_k\bigr\},\quad s_k=d_{\max}+\rho_k-d_k,\quad \bar v_c=2\sqrt c, \label{eq:rho}
+\end{align}
+dengan $\rho_k(t_a)=\max\{0,\,d_k(t_a)-d_{\max}+\epsilon_\rho\}$ dan $[\cdot]^+_{\rho_k}$ menahan $\rho_k\ge 0$.
+\end{hukum}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,font=\footnotesize,
+  blk/.style={draw,thick,fill=white,align=center,minimum height=0.95cm,inner sep=4.5pt}]
+\node (ref) {$\delta^d_k$};
+\node[draw,circle,inner sep=1.5pt,right=6mm of ref] (sum1) {\scriptsize $+$};
+\node[blk,right=7mm of sum1] (blf) {Gradien BLF\\$q_i=\sum_{k\ni i}\pm\nabla\W_k$};
+\node[draw,circle,inner sep=1.5pt,right=9mm of blf] (sum2) {\scriptsize $-$};
+\node[blk,right=8mm of sum2] (plant) {Robot $i$\\$\dot x_i=v_i,\ \dot v_i=u_i$};
+\node[blk,below=8.5mm of sum2] (filt) {Filter orde-1\\$\dot\vartheta_i=-\alpha(\vartheta_i+\beta x_i)$\\$\omega_i=\vartheta_i+\beta x_i$};
+\draw[->,thick] (ref)--(sum1);
+\draw[->,thick] (sum1)-- node[above]{$e_k$} (blf);
+\draw[->,thick] (blf)-- node[above]{$q_i$} (sum2);
+\draw[->,thick] (sum2)-- node[above]{$u_i$} (plant);
+\draw[->,thick] (plant.east) -- ++(0.7,0) coordinate (out) node[right]{$x_i$};
+\draw[->,thick] (out) |- (filt.east);
+\draw[->,thick] (filt.north) -- node[right]{$k_d\omega_i$} (sum2.south);
+\coordinate (bot) at ($(filt.south)+(0,-0.6)$);
+\draw[->,thick] (out) |- (bot) -| node[pos=0.25,below]{hanya posisi $x_i,x_j$ (tanpa $v_i,v_j$, tanpa Hessian)} node[pos=0.93,left]{\scriptsize $-$} (sum1.south);
+\end{tikzpicture}
+\caption{Diagram blok kontroler posisi-saja. Satu-satunya state tambahan per robot adalah $\vartheta_i\in\R^3$.}\label{fig:blok}
+\end{figure}
+
+\section{Lima komponen desain}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{c l X l}
+\toprule
+No & Komponen & Tugas & Parameter desain\\\midrule
+1 & pegas berdinding $\W_k$~\eqref{eq:blf} & menarik ke formasi, menolak dinding & $d_{\min}=0{,}45$, $d_{\max}=1{,}65$ m; $b=1{,}0$ m\\
+2 & filter $\omega_i$~\eqref{eq:filter} & speedometer buatan dari posisi & $\alpha=32{,}5$, $\beta=9{,}5$ s$^{-1}$\\
+3 & hukum kontrol~\eqref{eq:kontrol} & pegas + redaman, satu baris & $k_d=13{,}5$ s$^{-1}$\\
+4 & pagar elastis~\eqref{eq:rho} & dinding sementara edge baru, lalu menutup & $c_\rho=0{,}25$ m/s, $\lambda_\rho=50$ s$^{-1}$, $\epsilon_\rho=0{,}18$ m\\
+5 & \emph{Formation Manager} (Bab~\ref{bab:manager}) & admisi \emph{join}, jembatan dari $x^d$ & $\bar W_\epsilon=0{,}002$, $\bar v_{\mathrm{join}}=0{,}05$ m/s, $c=0{,}05$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\catatan{Gain $(\alpha,\beta,k_d)$ dipilih dengan meminimalkan waktu pembentukan formasi pada zig-zag 6 robot (target seragam $b=1{,}0$ m) dengan syarat \emph{overshoot} jarak tiap \emph{edge} $\le10\%$, baik dari posisi awal biasa maupun dari posisi awal mepet dinding ($t_{95}=4{,}6$ s, \emph{overshoot} $9{,}1\%$ / $1{,}8\%$). Pilihan gain \textbf{tidak memengaruhi} jaminan keselamatan (Bab~\ref{bab:s1s2}--\ref{bab:sisa} berlaku untuk semua $\alpha,\beta,k_d>0$). Gain hanya menentukan seberapa cepat energi terkuras.}
+
+\begin{fisisbox}
+Suku $-q_i$ bekerja seperti pegas berdinding: menarik robot ke formasi dan menolak keras di dekat $d_{\min}$ dan $R$. Suku $-k_d\omega_i$ bekerja seperti peredam yang dihitung dari posisi tersaring. Tidak ada sensor kecepatan, komunikasi kecepatan, maupun Hessian.
+\end{fisisbox}
+
+%======================================================================
+\chapter{\emph{Formation Manager}: Pagar, Admisi, dan Jembatan}\label{bab:manager}
+
+\tanya{Apa yang terjadi pada pegas berdinding saat robot masuk atau keluar, dan bagaimana manajer menjaganya tetap terdefinisi?}
+
+\section{Masalah: edge baru bisa lahir di luar dinding}
+Saat robot baru tersambung, jaraknya ke tetangga bisa saja $d_k\ge d_{\max}$. Jika $R=d_{\max}$ dipakai langsung, $\W_k$ \emph{tak terdefinisi} (log dari bilangan negatif). KTH memecahkannya dengan dinding sementara $R_k=d_{\max}+\rho_k$ yang menyusut. Kita memakai ide yang sama, tetapi laju susutnya dirancang tanpa $\dot d_k$.
+
+\section{Pagar elastis $\rho_k$}
+\paperpenuh{Bagian~III.B paper: \eqref{eq:rho} + satu kalimat ``rem $\bar v_c$ tanpa $\dot d_k$''.}
+
+\blokturunan{
+\rho_k(t_a)&=\max\{0,\ \fisis{d_k(t_a)-d_{\max}}{seberapa jauh\\di luar}+\fisis{\epsilon_\rho}{margin awal}\}\\[4pt]
+s_k&=\fisis{d_{\max}+\rho_k-d_k}{jarak ke pagar}\\[4pt]
+\dot\rho_k&=\max\{\fisis{-c_\rho}{susut normal},\ \fisis{\bar v_c-\lambda_\rho s_k}{rem bila\\pagar terlalu dekat}\}\\[4pt]
+\bar v_c&=2\sqrt c=\fisis{0{,}447\ \text{m/s}}{\hitung}
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.9]
+  \draw[->] (0,0) -- (5.4,0) node[right,font=\scriptsize]{$t$};
+  \draw[->] (0,0) -- (0,2.9) node[above,font=\scriptsize]{jarak};
+  \draw[biru,dotted,thick] (0,1.6) -- (5.1,1.6) node[right,font=\tiny,text=biru]{$d_{\max}$};
+  \draw[oranye,line width=1.2pt] (0.2,2.3) -- (1.9,1.6) -- (5.1,1.6);
+  \draw[black,line width=1.0pt] (0.2,1.95) .. controls (1.2,1.6) and (2.2,1.35) .. (5.1,1.3);
+  \draw[<->,merah] (0.9,1.78) -- (0.9,2.02);
+  \node[font=\tiny,text=merah,right] at (0.95,2.05) {$s_k$};
+  \node[font=\tiny,text=oranye,above] at (0.6,2.3) {$d_{\max}+\rho_k$};
+  \node[font=\tiny,below] at (3.6,1.3) {$d_k(t)$};
+  \draw[dashed,abu] (1.9,0) -- (1.9,1.6); \node[below,font=\tiny] at (1.9,0) {$\rho=0$};
+\end{tikzpicture}
+}{
+\teori{Pagar menyusut lebih cepat dari robot bisa menjauh.} Pagar turun dengan laju $c_\rho$. Rem $\bar v_c-\lambda_\rho s_k$ hanya aktif bila $d_k$ terlalu dekat ke pagar. Batas laju relatif $\bar v_c$ datang dari energi (Bab~\ref{bab:sisa}), bukan dari sensor $\dot d_k$.
+}
+
+\section{Admisi \emph{join}}
+\paperpenuh{Bagian~III.C paper: aturan admisi (3 syarat) dalam 2--3 baris.}
+\tanya{Kenapa robot baru tidak langsung disambungkan saja?}
+
+Bila disambung saat masih jauh dan cepat, energinya langsung masuk ke $V_0$. Pada v1 (tanpa admisi) lonjakan ini bisa ratusan kali $c$. Admisi memaksa robot masuk hanya ketika ``tagihan energinya'' kecil dan diketahui di muka:
+
+\blokturunan{
+\Delta V_0^{\mathrm{join}}&=\sum_{k\in\E_r}\fisis{\W_k(t_a)}{$\le\bar W_\epsilon$\\dekat slot}+\fisis{\tfrac12\norm{v_r}^2}{$\le\tfrac12\bar v^2_{\mathrm{join}}$\\pelan}+\fisis{\tfrac{k_d}{2\beta}\norm{\omega_r}^2}{$=0$\\filter direset}\\[4pt]
+&\le|\E_r|\bar W_\epsilon+\tfrac12\bar v^2_{\mathrm{join}}\\[3pt]
+&=1(0{,}002)+\tfrac12(0{,}05)^2\\[2pt]&=\hasil{\Theta_{\mathrm{join}}=0{,}00325}\ \text{\hitung, 1 \emph{edge}}
+}{
+\begin{tikzpicture}[>=Stealth,font=\scriptsize]
+  \fill[hijau!10] (3.2,0.6) circle (0.55);
+  \draw[hijau!60!black,dashed] (3.2,0.6) circle (0.55);
+  \node[hijau!50!black,font=\tiny] at (3.2,-0.15) {zona admisi};
+  \pic at (1.6,0.6) {agen}; \pic at (4.8,0.6) {agen};
+  \draw[thick] (1.6,0.6) -- (4.8,0.6);
+  \pic at (0.3,2.0) {agen=black!40};
+  \draw[->,thick,abu,dashed] (0.5,1.85) .. controls (1.8,1.6) .. (3.0,0.85);
+  \node[abu,align=center] at (1.3,2.45) {\emph{staging}\\(di luar jaminan)};
+  \pic at (3.2,0.6) {agen=hijau!60!black};
+  \node[align=center] at (3.2,1.6) {masuk bila\\$\W_k\le\bar W_\epsilon$, $\norm{v_r}\le\bar v_{\mathrm{join}}$};
+\end{tikzpicture}
+}{
+\teori{Tagihan energi dibatasi sebelum masuk.} Ketiga syarat menentukan $\Theta_{\mathrm{join}}$ sebelum event terjadi. Syarat $\omega_r=0$ dipenuhi gratis dengan mereset $\vartheta_r=-\beta x_r$.
+}
+
+\section{\emph{Leave} dengan jembatan dari formasi}
+\paperpenuh{Bagian~III.C paper: \emph{make-before-break} + ``target jembatan dari $x^d$''.}
+\tanya{Saat robot di tengah rantai keluar, bagaimana rantai tetap tersambung?}
+
+\emph{Make-before-break} (KTH): jembatan antara dua tetangga robot $r$ dipasang lebih dulu sebagai \emph{edge} prospektif, dan robot $r$ baru dilepas setelah pagar jembatan menutup. Bedanya pada v2: \textbf{target jembatan diambil dari posisi target} $\delta^d_{\mathrm{br}}=x^d_i-x^d_j$, sehingga jembatan sudah dekat targetnya saat dipasang.
+
+\textbf{Admisi jembatan (gerbang anggaran).} Syarat $\W_k\le\bar W^b_\epsilon$ pada Asumsi~\ref{as:jembatan} tidak dianggap terjadi sendiri: manajer \textbf{menunda} pemasangan jembatan sampai syarat itu dipenuhi \emph{dan} $\hat B+\Theta_{\mathrm{bridge}}<c$. Selama menunggu, robot $r$ tetap di formasi dan filter terus menguras energi (``didekatkan dulu, baru jembatan''). Pada simulasi terburuk (tim kusut $V_0=0{,}9c-2\bar W_\epsilon=0{,}041$, tiga \emph{leave} beruntun), jembatan 2-4 ditunda dari $t=0{,}20$ s sampai $1{,}12$ s, lalu semua \emph{leave} selesai dengan $B=0{,}045<c$. Tanpa gerbang, lonjakan jembatan $0{,}012>\bar W_\epsilon$ dan $V_0$ nyata mencapai $0{,}052>c$.
+
+\textbf{Celah sesudah \emph{leave}.} Karena target \emph{edge} yang bertahan tidak diubah, celah yang ditinggalkan $r$ adalah \textbf{bentuk formasi yang sah} (jembatan 2-4 tetap $1{,}20$ m). Merapatkan celah ke $1{,}0$ m berarti menggeser $\delta^d$ sehingga muncul suku $\tfrac{\partial\W_k}{\partial b}\dot b$ di $\dot V_0$ yang tidak ikut saling hapus; batas konservatifnya $M_b\Delta b\approx0{,}472\times0{,}2=0{,}094>c$. Jadi merapat \textbf{di luar Teorema~1}; secara numerik semua laju yang diuji (sampai instan) tetap $V_0<c$.
+
+\blokturunan{
+\Delta V_0^{\mathrm{bridge}}&=\fisis{\W_k(e_k(t_a);d_{\max}+\rho_k(t_a))}{$\le\bar W^b_\epsilon=0{,}002$\\\desain}\\[4pt]
+\Theta_{\mathrm{fence}}&=\bar W^b_\epsilon+M_\rho\rho_0=0{,}002+1{,}2935(0{,}01)\\
+&=\hasil{0{,}014935}\ \text{\hitung}\\[4pt]
+\Delta V_0^{\mathrm{leave}}&=-\fisis{\Bigl(\textstyle\sum_{k\ni r}\W_k+\tfrac12\norm{v_r}^2+\tfrac{k_d}{2\beta}\norm{\omega_r}^2\Bigr)}{semua suku milik $r$ ikut pergi}\le 0
+}{
+\begin{tikzpicture}[>=Stealth,font=\scriptsize]
+  \coordinate (a) at (0,0); \coordinate (r) at (1.6,1.0); \coordinate (b) at (3.2,0);
+  \draw[thick] (a) -- (r) -- (b);
+  \draw[black!65,dashed,thick] (a) to[bend right=20] node[below]{jembatan dari $x^d$} (b);
+  \pic at (a) {agen}; \pic at (b) {agen}; \pic at (r) {agen=black!40};
+  \node[above=2.5mm] at (r) {$r$};
+  \draw[->,thick,abu] (r) -- ++(1.3,1.0) node[right]{pergi};
+  \node[align=left,font=\tiny] at (1.6,-1.25) {1.\ pasang jembatan ($+\Theta$)\\2.\ pagar menutup ($\rho\to0$)\\3.\ lepas $r$ ($\Delta V_0\le 0$)};
+\end{tikzpicture}
+}{
+\teori{Lepas hanya mengurangi.} Edge yang bertahan tidak berubah targetnya, sehingga saat $r$ dilepas yang terjadi hanyalah suku-suku nonnegatif milik $r$ hilang dari $V_0$.
+}
+
+\begin{intibox}
+Manajer menjamin bahwa \textbf{setiap event mempunyai tagihan energi $\Theta_l$ yang diketahui sebelum event terjadi}: \emph{join} $\le 0{,}00325$ (1 \emph{edge}), jembatan $\le 0{,}002$ (+ kerja pagar $\le M_\rho\rho_0$), dan \emph{leave} $\le 0$.
+\end{intibox}
+
+\begin{fisisbox}
+Manajer bekerja seperti petugas pintu. Pendatang harus berdiri dekat kursinya dan berjalan pelan sebelum boleh duduk. Yang mau pergi baru boleh berdiri setelah tetangganya bergandengan tangan. Karena tagihan setiap event diketahui di muka, kita bisa menjumlahkannya sebelum misi dimulai.
+\end{fisisbox}
+
+%======================================================================
+\chapter{Peta Klaim dan Lema~1: Sifat Pegas Berdinding}\label{bab:lema1}
+
+\tanya{Apa saja yang harus dibuktikan, dan dalam urutan apa?}
+
+\section{Peta enam klaim}
+\paperrujuk{Peta ini membantu membaca; di paper cukup urutan Lema~1 $\to$ Lema~2 $\to$ Teorema~1.}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\small,node distance=0.7cm]
+  \node[draw,fill=black!4,align=center,minimum width=2.3cm] (l1) {\textbf{Lema 1}\\sifat $\W_k$};
+  \node[draw,fill=black!4,align=center,right=of l1,minimum width=2.3cm] (s1) {\textbf{S1}\\$\dot V_0\le 0$\\antar-event};
+  \node[draw,fill=black!4,align=center,right=of s1,minimum width=2.3cm] (s2) {\textbf{S2}\\$V_0\le B<c$\\sepanjang misi};
+  \node[draw,fill=biru!10,align=center,right=1.3cm of s2,yshift=1.1cm] (a1) {\textbf{A1} jarak aman};
+  \node[draw,fill=biru!10,align=center,right=1.3cm of s2] (a2) {\textbf{A2} pagar menutup};
+  \node[draw,fill=biru!10,align=center,right=1.3cm of s2,yshift=-1.1cm] (a3) {\textbf{A3} kecepatan};
+  \node[draw,fill=hijau!12,align=center,below=1.5cm of s2] (s3) {\textbf{S3}\\formasi tercapai};
+  \draw[->,thick] (l1) -- (s1); \draw[->,thick] (s1) -- (s2);
+  \draw[->,thick] (s2.east) -- (a1.west); \draw[->,thick] (s2) -- (a2); \draw[->,thick] (s2.east) -- (a3.west);
+  \draw[->,thick] (a2.south) |- (s3.east);
+  \draw[->,thick] (l1.south) |- (s3.west);
+\end{tikzpicture}
+\end{center}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X l}
+\toprule
+Klaim & Isi dalam satu kalimat & Bab\\\midrule
+Lema~1 & pegas berdinding: lembah tunggal, energi terbatas $\Rightarrow$ jarak terkurung & \ref{bab:lema1}\\
+S1 & di antara event energi hanya dikuras filter (dan kerja pagar) & \ref{bab:s1s2}\\
+S2 & sepanjang misi $V_0(t)\le B$; event hanya \emph{menambah} $\Theta_l$ & \ref{bab:s1s2}\\
+A1 & $d_k\in[d_{\mathrm{lo}}(B),d_{\mathrm{hi}}(B)]$, jauh dari $d_{\min}$, $d_{\max}$ & \ref{bab:sisa}\\
+A2 & pagar $\rho_k$ turun monoton ke $0$ dalam waktu berhingga & \ref{bab:sisa}\\
+A3 & $\norm{v_i}\le\sqrt{2B}$ & \ref{bab:sisa}\\
+S3 & setelah event terakhir $e_k\to0$, $v_i\to0$, $\omega_i\to0$ & \ref{bab:sisa}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Energi tim $V_0$}
+\paperpenuh{Bagian~IV paper: definisi~\eqref{eq:V0} satu baris.}
+
+\begin{definisi}{Graf analisis dan energi tim}{energi}
+Pada mode $\phi$, \emph{graf analisis} $\Ean_\phi\coloneqq\E_\phi\cup\E^p_\phi$ memuat \emph{edge} aktif dan prospektif atas robot yang sudah diterima. Energi tim:
+\begin{equation}\label{eq:V0}
+V_0\coloneqq\fisis{\textstyle\sum_{k\in\Ean_\phi}\W_k(e_k;R_k)}{energi pegas + dinding}+\fisis{\tfrac12\textstyle\sum_i\norm{v_i}^2}{energi gerak}+\fisis{\tfrac{k_d}{2\beta}\textstyle\sum_i\norm{\omega_i}^2}{isi filter}\ \ge 0 .
+\end{equation}
+\end{definisi}
+\catatan{Berbeda dengan v1, $V_0$ ditulis langsung dalam posisi, tanpa koordinat \emph{spanning tree} dan tanpa suku silang $\varepsilon_1q^\top v$. Edge-Laplacian hanya muncul di bukti S3.}
+
+\section{Lema~1}
+\begin{lema}{Sifat pegas berdinding per \emph{edge}}{dinding}
+Untuk satu \emph{edge} dengan $d_{\min}<b<R$ dan level $c>0$:
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item $f(b^2;R)=0$ dan $f'(b^2;R)=0$, sehingga $\W_k(0)=0$ dan $\nabla\W_k(0)=0$.
+\item $f''(s;R)>0$ pada $(d_{\min}^2,R^2)$, sehingga $\W_k(e_k)\ge\tfrac12\norm{e_k}^2\ge 0$.
+\item $\W_k(e_k)\ge W_{\mathrm{rad}}(d_k)\coloneqq\tfrac12(d_k-b)^2+f(d_k^2;R)$, dan $W_{\mathrm{rad}}$ adalah lembah tunggal dengan dasar di $b$. Akibatnya
+\[
+\W_k\le c\ \Longrightarrow\ d_k\in[d_{\mathrm{lo}}(c),\,d_{\mathrm{hi}}(c,R)]\subset(d_{\min},R).
+\]
+\item $\partial\W_k/\partial R$ hanya bergantung pada $d_k$, dan pada $R\in[d_{\max},d_{\max}+\bar\rho]$ terdapat margin $\underline s(c)\coloneqq\min_R(R-d_{\mathrm{hi}}(c,R))>0$ dan konstanta $M_\rho(c)\coloneqq\sup|\partial\W_k/\partial R|<\infty$ pada sublevel $\{\W_k\le c\}$.
+\item Monotonitas radial $\mu(c)\coloneqq\inf\{\nabla\W_k^\top e_k/\norm{e_k}^2:0<\W_k\le c\}>0$ (dihitung numerik).
+\item Titik kritis $\W_k$ di daerah aman hanya minimum $e_k=0$ dan satu pelana anti-tabrakan $e_k^*$ dengan level $\bar c_k=\W_k(e_k^*)$ (KTH 2026).
+\end{enumerate}
+\end{lema}
+\paperpenuh{Bagian~IV.A paper: pernyataan (b)--(d) penuh dengan bukti 4--5 baris; (a) dan (f) cukup sitasi KTH/Feller--Ebenbauer.}
+
+\tanya{(b) Kenapa dinding tidak pernah membuat energi negatif?}
+\blokturunan{
+f''(s)&=\fisis{\frac{\kappa_u}{(R^2-s)^2}}{$>0$}+\kappa_l\fisis{\Bigl(\frac{1}{(s-d_{\min}^2)^2}-\frac{1}{s^2}\Bigr)}{$>0$ karena\\$0<s-d_{\min}^2<s$}>0 \eqtag{eq:fpp}\\[4pt]
+f(s)&\ge\fisis{f(b^2)}{$=0$}+\fisis{f'(b^2)}{$=0$}(s-b^2)=0\\[3pt]
+&\Rightarrow\ \hasil{\W_k\ge\tfrac12\norm{e_k}^2\ge 0}
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.85]
+  \draw[->] (0,0) -- (5.6,0) node[right,font=\scriptsize]{$s$};
+  \draw[->] (0,-0.3) -- (0,2.6) node[above,font=\scriptsize]{$f(s)$};
+  \draw[merah,dashed] (0.6,-0.3) -- (0.6,2.5);
+  \draw[merah,dashed] (5.0,-0.3) -- (5.0,2.5);
+  \draw[thick,domain=0.72:4.88,samples=50] plot (\x,{0.12/((\x-0.6)*(\x-0.6)+0.02)+0.12/((5.0-\x)*(5.0-\x)+0.02)-0.105+0.0*\x});
+  \draw[hijau!60!black,thick] (1.4,-0.05) -- (4.4,-0.05);
+  \node[below,font=\tiny] at (2.9,-0.05) {garis singgung di $b^2$ = sumbu};
+\end{tikzpicture}
+}{
+\teori{Fungsi cembung di atas garis singgungnya.} Garis singgung di $s=b^2$ adalah sumbu nol, jadi $f$ tidak pernah negatif. Energi pegas tidak bisa ``dicicil'' oleh dinding.
+}
+
+\tanya{(c) Kalau energinya paling banyak $c$, seberapa jauh jarak bisa melenceng?}
+\blokturunan{
+\norm{e_k}&=\norm{\delta_k-\delta^d_k}\ \ge\ \fisis{\bigl|\norm{\delta_k}-\norm{\delta^d_k}\bigr|}{ketaksamaan segitiga\\terbalik}=|d_k-b|\\[3pt]
+&\Rightarrow\ \hasil{\W_k\ge W_{\mathrm{rad}}(d_k)} \eqtag{eq:wrad}\\[4pt]
+W_{\mathrm{rad}}'(d)&=\fisis{(d-b)}{tanda $d-b$}+2d\,\fisis{f'(d^2)}{tanda $d-b$ ($f'$ naik,\\nol di $b^2$)}\\[3pt]
+&\Rightarrow\ \text{turun di }(d_{\min},b],\ \text{naik di }[b,R)\\[4pt]
+\W_k\le c&\Rightarrow W_{\mathrm{rad}}(d_k)\le c\Rightarrow\hasil{d_{\mathrm{lo}}(c)\le d_k\le d_{\mathrm{hi}}(c,R)}
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.95]
+  \draw[->] (0,0) -- (5.6,0) node[right,font=\scriptsize]{$d$};
+  \draw[->] (0,0) -- (0,3.2) node[above,font=\scriptsize]{$W_{\mathrm{rad}}(d)$};
+  \draw[merah,dashed] (0.4,0) -- (0.4,3.0) node[above,font=\tiny,text=merah]{$d_{\min}$};
+  \draw[merah,dashed] (5.1,0) -- (5.1,3.0) node[above,font=\tiny,text=merah]{$R$};
+  \draw[biru,line width=1.2pt] (0.52,3.0) .. controls (0.9,0.9) and (1.8,0.05) .. (2.5,0.02)
+     .. controls (3.4,0.05) and (4.6,0.8) .. (4.98,3.0);
+  \draw[hijau!70!black,thick] (0,0.9) -- (5.4,0.9) node[right,font=\tiny,text=hijau!70!black]{$c$};
+  \draw[hijau!70!black,dotted] (1.05,0.9) -- (1.05,0) node[below,font=\tiny]{$d_{\mathrm{lo}}$};
+  \draw[hijau!70!black,dotted] (4.28,0.9) -- (4.28,0) node[below,font=\tiny]{$d_{\mathrm{hi}}$};
+  \draw[<->,oranye] (4.28,0.45) -- (5.1,0.45) node[midway,above,font=\tiny,text=oranye]{$\underline s$};
+  \node[below,font=\tiny] at (2.5,0) {$b$};
+\end{tikzpicture}
+}{
+\teori{Garis level memotong lembah di dua titik.} Energi tiga dimensi tidak lebih kecil dari versi ``searah target''-nya, dan versi itu berbentuk lembah tunggal. Jarak pasti berada di antara kedua titik potong.
+}
+
+\begin{center}\small
+\begin{tabular}{l l l}
+\toprule
+Kasus \desain & Interval $[d_{\mathrm{lo}},d_{\mathrm{hi}}]$ \hitung & Jarak ke dinding\\\midrule
+rantai $b=1{,}00$, $c=0{,}05$, $R=d_{\max}$ & $[0{,}7800;\ 1{,}2363]$ m & $0{,}33$ / $0{,}41$ m\\
+jembatan $b=1{,}48$, $c=0{,}05$, $R=d_{\max}$ & $[1{,}2441;\ 1{,}6349]$ m & --- / $0{,}015$ m\\
+jembatan misi $b=1{,}20$, $c=0{,}05$ & $[0{,}9531;\ 1{,}4435]$ m & --- / $0{,}21$ m\\
+rantai $b=1{,}00$, $c=1{,}5$ (v1) & menempel dinding & konstanta $\to\infty$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\tanya{(d) Berapa besar kerja dinding saat pagar $R$ bergeser?}
+\blokturunan{
+\frac{\partial\W_k}{\partial R}&=\kappa_u\Bigl(\frac{2R}{R^2-b^2}-\frac{2R}{R^2-s}\Bigr)+\fisis{\frac{\partial\kappa_l}{\partial R}}{$=-\frac{R}{(R^2-b^2)^2}$}\ln\Bigl(\frac{s(b^2-d_{\min}^2)}{(s-d_{\min}^2)b^2}\Bigr)\\[4pt]
+&=\hasil{\frac{2R\kappa_u(b^2-s)}{(R^2-b^2)(R^2-s)}}\\&\quad\hasil{-\frac{R}{(R^2-b^2)^2}\ln\Bigl(\frac{s(b^2-d_{\min}^2)}{(s-d_{\min}^2)b^2}\Bigr)} \eqtag{eq:dWdR}\\[4pt]
+M_\rho&=1{,}2935,\qquad \underline s=0{,}01513\ \text{m}\quad\text{\hitung}
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.9]
+  \draw[->] (0,0) -- (5.4,0) node[right,font=\scriptsize]{$d$};
+  \draw[->] (0,-1.3) -- (0,1.5) node[above,font=\scriptsize]{$\partial\W/\partial R$};
+  \fill[black!6] (1.0,-1.2) rectangle (4.2,1.2);
+  \node[font=\tiny,abu] at (2.6,1.05) {$[d_{\mathrm{lo}},d_{\mathrm{hi}}]$};
+  \draw[thick,domain=0.55:4.85,samples=40] plot (\x,{0.25*(2.6-\x)-0.55/(5.0-\x)+0.2});
+  \draw[merah,dashed] (0,-0.95) -- (5.2,-0.95) node[right,font=\tiny,text=merah]{$-M_\rho$};
+  \draw[merah,dashed] (0,0.95) -- (5.2,0.95) node[right,font=\tiny,text=merah]{$M_\rho$};
+\end{tikzpicture}
+}{
+\teori{Kontinu pada himpunan kompak $\Rightarrow$ terbatas.} Di dalam pita jarak terjamin (abu) turunan terhadap $R$ kontinu, jadi nilai mutlaknya punya batas $M_\rho$.
+}
+
+\catatan{(a), (b), dan rumus~\eqref{eq:dWdR} dicek simbolik dengan \texttt{sympy}; uji ini sempat menangkap kesalahan tanda $(s-b^2)$ pada draf awal. (c) dicek dengan sampel 3D acak dan optimasi berkendala yang mencoba melampaui $d_{\mathrm{hi}}$: pencarian berhenti tepat di batas. (e) dihitung pada grid polar dan dikonfirmasi SLSQP: $\mu(0{,}05)=0{,}9945$ \hitung.}
+
+\begin{intibox}
+Lema~1 mengubah soal jarak menjadi soal energi: \textbf{energi satu edge $\le c$ $\Rightarrow$ jarak dalam $[d_{\mathrm{lo}},d_{\mathrm{hi}}]$}. Semakin kecil $c$, semakin jauh interval itu dari dinding.
+\end{intibox}
+
+\begin{fisisbox}
+Lema~1 adalah ``dinding tangki''. Pegas berdinding berbentuk mangkuk yang tepinya tegak tak berhingga. Bila energinya kita tahu paling banyak $c$, bola di dalam mangkuk tidak bisa naik melewati ketinggian $c$, sehingga jaraknya terkurung. Pilihan $c=0{,}05$ membuat rantai $b=1{,}0$~m terkurung di $[0{,}78;\,1{,}24]$~m.
+\end{fisisbox}
+
+%======================================================================
+\chapter{S1 dan S2: Tangki Energi}\label{bab:s1s2}
+
+\section{S1: di antara event, energi hanya dikuras}
+\paperpenuh{Bagian~IV.B paper: persamaan~\eqref{eq:V0dot} + 3 baris penurunan.}
+\tanya{Kalau tidak ada robot yang masuk atau keluar, apakah energi tim bisa naik?}
+
+Kita turunkan tiga bagian $V_0$ satu per satu, lalu jumlahkan.
+
+\blokturunan{
+\text{(1) pegas: }\frac{d}{dt}\textstyle\sum_k\W_k&=\sum_i\fisis{q_i^\top v_i}{gradien $\times$ kecepatan\\\eqref{eq:qi}}+\sum_{k\in\E^p}\frac{\partial\W_k}{\partial R}\dot\rho_k\\[4pt]
+\text{(2) gerak: }\frac{d}{dt}\tfrac12\textstyle\sum_i\norm{v_i}^2&=\sum_i v_i^\top u_i=\sum_i v_i^\top(-q_i-k_d\omega_i)\\[4pt]
+\text{(3) filter: }\frac{d}{dt}\tfrac{k_d}{2\beta}\textstyle\sum_i\norm{\omega_i}^2&=\tfrac{k_d}{\beta}\sum_i\omega_i^\top\fisis{(-\alpha\omega_i+\beta v_i)}{\eqref{eq:omegadot}}
+}{
+\begin{tikzpicture}[>=Stealth,font=\scriptsize]
+  \node[draw,fill=black!4,minimum width=1.6cm,align=center] (p) at (0,2.0) {pegas\\$\sum\W_k$};
+  \node[draw,fill=black!4,minimum width=1.6cm,align=center] (g) at (2.4,2.0) {gerak\\$\tfrac12\norm{v}^2$};
+  \node[draw,fill=black!4,minimum width=1.6cm,align=center] (f) at (4.8,2.0) {filter\\$\tfrac{k_d}{2\beta}\norm{\omega}^2$};
+  \draw[<->,thick,merah] (p) -- node[above]{$q^\top v$} (g);
+  \draw[<->,thick,biru] (g) -- node[above]{$k_d v^\top\omega$} (f);
+  \draw[->,thick,hijau!60!black] (f) -- ++(0,-1.2) node[below,align=center]{panas\\$\frac{k_d\alpha}{\beta}\norm{\omega}^2$};
+  \draw[->,thick,oranye,dashed] (-0.3,0.4) -- (p) node[pos=0,below,align=center]{kerja pagar\\(hanya saat $\rho>0$)};
+\end{tikzpicture}
+}{
+\teori{Energi hanya berpindah, lalu keluar lewat filter.} Pegas dan gerak bertukar energi lewat $q^\top v$; gerak dan filter bertukar lewat $k_d v^\top\omega$. Satu-satunya jalan keluar adalah suku $-\alpha\omega$ di filter.
+}
+
+Jumlahkan ketiganya. Suku berwarna sama saling hapus:
+\blokturunan{
+\dot V_0&=\coretA{q^\top v}+\sum_{k\in\E^p}\frac{\partial\W_k}{\partial R}\dot\rho_k-\coretA{v^\top q}-\coretB{k_d v^\top\omega}-\tfrac{k_d\alpha}{\beta}\norm{\omega}^2+\coretB{k_d\omega^\top v}\\[5pt]
+&=\hasil{-\fisis{\tfrac{k_d\alpha}{\beta}\textstyle\sum_i\norm{\omega_i}^2}{dikuras filter ($\ge0$)}+\fisis{\textstyle\sum_{k\in\E^p}\tfrac{\partial\W_k}{\partial R}\dot\rho_k}{kerja pagar\\(nol bila tak ada $\E^p$)}} \eqtag{eq:V0dot}
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.85]
+  \draw[->] (0,0) -- (5.4,0) node[right,font=\scriptsize]{$t$};
+  \draw[->] (0,0) -- (0,2.6) node[above,font=\scriptsize]{$V_0$};
+  \draw[thick] (0.1,2.2) .. controls (0.8,2.15) and (1.0,1.5) .. (1.6,1.4) -- (2.4,1.4) .. controls (3.0,1.35) and (3.2,0.7) .. (3.8,0.6) .. controls (4.4,0.55) .. (5.2,0.5);
+  \node[font=\tiny,abu,align=center] at (2.0,1.75) {datar saat\\$\omega\approx0$};
+\end{tikzpicture}
+}{
+\teori{Bobot filter $\tfrac{k_d}{2\beta}$ dipilih agar coretan biru tepat.} Inilah sebabnya filter pasif: berapa pun $\alpha,\beta,k_d>0$, tanpa pagar $\dot V_0\le 0$. $V_0$ bisa datar sesaat (saat $\omega=0$), tetapi tidak pernah naik.
+}
+
+\begin{intibox}
+\textbf{S1:} tanpa event dan tanpa pagar, $\dot V_0\le 0$. Satu-satunya yang bisa menambah energi adalah \textbf{pagar yang bergerak} (dibatasi di A2) dan \textbf{event} (dibatasi di S2).
+\end{intibox}
+
+\section{S2: energi terbatas sepanjang misi}
+\paperpenuh{Teorema~1(a) paper: pernyataan + bukti 5--6 baris.}
+\tanya{Kalau event menambah energi, bagaimana kita tahu totalnya tidak pernah melewati $c$?}
+
+\textbf{Langkah 1: tagihan setiap event.} Posisi, kecepatan, dan state filter \emph{kontinu} saat event. Yang berubah hanyalah daftar suku di $V_0$. Jadi lonjakan sama dengan suku yang ditambah atau dibuang:
+
+\blokturunan{
+\text{\emph{join}:}\ V_0^+&\le V_0^-+\fisis{\Theta_{\mathrm{join}}}{$0{,}00325$\\\hitung}\\[3pt]
+\text{jembatan:}\ V_0^+&\le V_0^-+\fisis{\bar W^b_\epsilon}{$0{,}002$\\\desain}\\[3pt]
+\rho_k=0:\ V_0^+&=V_0^-\quad(\W_k(\cdot;d_{\max}+0)=\W_k(\cdot;d_{\max}))\\[3pt]
+\text{\emph{leave}:}\ V_0^+&\le V_0^-\\[3pt]
+\Rightarrow\ V_0^+&\le\fisis{1}{faktor 1,\\bukan 2}\cdot V_0^-+\Theta_l
+}{
+\begin{tikzpicture}[>=Stealth,font=\scriptsize,scale=0.95]
+  \node[draw,align=center,fill=biru!8] (a) at (0,1.5) {\textbf{v2 (kita)}\\$V_0^+\le V_0^-+\Theta$};
+  \node[draw,align=center,fill=black!5] (b) at (3.4,1.5) {\textbf{KTH (2026)}\\$V^+\le 2V^-+\Theta$};
+  \node[align=center,text width=6.2cm] at (1.7,0.1) {KTH memakai $\tilde v=v-v^*(q)$; $v^*$ dihitung dari graf sehingga \emph{melompat} saat graf berubah (KTH Pers.~40). $V_0$ kita hanya memuat state fisik dan filter yang kontinu.};
+\end{tikzpicture}
+}{
+\teori{Tanpa sinyal virtual, tidak ada perkalian.} Faktor 2 pada KTH datang dari $v^*$ yang melompat, bukan dari sensor kecepatan.
+}
+
+\textbf{Langkah 2: jumlahkan menjadi anggaran.}
+\begin{equation}\label{eq:budget}
+B\coloneqq\fisis{V_0(t_0)}{isi awal}+\fisis{\textstyle\sum_{l=1}^{L}\Theta_l}{tagihan event}+\fisis{\textstyle\sum_{k\ \text{jembatan}}M_\rho\,\rho_k(t_a)}{kerja pagar}.
+\end{equation}
+
+\begin{center}\small
+\begin{tabular}{l r r}
+\toprule
+Isi tangki (misi terburuk: 2 \emph{join} + 3 \emph{leave}) & $\Theta_l$ & $B$ kumulatif\\\midrule
+awal $V_0(t_0)=0{,}9c-\sum_l\Theta_l$ \desain & -- & $0{,}03450$\\
+\emph{join} robot 6 (1 \emph{edge}) & $0{,}00325$ & $0{,}03775$\\
+\emph{join} robot 7 (1 \emph{edge}) & $0{,}00325$ & $0{,}04100$\\
+jembatan 2-4 ($b=1{,}20$, $\rho=0$) & $0{,}002$ & $0{,}04300$\\
+jembatan 0-2 ($b=1{,}20$, $\rho=0$) & $0{,}002$ & $0{,}04500$\\
+tiga \emph{leave} & $\le 0$ & $0{,}04500$\\\midrule
+\multicolumn{2}{l}{anggaran $B$ \hitung\ (simulasi: $0{,}04500$)} & $\mathbf{0{,}045<c=0{,}05}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Langkah 3: putus argumen melingkar.} Batas kerja pagar (A2) memerlukan $V_0\le c$, padahal $V_0\le c$ adalah yang ingin dibuktikan. Ini diputus dengan \emph{waktu keluar pertama}:
+
+\blokturunan{
+T&\coloneqq\inf\{t\ge t_0:V_0(t)\ge c\}\quad(\text{andaikan }T<\infty)\\[4pt]
+t\in[t_0,T)&:\ V_0<c\ \Rightarrow\ \fisis{\text{A2 berlaku}}{$\rho$ monoton,\\kerja $\le M_\rho\rho_k(t_a)$}\\[4pt]
+V_0(t)&\le V_0(t_0)+\fisis{\textstyle\sum_{t_l\le t}\Theta_l}{langkah 1}+\fisis{\textstyle\sum_k M_\rho\rho_k(t_a)}{A2}-\fisis{\int_{t_0}^{t}\tfrac{k_d\alpha}{\beta}\norm{\omega}^2}{$\ge 0$ (S1)}\le B\\[4pt]
+V_0(T)&\le B<c\ \Rightarrow\ \text{kontradiksi dengan definisi }T\\[4pt]
+&\Rightarrow\ \hasil{V_0(t)\le B<c\quad\forall t\ge t_0}
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.9]
+  \draw[->] (0,0) -- (5.6,0) node[right,font=\scriptsize]{$t$};
+  \draw[->] (0,0) -- (0,3.0) node[above,font=\scriptsize]{energi};
+  \draw[merah,dashed] (0,2.6) -- (5.4,2.6) node[right,font=\tiny,text=merah]{$c$};
+  \draw[abu,thick] (0,0.6) -- (1.2,0.6) -- (1.2,1.0) -- (2.3,1.0) -- (2.3,1.4) -- (3.4,1.4) -- (3.4,2.0) -- (5.4,2.0) node[right,font=\tiny,text=abu]{$B$};
+  \draw[biru,line width=1.1pt] (0,0.6) .. controls (0.6,0.45) .. (1.2,0.4) -- (1.2,0.8) .. controls (1.8,0.6) .. (2.3,0.55) -- (2.3,0.95) .. controls (2.9,0.75) .. (3.4,0.7) -- (3.4,1.3) .. controls (4.2,0.9) .. (5.4,0.6);
+  \node[biru,font=\tiny] at (4.6,0.45) {$V_0(t)$};
+  \foreach \x in {1.2,2.3,3.4} \node[font=\tiny,hijau!60!black] at (\x,-0.2) {$+\Theta$};
+\end{tikzpicture}
+}{
+\teori{Tangga anggaran.} Garis abu (anggaran) hanya naik di event dan tidak pernah turun. Kurva biru ($V_0$) selalu di bawahnya karena di antara event filter menguras. Jarak antar-event tidak muncul di mana pun.
+}
+
+\begin{intibox}
+\textbf{S2:} $V_0(t)\le B$ untuk semua $t$, dan $B$ \textbf{tidak bergantung pada jarak waktu antar-event}. Inilah alasan v2 tidak membutuhkan dwell time.
+\end{intibox}
+
+\begin{fisisbox}
+Tim punya satu tangki energi. Filter terus membuang energi keluar. Setiap event menuangkan sejumlah kecil yang sudah diketahui sebelumnya. Bila total tuangan ditambah isi awal masih di bawah garis $c$, tangki tidak pernah meluap, entah event datang tiap detik ataupun tiap jam.
+\end{fisisbox}
+
+%======================================================================
+\chapter{A1--A3, S3, dan Dwell Time}\label{bab:sisa}
+
+\section{A1: jarak aman}
+\paperpenuh{Akibat langsung Teorema~1(a); satu baris di paper.}
+\tanya{Dari $V_0\le B$, bagaimana sampai ke jarak?}
+\blokturunan{
+W_{\mathrm{rad}}(d_k)&\ \fisis{\le}{Lema~1(c)}\ \W_k\ \fisis{\le}{suku $\le$ jumlah\\(semua $\ge0$)}\ V_0\ \fisis{\le}{S2}\ B\\[4pt]
+&\Rightarrow\ \hasil{d_{\mathrm{lo}}(B)\le d_k(t)\le d_{\mathrm{hi}}(B)}\\[3pt]
+b=1{,}0:&\quad[\fisis{0{,}790;\ 1{,}224}{\hitung,\ $B=0{,}045$}]\ \text{m}
+}{
+\begin{tikzpicture}[>=Stealth,font=\scriptsize]
+  \draw[thick] (0,0) -- (5.6,0);
+  \fill[merah!15] (0,-0.25) rectangle (0.8,0.25); \fill[merah!15] (4.8,-0.25) rectangle (5.6,0.25);
+  \node[merah] at (0.4,0.5) {$<d_{\min}$}; \node[merah] at (5.2,0.5) {$>d_{\max}$};
+  \fill[biru!15] (1.9,-0.25) rectangle (3.7,0.25);
+  \node[biru] at (2.8,0.5) {$[d_{\mathrm{lo}},d_{\mathrm{hi}}]$};
+  \draw (2.6,-0.35) -- (2.6,0.35); \node[below] at (2.6,-0.35) {$b$};
+\end{tikzpicture}
+}{
+\teori{Rantai tiga ketaksamaan.} Pita terjamin (biru) jauh dari kedua zona terlarang (merah).
+}
+
+\section{A2: pagar menutup dalam waktu berhingga}
+\paperpenuh{Bagian~IV.B paper: inilah bukti pagar tanpa $\dot d_k$; 3 baris.}
+\tanya{Kenapa pagar pasti menyusut, padahal laju menjauh $\dot d_k$ tidak diukur?}
+\blokturunan{
+V_0\le c&\Rightarrow\fisis{d_k\le d_{\mathrm{hi}}(c,R_k)}{Lema~1(c)}\Rightarrow s_k=R_k-d_k\ge\underline s\\[4pt]
+\dot\rho_k&\le\max\{-c_\rho,\ \fisis{\bar v_c-\lambda_\rho\underline s}{$0{,}447-0{,}757<0$\\\hitung}\}=-\fisis{0{,}25}{m/s}\\[4pt]
+T_\rho&\le\rho_0/0{,}25=\hasil{0{,}04\ \text{s}}\ \text{\hitung}\\[4pt]
+\int\Bigl|\tfrac{\partial\W_k}{\partial R}\dot\rho_k\Bigr|dt&\le M_\rho\fisis{\int|\dot\rho_k|\,dt}{$\rho$ monoton:\\$=\rho_k(t_a)$}=\hasil{M_\rho\,\rho_k(t_a)}
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.9]
+  \draw[->] (0,0) -- (5.0,0) node[right,font=\scriptsize]{$t$};
+  \draw[->] (0,0) -- (0,2.2) node[above,font=\scriptsize]{$\rho_k$};
+  \draw[oranye,line width=1.2pt] (0,1.8) -- (2.0,0) -- (4.8,0);
+  \draw[abu,dashed] (0,1.8) -- (0.6,2.1) node[right,font=\tiny]{dilarang (melebar)};
+  \node[font=\tiny,below] at (2.0,0) {$T_\rho$};
+  \node[font=\tiny,oranye,right] at (1.0,1.1) {laju $\le-0{,}25$};
+\end{tikzpicture}
+}{
+\teori{Syarat rem $\lambda_\rho>\bar v_c/\underline s=29{,}56$.} Dengan $\lambda_\rho=50$ \desain, rem tidak pernah melebarkan pagar, jadi $\rho$ turun monoton. Total kerjanya terbatas oleh nilai awalnya.
+}
+
+\section{A3: kecepatan terbatas}
+\blokturunan{
+\tfrac12\norm{v_i}^2&\le V_0\le B\\&\Rightarrow\ \hasil{\norm{v_i}\le\sqrt{2B}=0{,}281\ \text{m/s}}\ \text{\hitung}\\[3pt]
+|\dot d_k|&\le\norm{v_i}+\norm{v_j}\le\sqrt2\sqrt{\norm{v_i}^2+\norm{v_j}^2}\\&\le 2\sqrt c=\bar v_c
+}{
+\begin{tikzpicture}[>=Stealth,font=\scriptsize]
+  \draw[thick] (0,0) rectangle (1.0,2.0);
+  \fill[biru!25] (0,0) rectangle (1.0,0.9);
+  \node at (0.5,0.45) {$V_0$};
+  \draw[merah,dashed] (-0.2,1.6) -- (1.2,1.6) node[right]{$c$};
+  \draw[->,thick] (1.6,0.45) -- (2.6,0.45);
+  \node[align=left] at (3.8,0.45) {$\tfrac12\norm{v}^2$ tidak bisa\\melebihi isi tangki};
+\end{tikzpicture}
+}{
+\teori{Energi gerak adalah bagian dari tangki.} Batas $\bar v_c$ inilah yang dipakai A2, jadi kecepatan relatif dibatasi tanpa sensor kecepatan.
+}
+
+\section{S3: formasi tercapai setelah event terakhir}
+\paperpenuh{Teorema~1(b) paper: bukti LaSalle 4 baris.}
+\tanya{Energi tidak naik. Tapi apakah robot benar-benar berhenti tepat di formasi?}
+\blokturunan{
+t\ge t_f&:\ \rho\equiv0,\ \text{graf tetap},\ \dot V_0=-\tfrac{k_d\alpha}{\beta}\norm{\omega}^2\le0\\[4pt]
+\dot V_0\equiv0&\Rightarrow\omega\equiv0\Rightarrow\fisis{\beta v=\dot\omega+\alpha\omega\equiv0}{filter diam\\$\Rightarrow$ robot diam}\Rightarrow\fisis{\dot v=-q\equiv0}{plant}\\[4pt]
+\text{pohon:}&\ \nabla\W_k=0\Rightarrow e_k\in\{0,e^*_k\}\\&\quad\fisis{\W_k(e^*_k)=\bar c_k=1{,}408>B}{pelana ditolak, \hitung}\\[4pt]
+\text{siklus:}&\ 0=\tilde x^\top q=\sum_k e_k^\top\nabla\W_k\ge\fisis{\mu}{$0{,}9945$}\sum_k\norm{e_k}^2\\[3pt]
+&\Rightarrow\ \hasil{e_k\to0,\ v_i\to0,\ \omega_i\to0}
+}{
+\begin{tikzpicture}[>=Stealth,font=\scriptsize]
+  \node[draw,fill=black!4] (w) at (0,2.2) {$\omega\equiv 0$};
+  \node[draw,fill=black!4] (v) at (0,1.1) {$v\equiv 0$};
+  \node[draw,fill=black!4] (q) at (0,0.0) {$q\equiv 0$};
+  \node[draw,fill=biru!10,align=center] (e) at (3.0,0.0) {$e=0$\\(formasi)};
+  \draw[->,thick] (w) -- node[right]{$\dot\omega=-\alpha\omega+\beta v$} (v);
+  \draw[->,thick] (v) -- node[right]{$\dot v=-q-k_d\omega$} (q);
+  \draw[->,thick] (q) -- node[above]{$\bar c_k>B$ / $\mu>0$} (e);
+\end{tikzpicture}
+}{
+\teori{LaSalle + monotonitas radial.} Energi baru berhenti turun bila robot diam di formasi. Untuk pohon cukup $B<\bar c_k$ (analitik). Untuk graf bersiklus dipakai $\mu(B)>0$ (numerik, Lema~1(e)) bersama Asumsi~A\ref{as:mode}.
+}
+
+\section{Teorema~1 dan dwell time}
+\begin{teorema}{Jaminan keselamatan tanpa dwell time dan konvergensi}{utama}
+Tinjau~\eqref{eq:plant} dengan Hukum~\ref{huk:pasif} di bawah Asumsi~A\ref{as:grafawal}--A\ref{as:event}. Pilih $c>0$ dan $\lambda_\rho>\bar v_c/\underline s(c)$, dan hitung $B$ dari~\eqref{eq:budget}.
+\begin{enumerate}[label=(\alph*),itemsep=2pt]
+\item \textbf{(Keselamatan.)} Jika $B<c$, maka untuk semua $t\ge t_0$, \textbf{berapa pun jarak antar-event}: $V_0(t)\le B$ (S2), $d_{\mathrm{lo}}(B)\le d_k(t)\le d_{\mathrm{hi}}(B)$ (A1), setiap pagar menutup dalam waktu berhingga (A2), dan $\norm{v_i(t)}\le\sqrt{2B}$ (A3).
+\item \textbf{(Konvergensi.)} Jika graf akhir terhubung dan $B<\bar c_k$ (pohon) atau $\mu(B)>0$ (umum), maka setelah event terakhir $e_k\to0$, $v_i\to0$, $\omega_i\to0$ (S3).
+\end{enumerate}
+\end{teorema}
+
+\tanya{Kenapa KTH butuh dwell time, sedangkan kita tidak?}
+\blokturunan{
+\text{dikali:}\ B_l&=\fisis{2}{faktor\\KTH}B_{l-1}+\Theta_l\ \Rightarrow\ B_l\approx 2^l B_0\\[3pt]
+&\Rightarrow\ \text{perlu jeda }\tau\ge\frac{\ln 2}{\gamma}=\fisis{72{,}9\ \text{s}}{dihitung dari\\parameter desain}\\[4pt]
+\text{ditambah:}\ B_l&=B_{l-1}+\Theta_l\ \Rightarrow\ B_L=B_0+\textstyle\sum_l\Theta_l\\[3pt]
+&\Rightarrow\ \hasil{\text{tidak perlu jeda}}
+}{
+\begin{tikzpicture}[>=Stealth,scale=0.85]
+  \draw[->] (0,0) -- (5.2,0) node[right,font=\scriptsize]{event $l$};
+  \draw[->] (0,0) -- (0,2.8) node[above,font=\scriptsize]{$B_l$};
+  \draw[merah,dashed] (0,1.6) -- (5.0,1.6) node[right,font=\tiny,text=merah]{$c$};
+  \draw[abu,thick] plot coordinates {(0,0.2) (1,0.45) (2,0.95) (3,1.95) (3.4,2.7)};
+  \node[abu,font=\tiny,right] at (3.3,2.5) {$\times2$};
+  \draw[biru,thick] plot coordinates {(0,0.2) (1,0.35) (2,0.5) (3,0.65) (4,0.8) (5,0.95)};
+  \node[biru,font=\tiny,above] at (4.4,0.9) {$+\Theta$};
+\end{tikzpicture}
+}{
+\teori{Rekursi aditif vs multiplikatif.} Tanpa menunggu, rekursi dikali dua meledak setelah beberapa event; rekursi ditambah naik linear dan berhenti bila event berhenti.
+}
+
+\begin{catatanremark}{Event tanpa henti: aturan \emph{token bucket}}{takhingga}
+Bila event tidak pernah berhenti, $B$ akan terus naik. Manajer cukup menyimpan penghitung $\hat B$ (setiap $\Theta_l$ dihitung dari posisi, $\bar v_{\mathrm{join}}$, dan $\rho_k(t_a)$) dan menerima event selama $\hat B+\Theta_l\le c$. Bila tidak, manajer menunggu jeda tenang $\tau$; konstanta Lyapunov ketat pada sublevel memberi $V_0(t+\tau)\le\Omega e^{-\gamma\tau}V_0(t)$, sehingga $\hat B$ boleh diturunkan. Untuk parameter desain ini waktu paruh terbukti $\tau_{1/2}=\ln(2\Omega)/\gamma$ untuk zig-zag $b=1{,}0$ adalah $129{,}8$~s \hitung, sedangkan struktur KTH dengan konstanta per-\emph{edge} yang sama memberi $4{,}4$~s. Catatan desain: target yang mepet dinding (mis.\ sisi $1{,}5$ m) membuat konstanta BLF memburuk drastis ($3193$~s), itulah alasan target dibuat seragam dan kasus terburuk dibuat lewat posisi awal. \textbf{Jadi untuk operasi tanpa henti, laju terbukti KTH jauh lebih cepat.}
+\end{catatanremark}
+\paperrujuk{Di paper cukup 2--3 kalimat Remark; angka $129{,}8$~s vs $4{,}4$~s ditulis jujur.}
+
+\catatan{Lonjakan aditif berasal dari \textbf{tidak adanya sinyal virtual $v^*$}, bukan dari posisi-saja. Kontroler KTH yang dibuktikan dengan $V_0$ serupa (tanpa $v^*$) juga akan aditif; sebaliknya bukti KTH dengan $v^*$ memberi laju peluruhan yang jauh lebih cepat. Ini tarik-ulur, bukan kemenangan mutlak.}
+
+\begin{fisisbox}
+A1--A3 adalah ``isi tangki dibaca ulang'' sebagai jarak, pagar, dan kecepatan. S3 menjamin robot akhirnya diam tepat di formasi. Dwell time tidak diperlukan karena tagihan event dijumlahkan, bukan dikalikan. Harga yang dibayar: bila event datang tanpa henti, tangki kita terisi ulang jauh lebih lambat (terbukti) daripada KTH.
+\end{fisisbox}
+
+%======================================================================
+\chapter{Ringkasan, Perbandingan, dan Agenda}\label{bab:ringkas}
+
+\section{Ringkasan: enam klaim dalam satu halaman}
+Urutan bukti: \textbf{S1} $\to$ \textbf{S2} $\to$ \textbf{A1}, \textbf{A2}, \textbf{A3} $\to$ \textbf{S3}. Energi yang dipakai di semua klaim:
+\[
+V_0=\sum_k\W_k+\tfrac12\sum_i\norm{v_i}^2+\tfrac{k_d}{2\beta}\sum_i\norm{\omega_i}^2\ \ge 0 .
+\]
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.17\linewidth} >{\raggedright\arraybackslash}p{0.30\linewidth} X@{}}
+\toprule
+\textbf{Klaim} & \textbf{Pernyataan} & \textbf{Inti bukti}\\\midrule
+\textbf{S1} energi tidak naik antar-event &
+$\dot V_0=-\frac{k_d\alpha}{\beta}\norm{\omega}^2+\sum_{k}\frac{\partial\W_k}{\partial R}\dot\rho_k$ &
+Turunkan 3 bagian $V_0$. Dua pasang suku saling hapus: $q^\top v$ (gaya kontrol = gradien pegas) dan $k_d v^\top\omega$ (bobot filter $\tfrac{k_d}{2\beta}$). Tanpa pagar: $\dot V_0\le 0$.\\
+\textbf{S2} energi terbatas sepanjang misi &
+$V_0(t)\le B=V_0(t_0)+\sum_l\Theta_l+\sum_k M_\rho\rho_k(t_a)<c$ &
+Saat event $x,v,\omega$ kontinu, jadi energi hanya \emph{ditambah} $\Theta_l$ (admisi \emph{join}, jembatan) atau berkurang (\emph{leave}). Argumen melingkar dengan A2 diputus oleh \emph{waktu keluar pertama}.\\
+\textbf{A1} jarak aman &
+$d_{\mathrm{lo}}\le d_k(t)\le d_{\mathrm{hi}}$ ($[0{,}80;\,1{,}21]$ m untuk $B$) &
+$W_{\mathrm{rad}}(d_k)\le\W_k\le V_0\le B$: ketaksamaan segitiga terbalik, lalu suku $\le$ jumlah. $W_{\mathrm{rad}}$ lembah tunggal, jadi garis level memotongnya di dua titik.\\
+\textbf{A2} edge baru aman, pagar menutup &
+$d_k<d_{\max}+\rho_k$; $\rho_k\downarrow 0$ dalam $\le 0{,}04$ s &
+Seperti A1 dengan $R=d_{\max}+\rho_k$: margin $s_k\ge\underline s=0{,}015$ m. Karena $\lambda_\rho\underline s=0{,}76>\bar v_c=0{,}45$, $\dot\rho_k\le-0{,}25$ m/s. Kerja pagar $\le M_\rho\rho_k(t_a)$.\\
+\textbf{A3} kecepatan terbatas &
+$\norm{v_i}\le\sqrt{2B}\approx 0{,}28$ m/s &
+$\tfrac12\norm{v_i}^2\le V_0\le B$. Kecepatan relatif $|\dot d_k|\le 2\sqrt c=\bar v_c$ (dipakai A2).\\
+\textbf{S3} konvergen ke formasi &
+$e_k\to 0$, $v_i\to 0$, $\omega_i\to 0$ &
+LaSalle: $\omega\equiv 0\Rightarrow v\equiv 0$ (filter) $\Rightarrow q\equiv 0$ (plant). Pohon: pelana $\bar c_k=1{,}41>B$ ditolak. Siklus: $0=\sum_k e_k^\top\nabla\W_k\ge\mu\norm{e}^2$.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+{\footnotesize Semua angka di tabel adalah parameter desain atau dihitung dari parameter desain ($c=0{,}05$, $b=1{,}0$ m, $\bar W_\epsilon=0{,}002$, $\bar v_{\mathrm{join}}=0{,}05$ m/s, $\lambda_\rho=50$).}
+
+\section{Perbandingan v1, v2, dan KTH}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X X X}
+\toprule
+Aspek & v1 & \textbf{v2 (laporan ini)} & KTH (2026)\\\midrule
+Informasi & posisi saja & posisi saja & posisi + kecepatan + Hessian\\
+Kontroler & $u_i=-q_i-k_d\omega_i$ & \textbf{sama} & backstepping $v^*$\\
+Fungsi Lyapunov & strict $V_0+\varepsilon_1q^\top v-\varepsilon_2v^\top\omega$ & $V_0$ saja & $\Wb+\tfrac12\norm{v-v^*}^2$\\
+Lonjakan saat event & dikali $\Omega$ & \textbf{ditambah $\Theta_l$} & dikali 2\\
+Syarat \emph{switching} & TDADT (dwell time) & \textbf{tidak ada} (event berhingga) & TDADT (dwell time)\\
+Join & langsung (lonjakan besar) & admisi (lonjakan $\le0{,}00325$) & langsung + pagar\\
+Laju terbukti (waktu paruh) & -- & $129{,}8$ s (konservatif) & $4{,}4$ s\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Peta penulisan paper (6 halaman)}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule
+Bagian & Status & Isi\\\midrule
+I & ringkas & motivasi: posisi-saja + tanpa dwell time\\
+II & ringkas + A4--A6 penuh & model, BLF, asumsi admisi, jembatan, event berhingga\\
+III & tulis penuh & kontroler, pagar, manajer (admisi, jembatan dari $x^d$)\\
+IV.A & tulis penuh & Lema~1 (b)--(d): energi $\Rightarrow$ jarak terkurung\\
+IV.B & tulis penuh & S1 + tagihan event + A2 (pagar tanpa $\dot d_k$)\\
+IV.C & tulis penuh & Teorema~1 (a) tanpa dwell time, (b) LaSalle; Remark~1\\
+V & tulis ulang & misi 7 robot dengan admisi; event rapat; KTH sebagai pembanding\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Agenda berikutnya}
+\begin{enumerate}[itemsep=1pt]
+\item Diskusikan dengan dosen: apakah asumsi admisi (A4) dan fase \emph{staging} di luar jaminan dapat diterima.
+\item Paper: ganti Bagian~IV dengan Lema~1 + S1--S2 + Teorema~1, buang klaim lama tentang $\Omega$ v1.
+\item Uji \emph{noise} posisi (filter bersifat \emph{high-pass} dengan penguatan $\beta$) dan audit tabrakan antar-robot yang bukan tetangga.
+\item Pertimbangkan bukti laju yang lebih tajam untuk memperpendek waktu paruh terbukti $129{,}8$~s; tuning gain saja tidak cukup (batas $\approx 90$~s).
+\end{enumerate}
+
+\begin{fisisbox}
+v2 memperkecil teori menjadi satu gagasan: \textbf{tangki energi}. Kontroler tetap, bukti lebih pendek, dan keselamatan tidak lagi bergantung pada jeda antar-event. Kelemahan ditulis jujur: anggaran kumulatif konservatif, fase \emph{staging} di luar jaminan, margin ke $d_{\max}$ lebih kecil daripada KTH, dan laju isi ulang terbukti yang lambat.
+\end{fisisbox}
+
+\end{document}

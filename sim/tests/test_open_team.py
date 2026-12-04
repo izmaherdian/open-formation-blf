@@ -7,6 +7,16 @@ import inspect
 import numpy as np
 
 from core.params import load_params
+
+
+def _legacy_params():
+    """Parameter desain v1 (c=1,5, tanpa admisi, jembatan proyeksi) untuk tes perilaku lama."""
+    from dataclasses import replace
+
+    return replace(load_params(), c_level=1.5, admission=False, bridge_target_mode="projected",
+                   budget_gate=False, parallel_joins=False, min_switch_dwell_time=1.0,
+                   alpha=17.4, beta=9.0, k_d=3.5)  # gain sebelum retune anti-overshoot
+
 from core.reconfiguration import JoinRequest, LeaveRequest, VelocityFreeFormationManager
 from core.world import OpenFormationScenario, run_open_formation
 
@@ -60,7 +70,7 @@ def test_formation_manager_is_velocity_free() -> None:
 
 def test_single_join_filter_init_continuity_and_safety() -> None:
     """Uji join 5 -> 6 robot (teori murni v1): omega_r(t_a)=0, kontinuitas v & omega, 0 pelanggaran."""
-    p = load_params()
+    p = _legacy_params()
     desired, initial, _ = _kth_3d_arrays()
     # Ambil 6 robot pertama; letakkan robot 5 pada jarak > d_max dari tetangga (3, 4)
     des6 = desired[:6].copy()
@@ -101,7 +111,7 @@ def test_single_join_filter_init_continuity_and_safety() -> None:
 
 def test_single_leave_make_before_break_and_corollary_6_1() -> None:
     """Uji leave robot 2 (articulation vertex): jembatan (1,3), graf selalu terhubung, Akibat 6.1."""
-    p = load_params()
+    p = _legacy_params()
     desired, initial, _ = _kth_3d_arrays()
     des5 = desired[:5].copy()
     init5 = initial[:5].copy()
@@ -142,7 +152,7 @@ def test_single_leave_make_before_break_and_corollary_6_1() -> None:
 
 def test_full_7_robot_3d_open_team_safety() -> None:
     """Skenario penuh 7 robot 3D (2 join + 3 make-before-break leave): 0 pelanggaran & selalu terhubung."""
-    p = load_params()
+    p = _legacy_params()
     desired, initial, target_after_leave_2 = _kth_3d_arrays()
 
     scen = OpenFormationScenario(

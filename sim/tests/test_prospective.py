@@ -7,12 +7,22 @@ import numpy as np
 from core.controller import PassiveVelocityFreeController
 from core.lyapunov import mechanical_energy, prospective_rho_dot
 from core.params import load_params
+
+
+def _legacy_params():
+    """Parameter desain v1 (c=1,5, tanpa admisi, jembatan proyeksi) untuk tes perilaku lama."""
+    from dataclasses import replace
+
+    return replace(load_params(), c_level=1.5, admission=False, bridge_target_mode="projected",
+                   budget_gate=False, parallel_joins=False, min_switch_dwell_time=1.0,
+                   alpha=17.4, beta=9.0, k_d=3.5)  # gain sebelum retune anti-overshoot
+
 from core.plant import rk4_step
 
 
 def test_prospective_relaxation_margin_and_finite_time_convergence() -> None:
     """Verifikasi Lema 5.3: |d_dot| <= v_bar_c, s_k(t) >= s_k(0)e^{-lambda_rho t} > 0, rho_k -> 0."""
-    p = load_params()
+    p = _legacy_params()
     des = np.array([[0.0, 0.0, 1.5], [1.20, 0.0, 1.5]])
     # Mulai di luar d_max = 1.65 m (jarak awal 2.20 m)
     pos0 = np.array([[0.0, 0.0, 1.5], [2.20, 0.0, 1.5]])

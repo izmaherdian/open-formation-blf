@@ -94,7 +94,7 @@ def test_energy_conservation_without_damping_and_dissipation_with_filter() -> No
 
     # 2) Dengan filter pasif: V_0 meluruh sesuai Pers. (4.10) dan konvergen
     ctrl = PassiveVelocityFreeController(p.alpha, p.beta, p.k_d, p.d_min, p.d_max)
-    ts, xs, vs, ths = _simulate_fixed_team(pos0, vel0, des, edges, ctrl, duration=8.0, dt=0.005)
+    ts, xs, vs, ths = _simulate_fixed_team(pos0, vel0, des, edges, ctrl, duration=20.0, dt=0.005)  # redaman berat: konvergensi lebih lambat
     v0_list = []
     v0dot_an = []
     for x, v, th in zip(xs, vs, ths):

@@ -15,8 +15,9 @@ from typing import Literal
 
 import numpy as np
 
+from .barrier import edge_blf_value_grad
 from .graph import Edge, canonical_edge, connected_components, is_connected
-from .lyapunov import prospective_rho_dot
+from .lyapunov import edge_budget_constants, prospective_rho_dot
 
 
 @dataclass(frozen=True)
@@ -66,7 +67,10 @@ class ManagerEvent:
     """Kejadian diskrit yang dipicu Formation Manager (sebelum/sesudah switch)."""
 
     time: float
-    kind: Literal["join_start", "join_activate", "bridge_start", "leave_complete"]
+    kind: Literal[
+        "join_start", "join_request", "join_admit", "join_activate", "join_held",
+        "bridge_start", "leave_wait", "leave_complete",
+    ]
     robot: int
     edges_added: tuple[Edge, ...] = ()
     edges_removed: tuple[Edge, ...] = ()
@@ -91,6 +95,15 @@ class VelocityFreeFormationManager:
         min_switch_dwell_time: float = 0.0,
         asymmetric_join_staging: bool = False,
         activation_margin: float = 0.08,
+        admission: bool = False,
+        w_eps: float = 0.002,
+        v_join: float = 0.05,
+        bridge_target_mode: Literal["projected", "formation"] = "projected",
+        budget_gate: bool = False,
+        c_level: float = float("inf"),
+        parallel_joins: bool = False,
+        omega_ratio: float | None = None,
+        omega_margin: float = 0.8,
     ) -> None:
         self.desired_positions = np.asarray(desired_positions, dtype=float).copy()
         self.num_robots = self.desired_positions.shape[0]
@@ -111,10 +124,32 @@ class VelocityFreeFormationManager:
         self.min_switch_dwell_time = float(min_switch_dwell_time)
         self.asymmetric_join_staging = bool(asymmetric_join_staging)
         self.activation_margin = float(activation_margin)
+        # Parameter v2: admisi join (Asumsi A4) dan target jembatan dari x^d (Asumsi A5)
+        self.admission = bool(admission)
+        self.w_eps = float(w_eps)
+        self.v_join = float(v_join)
+        # Proksi kecepatan posisi-saja: untuk gerak lambat omega_r ~ (beta/alpha) v_r. Ambang admisi
+        # |omega_r| <= omega_margin * (beta/alpha) * v_join. None = ambang lama 0,5 v_join (hanya benar bila
+        # beta/alpha ~ 0,5; tertanam diam-diam di gain lama, tertangkap 4 Des 2026 saat gain diganti).
+        self.omega_ratio = None if omega_ratio is None else float(omega_ratio)
+        self.omega_margin = float(omega_margin)
+        self.bridge_target_mode = bridge_target_mode
+        # Robot yang menunggu admisi: robot -> edge yang akan dipasang (tim belum merasakannya)
+        self.waiting: dict[int, tuple[Edge, ...]] = {}
+        # Gerbang anggaran v2 (Teorema 1): event hanya jalan bila B + Theta_l < c.
+        # B adalah PENGHITUNG (bukan pengukuran): isi awal V0(t0) + jumlah tagihan Theta_l yang sudah dibayar.
+        self.budget_gate = bool(budget_gate)
+        self.c_level = float(c_level)
+        self.budget_used = 0.0
+        # Join paralel: banyak robot pendatang boleh staging & diadmisi bersamaan (tanpa antre satu-satu)
+        self.parallel_joins = bool(parallel_joins)
+        self.held_joins: set[int] = set()
+        self.waiting_leaves: set[int] = set()
+        self._mrho_cache: dict[tuple[float, float], float] = {}
 
         self._started_joins: set[int] = set()
         self._started_leaves: set[int] = set()
-        self._pending_kind: Literal["join", "leave"] | None = None
+        self._pending_kind: Literal["join", "join_wait", "leave"] | None = None
         self._pending_robot: int | None = None
         self._pending_target_desired: np.ndarray | None = None
         self.last_switch_time: float = -np.inf
@@ -124,8 +159,68 @@ class VelocityFreeFormationManager:
         """Mask robot yang sedang dikendalikan oleh hukum kontrol formasi."""
         return self.active | self.staging
 
+    @property
+    def waiting_mask(self) -> np.ndarray:
+        """Mask robot yang sedang staging menunggu admisi (di luar tim dan di luar V0)."""
+        mask = np.zeros(self.num_robots, dtype=bool)
+        for r in self.waiting:
+            mask[r] = True
+        return mask
+
+    def staging_target(self, robot: int, positions: np.ndarray) -> np.ndarray:
+        """Slot tujuan robot pendatang relatif terhadap posisi tetangga sekarang (rata-rata)."""
+        edges = self.waiting[robot]
+        pts = []
+        for e in edges:
+            j = e[0] if e[1] == robot else e[1]
+            pts.append(positions[j] + (self.desired_positions[robot] - self.desired_positions[j]))
+        return np.mean(np.array(pts), axis=0)
+
+    def admission_check(
+        self, robot: int, positions: np.ndarray, omegas: np.ndarray | None
+    ) -> tuple[bool, float, float]:
+        """Syarat admisi A4 bebas kecepatan: max W_k(e_k; d_max) <= w_eps dan |omega_r| <= ambang.
+
+        omega_r adalah keluaran filter pasif robot pendatang (dihitung dari posisinya sendiri);
+        untuk gerak lambat omega_r ~ (beta/alpha) v_r, sehingga ambang eta*(beta/alpha)*v_join memberi
+        |v_r| <= eta*v_join < v_join (margin untuk keterlambatan filter).
+        """
+        w_max = 0.0
+        for e in self.waiting[robot]:
+            i, j = e
+            delta = positions[i] - positions[j]
+            d_k = float(np.linalg.norm(delta))
+            if not (self.d_min < d_k < self.d_max):
+                return False, np.inf, np.inf
+            w_k, _ = edge_blf_value_grad(delta - self._desired_rel(e), self._desired_rel(e), self.d_min, self.d_max)
+            w_max = max(w_max, float(w_k))
+        speed = 0.0 if omegas is None else float(np.linalg.norm(omegas[robot]))
+        thr = 0.5 * self.v_join if self.omega_ratio is None else self.omega_margin * self.omega_ratio * self.v_join
+        return (w_max <= self.w_eps and speed <= thr), w_max, speed
+
     def _can_switch(self, t: float, dt: float) -> bool:
         return (t - self.last_switch_time) >= (self.min_switch_dwell_time - 0.5 * dt)
+
+    def _fence_cost(self, b_len: float, rho0: float) -> float:
+        """Batas kerja pagar M_rho * rho0 (Lema 2(b)); rho0 dibulatkan ke atas (konservatif) agar bisa di-cache."""
+        if rho0 <= 0.0:
+            return 0.0
+        rho_c = float(np.ceil(rho0 / 0.0025) * 0.0025)
+        key = (round(float(b_len), 4), rho_c)
+        if key not in self._mrho_cache:
+            try:
+                m_rho = edge_budget_constants(
+                    b_len, self.d_min, self.d_max, self.c_level, rho_max=rho_c, n_r=41, n_d=1201
+                ).m_rho
+                self._mrho_cache[key] = float(m_rho) * rho_c
+            except ValueError:
+                # Sublevel {W<=c} menyentuh dinding: tagihan tak terbatas (event tidak boleh jalan)
+                self._mrho_cache[key] = float("inf")
+        return self._mrho_cache[key]
+
+    def _budget_allows(self, theta: float) -> bool:
+        """Gerbang anggaran: B + Theta < c (selalu True bila gerbang dimatikan)."""
+        return (not self.budget_gate) or (self.budget_used + theta < self.c_level)
 
     def _desired_rel(self, edge: Edge, desired: np.ndarray | None = None) -> np.ndarray:
         des = self.desired_positions if desired is None else desired
@@ -291,9 +386,73 @@ class VelocityFreeFormationManager:
             candidate_robot=candidate_robot,
         )
 
-    def process_events(self, t: float, positions: np.ndarray, dt: float) -> list[ManagerEvent]:
-        """Proses aktivasi prospective edge yang telah siap dan permintaan join/leave baru."""
+    def process_events(
+        self,
+        t: float,
+        positions: np.ndarray,
+        dt: float,
+        omegas: np.ndarray | None = None,
+    ) -> list[ManagerEvent]:
+        """Proses aktivasi prospective edge yang telah siap dan permintaan join/leave baru.
+
+        `omegas` (keluaran filter pasif, dihitung dari posisi) hanya dipakai untuk syarat admisi A4;
+        manajer tetap 100% bebas kecepatan.
+        """
         events: list[ManagerEvent] = []
+
+        # 0) Admisi join (Asumsi A4) + gerbang anggaran: robot pendatang resmi masuk bila dekat slot,
+        #    pelan, DAN tagihannya muat di sisa anggaran (B + Theta_join < c). Jika tidak muat: ditahan.
+        if self.parallel_joins:
+            cand_robots = sorted(self.waiting)
+        elif self._pending_kind == "join_wait" and self._pending_robot is not None:
+            cand_robots = [self._pending_robot]
+        else:
+            cand_robots = []
+        for robot in cand_robots:
+            if robot not in self.waiting:
+                continue
+            ok, _, _ = self.admission_check(robot, positions, omegas)
+            if not (ok and self._can_switch(t, dt)):
+                continue
+            edges = self.waiting[robot]
+            rho0s = {}
+            for e in edges:
+                i, j = e
+                d_k = float(np.linalg.norm(positions[i] - positions[j]))
+                rho0s[e] = max(0.0, d_k - self.d_max + self.eps_rho)
+            needs_fence = any(r > 0.0 for r in rho0s.values())
+            if needs_fence and self._pending_kind not in (None, "join_wait"):
+                continue  # pagar join hanya satu per satu
+            theta = len(edges) * self.w_eps + 0.5 * self.v_join**2 + sum(
+                self._fence_cost(float(np.linalg.norm(self._desired_rel(e))), r) for e, r in rho0s.items()
+            )
+            if not self._budget_allows(theta):
+                if robot not in self.held_joins:
+                    self.held_joins.add(robot)
+                    events.append(ManagerEvent(time=float(t), kind="join_held", robot=robot))
+                continue
+            self.budget_used += theta
+            self.held_joins.discard(robot)
+            self.waiting.pop(robot)
+            added: list[Edge] = []
+            for e in edges:
+                if rho0s[e] > 0.0:
+                    self._assign_prospective_edge(e, self.desired_positions, positions, t, "join", robot)
+                else:
+                    self.established_edges.add(e)
+                added.append(e)
+            self.active[robot] = True
+            self.last_switch_time = float(t)
+            if needs_fence:
+                self._pending_kind = "join"
+                self._pending_robot = robot
+                self.staging[robot] = False
+            elif not self.parallel_joins:
+                self._pending_kind = None
+                self._pending_robot = None
+            events.append(
+                ManagerEvent(time=float(t), kind="join_admit", robot=robot, edges_added=tuple(sorted(added)))
+            )
 
         # 1) Cek apakah rekonfigurasi yang sedang berjalan sudah selesai (semua rho_k == 0)
         if self._pending_kind == "join" and self._pending_robot is not None:
@@ -356,6 +515,14 @@ class VelocityFreeFormationManager:
                     )
                 )
 
+        # 2a) Join paralel: semua permintaan join yang jatuh tempo langsung masuk staging bersamaan
+        if self.parallel_joins and self.admission:
+            for req in self.join_requests:
+                if req.robot not in self._started_joins and t >= req.time - 0.5 * dt:
+                    ev = self._start_join(req, positions, t)
+                    if ev is not None:
+                        events.append(ev)
+
         # 2) Jika tidak ada rekonfigurasi tertunda, cek permintaan baru yang jatuh tempo
         if self._pending_kind is None:
             # Gabungkan kandidat join & leave yang jatuh tempo dan ambil yang waktunya paling awal
@@ -396,12 +563,24 @@ class VelocityFreeFormationManager:
             if not self._target_feasible(edge, self.desired_positions):
                 continue
             pdist = float(np.linalg.norm(positions[robot] - positions[int(j)]))
-            if pdist > self.d_min:
+            if pdist > self.d_min or self.admission:
                 cands.append((pdist, int(j)))
         if len(cands) < req.num_edges:
             raise RuntimeError(
                 f"Robot {robot} hanya punya {len(cands)} kandidat tetangga layak, butuh {req.num_edges}."
             )
+        if self.admission:
+            # v2 (Asumsi A4): pilih tetangga dengan target terdekat, robot staging dulu di luar tim
+            cands_t = sorted(
+                (float(np.linalg.norm(self._desired_rel(canonical_edge(robot, j)))), j) for _, j in cands
+            )
+            chosen_w = tuple(sorted(canonical_edge(robot, j) for _, j in cands_t[: req.num_edges]))
+            self.waiting[robot] = chosen_w
+            if not self.parallel_joins:
+                self._pending_kind = "join_wait"
+                self._pending_robot = robot
+            self._started_joins.add(robot)
+            return ManagerEvent(time=float(t), kind="join_request", robot=robot, edges_added=())
         cands.sort()
         chosen: list[Edge] = []
         for _, j in cands[: req.num_edges]:
@@ -459,12 +638,42 @@ class VelocityFreeFormationManager:
         # Prioritaskan minimal rigid component translation (menjaga seluruh edge bertahan tetap eksak
         # agar Akibat 6.1 berlaku), dengan req.target_desired_positions sebagai fallback.
         try:
-            target, bridges = self._build_minimal_bridge_plan(robot, positions)
+            if self.bridge_target_mode == "formation":
+                # v2 (Asumsi A5): target jembatan langsung dari x^d, target edge bertahan tidak diubah
+                target = self.desired_positions.copy()
+                bridges = self._select_bridges_for_given_target(robot, target, positions)
+            else:
+                target, bridges = self._build_minimal_bridge_plan(robot, positions)
         except RuntimeError:
             if req.target_desired_positions is None:
                 raise
             target = np.asarray(req.target_desired_positions, dtype=float).copy()
             bridges = self._select_bridges_for_given_target(robot, target, positions)
+
+        if self.budget_gate:
+            # Admisi jembatan (v2): pasang jembatan hanya bila tiap jembatan sudah "dekat" (W_k <= W_eps pada
+            # dinding sementara d_max + rho0) dan tagihan n*W_eps + sum M_rho*rho0 muat di sisa anggaran.
+            # Jika belum: robot r tetap di formasi, tim terus meredam energi; cek ulang di langkah berikutnya.
+            w_max, theta = 0.0, len(bridges) * self.w_eps
+            for edge in bridges:
+                i, j = edge
+                delta = positions[i] - positions[j]
+                d_k = float(np.linalg.norm(delta))
+                rho0 = max(0.0, d_k - self.d_max + self.eps_rho)
+                rel = target[i] - target[j]
+                if d_k <= self.d_min:
+                    w_max = float("inf")
+                    break
+                w_k, _ = edge_blf_value_grad(delta - rel, rel, self.d_min, self.d_max + rho0)
+                w_max = max(w_max, float(w_k))
+                theta += self._fence_cost(float(np.linalg.norm(rel)), rho0)
+            if w_max > self.w_eps or not self._budget_allows(theta):
+                if robot not in self.waiting_leaves:
+                    self.waiting_leaves.add(robot)
+                    return ManagerEvent(time=float(t), kind="leave_wait", robot=robot)
+                return None
+            self.budget_used += theta
+            self.waiting_leaves.discard(robot)
 
         for edge in bridges:
             self._assign_prospective_edge(

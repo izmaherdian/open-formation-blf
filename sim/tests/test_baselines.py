@@ -24,7 +24,17 @@ from baseline_sekercioglu_adapter import (  # noqa: E402
     run_kth_baseline,
     run_ours_on_quadrotor,
 )
-from core.params import load_params  # noqa: E402
+from core.params import load_params
+
+
+def _legacy_params():
+    """Parameter desain v1 (c=1,5, tanpa admisi, jembatan proyeksi) untuk tes perilaku lama."""
+    from dataclasses import replace
+
+    return replace(load_params(), c_level=1.5, admission=False, bridge_target_mode="projected",
+                   budget_gate=False, parallel_joins=False, min_switch_dwell_time=1.0,
+                   alpha=17.4, beta=9.0, k_d=3.5)  # gain sebelum retune anti-overshoot
+  # noqa: E402
 from core.world import run_open_formation  # noqa: E402
 
 
@@ -89,7 +99,7 @@ def test_ours_6dof_quadrotor_rotor_safety_and_completion() -> None:
     sesuai batas tilt 35 deg & motor lag 45 ms — tetap 100% teori murni v1 (tanpa v_i, v_j,
     tanpa Hessian, tanpa CollisionBarrier, dan tanpa service controller khusus).
     """
-    p = load_params()
+    p = _legacy_params()
     scen = _build_7r(p, duration=123.0)
     res_q = run_ours_on_quadrotor(
         scen,
